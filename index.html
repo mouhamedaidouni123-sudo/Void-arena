@@ -1148,6 +1148,9 @@
         hit: 'assets/audio/hit.mp3',
         kill: 'assets/audio/kill.mp3',
         footstep: 'assets/audio/footstep.mp3',
+        jump: 'assets/audio/jump.mp3',
+        slide: 'assets/audio/slide.mp3',
+        death: 'assets/audio/death.mp3',
         bgm: 'assets/audio/bgm.mp3'
       }
     };
@@ -1616,6 +1619,44 @@
         noise.connect(flt).connect(ng).connect(audioCtx.destination);
         noise.start(now);
         noise.stop(now + gp.noiseDur + 0.01);
+      } else if (name === 'jump') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.14);
+        gain.gain.setValueAtTime(0.09 * v, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } else if (name === 'slide') {
+        const len = Math.max(1, Math.floor(audioCtx.sampleRate * 0.28));
+        const nb = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = nb.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.55));
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = nb;
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.value = 650;
+        const ng = audioCtx.createGain();
+        ng.gain.setValueAtTime(0.14 * v, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        noise.connect(flt).connect(ng).connect(audioCtx.destination);
+        noise.start(now);
+        noise.stop(now + 0.29);
+      } else if (name === 'death') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.42);
+        gain.gain.setValueAtTime(0.16 * v, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.46);
       } else if (name === 'reload') {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -2885,7 +2926,7 @@
       clearTimeout(takeDamage._t);
       takeDamage._t = setTimeout(() => { df.style.opacity = '0'; }, 140);
       if (state.hp <= 0) {
-        state.alive = false; state.deaths++; state.animState = 'Death'; spawnBurst(state.pos.clone().add(new THREE.Vector3(0, 1.0, 0)), 0xef4444, 16, 5.8, 4.0, 0.18, 0.6);
+        state.alive = false; state.deaths++; state.animState = 'Death'; playSound('death'); spawnBurst(state.pos.clone().add(new THREE.Vector3(0, 1.0, 0)), 0xef4444, 16, 5.8, 4.0, 0.18, 0.6);
         state.respawnAt = performance.now() + RESPAWN_SECONDS * 1000;
         $('respawn-banner').classList.add('show');
         addKillFeed(`${attackerName || 'Enemy'} → ${state.myName}`);
@@ -3173,7 +3214,7 @@
           (state.keys.KeyS || state.keys.ArrowDown ? 1 : 0) - (state.keys.KeyW || state.keys.ArrowUp ? 1 : 0) + state.moveJoy.y
         );
         if (state.onGround && mag > 0.35 && now >= state.slideCooldown && !state.sliding) {
-          state.sliding = true; state.crouching = true;
+          state.sliding = true; state.crouching = true; playSound('slide');
           state.slideEnd = now + 540; state.slideCooldown = now + 820;
           state.slideDir.set(-Math.sin(state.yaw), 0, -Math.cos(state.yaw)).normalize();
           playSound('footstep');
@@ -3404,7 +3445,7 @@
 
         if (state.onGround) state.coyoteUntil = now + 110;
         if (now <= state.jumpBufferedUntil && now <= state.coyoteUntil) {
-          state.vel.y = JUMP_VEL; state.onGround = false;
+          state.vel.y = JUMP_VEL; state.onGround = false; playSound('jump');
           state.coyoteUntil = 0; state.jumpBufferedUntil = 0;
         }
 
