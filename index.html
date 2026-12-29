@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>أرينا 3D | ARENA 3D</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Void Arena</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -31,8 +33,8 @@
     }
 
     html, body {
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100dvh;
       overflow: hidden;
       background: var(--bg-sky);
       color: var(--text-dark);
@@ -789,16 +791,48 @@
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    @media (max-width: 640px) {
+    /* Compact Landscape Phone Layout (Free Fire style — zero overlap, wide open center!) */
+    @media (max-height: 520px) {
+      .hud-top { top: 6px; left: 10px; right: 10px; }
+      .hud-pill { padding: 3px 8px; font-size: 0.72rem; gap: 6px; }
+      .timer-box { font-size: 0.9rem; }
+      .icon-btn { padding: 4px 8px; font-size: 0.8rem; }
+      .hud-bottom {
+        bottom: 6px;
+        padding: 4px 10px;
+        gap: 4px;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.42);
+      }
+      .hud-bottom-top { gap: 8px; }
+      .hp-wrap { width: 96px; }
+      .ammo-box { font-size: 0.84rem; display: flex; align-items: center; gap: 6px; }
+      .ammo-sub { font-size: 0.65rem; }
+      .wp-chip { padding: 2px 7px; font-size: 0.66rem; }
+      .joystick-zone { left: 14px; bottom: 12px; width: 104px; height: 104px; }
+      .joystick-knob { width: 42px; height: 42px; }
+      .br-left-fire { left: 32px; bottom: 126px; width: 46px; height: 46px; }
+      .touch-actions { right: 10px; bottom: 10px; width: 186px; height: 175px; }
+      .t-btn { width: 46px; height: 46px; }
+      .t-btn svg { width: 20px; height: 20px; }
+      .t-btn.fire-btn { right: 20px; bottom: 16px; width: 70px; height: 70px; }
+      .t-btn.fire-btn svg { width: 30px; height: 30px; }
+      #t-jump   { right: 2px;   bottom: 100px; }
+      #t-crouch { right: 54px;  bottom: 112px; }
+      #t-scope  { right: 108px; bottom: 84px; }
+      #t-reload { right: 108px; bottom: 22px; }
+    }
+
+    @media (max-width: 640px) and (min-height: 521px) {
       .lobby-bottom { flex-direction: column; align-items: stretch; bottom: 12px; }
       .start-cluster { justify-content: stretch; }
       .start-btn-big { flex: 1; min-width: 0; padding: 12px 16px; font-size: 1.1rem; }
       .room-panel { justify-content: center; }
       .hp-wrap { width: 88px; }
-      .hud-bottom { bottom: 238px; padding: 5px 8px; gap: 4px; max-width: calc(100vw - 16px); }
-      .joystick-zone { left: 12px; bottom: 18px; width: 112px; height: 112px; }
-      .br-left-fire { left: 26px; bottom: 146px; width: 52px; height: 52px; }
-      .touch-actions { right: 6px; bottom: 12px; transform: scale(0.92); transform-origin: bottom right; }
+      .hud-bottom { bottom: 228px; padding: 5px 8px; gap: 4px; max-width: calc(100vw - 16px); }
+      .joystick-zone { left: 12px; bottom: 18px; width: 108px; height: 108px; }
+      .br-left-fire { left: 26px; bottom: 140px; width: 48px; height: 48px; }
+      .touch-actions { right: 6px; bottom: 12px; transform: scale(0.9); transform-origin: bottom right; }
     }
   </style>
 </head>
@@ -830,6 +864,7 @@
 
       <div class="top-icons">
         <button id="lobby-lang-btn" class="circle-icon-btn" type="button" title="Language / اللغة" style="width:auto; padding:0 12px; font-size:0.82rem; font-weight:900;">EN</button>
+        <button id="lobby-fs-btn" class="circle-icon-btn" type="button" title="ملء الشاشة">⛶</button>
         <button id="lobby-settings-btn" class="circle-icon-btn" type="button" title="الإعدادات">⚙️</button>
       </div>
     </div>
@@ -837,7 +872,7 @@
     <div class="lobby-side">
       <div class="lobby-title-tag">
         <h1 id="lobby-game-title">أرينا 3D</h1>
-        <span id="lobby-game-sub">شوتر أونلاين • منظور الشخص الأول</span>
+        <span id="lobby-game-sub">شوتر أونلاين • منظور الشخص الثالث</span>
       </div>
       <div id="char-picker" class="char-strip" aria-label="اختر الشخصية">
         <button class="char-btn active" data-char="Elf_Male" type="button">Elf Male</button>
@@ -939,6 +974,7 @@
           <span style="color:#86efac;">K: <b id="kd-kills">0</b></span>
           <span style="color:#fca5a5;">D: <b id="kd-deaths">0</b></span>
         </div>
+        <button id="hud-fs-btn" class="icon-btn" type="button" title="Fullscreen">⛶</button>
         <button id="hud-settings-btn" class="icon-btn" type="button" title="Settings">⚙️</button>
       </div>
     </div>
@@ -1090,7 +1126,7 @@
       ar: {
         dir: 'rtl',
         title: 'أرينا 3D',
-        sub: 'شوتر أونلاين • منظور الشخص الأول',
+        sub: 'شوتر أونلاين • منظور الشخص الثالث',
         loadSub: 'جارٍ تحميل الملفات الخارجية (assets/)...',
         skip: 'تخطي وبدء اللعب',
         rank: 'مستوى 1 • جاهز للقتال',
@@ -1130,7 +1166,7 @@
       en: {
         dir: 'ltr',
         title: 'ARENA 3D',
-        sub: 'Online Shooter • First-Person',
+        sub: 'Online Shooter • Third-Person',
         loadSub: 'Loading external assets (assets/)...',
         skip: 'Skip & Play',
         rank: 'LVL 1 • Ready for Battle',
@@ -2274,7 +2310,7 @@
         raycaster.far = w.range;
         const hits = raycaster.intersectObjects(hitTargets, false);
         const end = hits.length > 0 ? hits[0].point.clone() : origin.clone().addScaledVector(dir, w.range);
-        const muzzleStart = origin.clone().addScaledVector(dir, 0.7);
+        const muzzleStart = state.pos.clone().add(new THREE.Vector3(0, 1.38, 0)).addScaledVector(dir, 0.75);
         spawnTracer(muzzleStart, end, w.color);
         sendNet({ type: 'shot', id: state.myId, sx: muzzleStart.x, sy: muzzleStart.y, sz: muzzleStart.z, ex: end.x, ey: end.y, ez: end.z, color: w.color });
 
@@ -2361,6 +2397,15 @@
       $('kd-deaths').textContent = state.deaths;
     }
 
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+      }
+    }
+
     function openSettings() {
       state.settingsOpen = true;
       state.firing = false;
@@ -2387,8 +2432,8 @@
       state.pos.copy(randomSpawn()); state.vel.set(0, 0, 0);
       state.roundEndTime = performance.now() + ROUND_DURATION * 1000;
 
-      lobbyHero.root.visible = false;
-      fpWeaponGroup.visible = true;
+      lobbyHero.root.visible = true;
+      fpWeaponGroup.visible = false;
       $('lobby-screen').classList.add('hidden');
       $('settings-screen').classList.add('hidden');
       $('scoreboard-screen').classList.add('hidden');
@@ -2396,6 +2441,7 @@
       $('hud').classList.add('active');
       $('room-code-copy').textContent = state.soloMode ? 'SOLO' : state.roomCode;
 
+      refreshLobbyHero();
       if (state.soloMode) spawnBots();
       updateTouchLayout();
       updatePointerHint();
@@ -2461,6 +2507,10 @@
       $('create-room-btn').addEventListener('click', createRoom);
       $('join-room-btn').addEventListener('click', joinRoom);
       $('solo-bots-btn').addEventListener('click', () => {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
+        }
         syncPlayerConfig();
         state.soloMode = true; state.isHost = true; state.roomCode = 'SOLO';
         startMatch();
@@ -2471,6 +2521,8 @@
         savePrefs();
         applyLanguage();
       });
+      $('lobby-fs-btn').addEventListener('click', toggleFullscreen);
+      $('hud-fs-btn').addEventListener('click', toggleFullscreen);
       $('lobby-settings-btn').addEventListener('click', openSettings);
       $('hud-settings-btn').addEventListener('click', openSettings);
       $('close-settings-btn').addEventListener('click', closeSettings);
@@ -2729,7 +2781,7 @@
 
       if (!state.inMatch) {
         // Free Fire / PUBG style live lobby character showcase!
-        lobbyHero.root.rotation.y = Math.sin(t * 0.55) * 0.35 + Math.PI;
+        lobbyHero.root.rotation.y = Math.sin(t * 0.55) * 0.35;
         lobbyHero.animate('Idle', dt, t);
         camera.position.set(0, 2.75, 4.7);
         camera.lookAt(0, 2.45, 0);
@@ -2815,14 +2867,37 @@
       const sx = (Math.random() - 0.5) * state.shake * 0.16;
       const sy = (Math.random() - 0.5) * state.shake * 0.16;
 
-      const targetFov = state.aiming ? 44 : 72;
+      // Free Fire / PUBG Mobile Third-Person Over-the-Shoulder Camera
+      const targetFov = state.aiming ? 42 : 68;
       if (Math.abs(camera.fov - targetFov) > 0.1) {
         camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 12);
         camera.updateProjectionMatrix();
       }
-      const targetEye = state.sliding ? 0.82 : (state.crouching ? 1.08 : PLAYER_EYE);
-      state._eyeH = THREE.MathUtils.lerp(state._eyeH, targetEye, Math.min(1, dt * 16));
-      camera.position.set(state.pos.x + sx, state.pos.y + state._eyeH + sy, state.pos.z);
+      const targetEye = state.sliding ? 0.95 : (state.crouching ? 1.25 : 1.72);
+      state._eyeH = THREE.MathUtils.lerp(state._eyeH, targetEye, Math.min(1, dt * 14));
+
+      // Place your visible 3D character at your position, facing where you aim
+      lobbyHero.root.visible = true;
+      lobbyHero.root.position.set(state.pos.x, state.pos.y, state.pos.z);
+      lobbyHero.root.rotation.y = state.yaw + Math.PI;
+      lobbyHero.animate(state.alive ? state.animState : 'Death', dt, t);
+
+      // Camera trails behind right shoulder so your character & crosshair are both crystal clear
+      const fwdVec = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
+      const rightVec = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
+      const backDist = state.aiming ? 2.45 : 4.25;
+      const sideOffset = state.aiming ? 0.92 : 0.78;
+      const camTargetPos = new THREE.Vector3(
+        state.pos.x - fwdVec.x * backDist + rightVec.x * sideOffset + sx,
+        Math.max(0.7, state.pos.y + state._eyeH + 0.55 - state.pitch * 1.45 + sy),
+        state.pos.z - fwdVec.z * backDist + rightVec.z * sideOffset
+      );
+      // Keep camera inside arena walls
+      const camLimit = ARENA_HALF - 1.2;
+      camTargetPos.x = Math.max(-camLimit, Math.min(camLimit, camTargetPos.x));
+      camTargetPos.z = Math.max(-camLimit, Math.min(camLimit, camTargetPos.z));
+
+      camera.position.lerp(camTargetPos, Math.min(1, dt * 18));
       camera.rotation.order = 'YXZ';
       camera.rotation.y = state.yaw;
       camera.rotation.x = state.pitch;
