@@ -794,7 +794,11 @@
       .start-cluster { justify-content: stretch; }
       .start-btn-big { flex: 1; min-width: 0; padding: 12px 16px; font-size: 1.1rem; }
       .room-panel { justify-content: center; }
-      .hp-wrap { width: 84px; }
+      .hp-wrap { width: 88px; }
+      .hud-bottom { bottom: 238px; padding: 5px 8px; gap: 4px; max-width: calc(100vw - 16px); }
+      .joystick-zone { left: 12px; bottom: 18px; width: 112px; height: 112px; }
+      .br-left-fire { left: 26px; bottom: 146px; width: 52px; height: 52px; }
+      .touch-actions { right: 6px; bottom: 12px; transform: scale(0.92); transform-origin: bottom right; }
     }
   </style>
 </head>
@@ -1025,6 +1029,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/RGBELoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fflate@0.7.4/umd/index.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
   <script>
@@ -1700,17 +1705,24 @@
       const actions = {};
       let parts = null;
 
+      const cloneRigged = (sourceObj) => {
+        if (THREE.SkeletonUtils && typeof THREE.SkeletonUtils.clone === 'function') {
+          return THREE.SkeletonUtils.clone(sourceObj);
+        }
+        return sourceObj.clone(true);
+      };
+
       const normalizeCharacterScale = (obj, targetH = 1.95) => {
         obj.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(obj);
         const size = new THREE.Vector3();
         box.getSize(size);
-        if (size.y > 0.01) {
-          const s = targetH / size.y;
+        if (isFinite(size.y) && size.y > 0.05 && size.y < 10000) {
+          const s = Math.max(0.002, Math.min(10, targetH / size.y));
           obj.scale.multiplyScalar(s);
           obj.updateMatrixWorld(true);
           const b2 = new THREE.Box3().setFromObject(obj);
-          obj.position.y -= b2.min.y;
+          if (isFinite(b2.min.y)) obj.position.y -= b2.min.y;
         }
       };
 
@@ -1719,16 +1731,19 @@
         : (loadedAssets.charGltfs[state.myChar] || loadedAssets.charGltfs.Elf_Male || loadedAssets.charGltfs.Orc_Male || loadedAssets.charGltfs.Elf_Female || loadedAssets.playerGltf);
 
       const extModel = loadedAssets.playerFbx
-        ? loadedAssets.playerFbx.clone(true)
-        : (chosenCharGltf && chosenCharGltf.scene ? chosenCharGltf.scene.clone(true) : null);
+        ? cloneRigged(loadedAssets.playerFbx)
+        : (chosenCharGltf && chosenCharGltf.scene ? cloneRigged(chosenCharGltf.scene) : null);
 
       if (extModel) {
         extModel.traverse(n => {
-          if (n.isMesh) {
+          if (n.isMesh || n.isSkinnedMesh) {
             n.castShadow = true;
             n.receiveShadow = true;
-            if (n.material && !Array.isArray(n.material) && n.material.color) {
+            n.frustumCulled = false; // Prevent invisible SkinnedMesh culling
+            n.visible = true;
+            if (n.material && !Array.isArray(n.material)) {
               n.material = n.material.clone();
+              if (n.material.side !== undefined) n.material.side = THREE.DoubleSide;
             }
           }
         });
