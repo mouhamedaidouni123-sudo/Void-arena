@@ -1787,40 +1787,100 @@
         root.add(extModel);
         mixer = new THREE.AnimationMixer(extModel);
 
+        // Index all real bones/nodes on extModel by normalized short name
+        const normBone = (s) => String(s || '')
+          .toLowerCase()
+          .replace(/^.*[:|/]/, '')
+          .replace(/^(mixamorig|armature|rig|def_|def\.|bip01_?|bone_?)/, '')
+          .replace(/[^a-z0-9]/g, '');
+
+        const nodeMap = new Map();
+        const foundBones = {};
+        extModel.traverse(n => {
+          if (n.name) {
+            const k = normBone(n.name);
+            if (k && !nodeMap.has(k)) nodeMap.set(k, n.name);
+            if (!foundBones.hips && (k === 'hips' || k === 'pelvis' || k === 'root')) foundBones.hips = n;
+            if (!foundBones.spine && (k === 'spine' || k === 'spine1' || k === 'chest' || k === 'upperchest')) foundBones.spine = n;
+            if (!foundBones.head && k.includes('head') && !k.includes('end')) foundBones.head = n;
+            if (!foundBones.lLeg && ((k.includes('upleg') || k.includes('thigh')) && (k.includes('l') || k.includes('left')))) foundBones.lLeg = n;
+            if (!foundBones.rLeg && ((k.includes('upleg') || k.includes('thigh')) && (k.includes('r') || k.includes('right')))) foundBones.rLeg = n;
+            if (!foundBones.lShin && ((k.includes('leg') || k.includes('calf') || k.includes('shin')) && !k.includes('up') && (k.includes('l') || k.includes('left')))) foundBones.lShin = n;
+            if (!foundBones.rShin && ((k.includes('leg') || k.includes('calf') || k.includes('shin')) && !k.includes('up') && (k.includes('r') || k.includes('right')))) foundBones.rShin = n;
+            if (!foundBones.lArm && ((k.includes('upperarm') || k.includes('arm') || k.includes('shoulder')) && !k.includes('fore') && (k.includes('l') || k.includes('left')))) foundBones.lArm = n;
+            if (!foundBones.rArm && ((k.includes('upperarm') || k.includes('arm') || k.includes('shoulder')) && !k.includes('fore') && (k.includes('r') || k.includes('right')))) foundBones.rArm = n;
+          }
+        });
+        extModel.userData.foundBones = foundBones;
+        extModel.userData.matchedTracks = 0;
+
+        // Clone clip & remap track names to actual bone names in extModel
+        const remapClip = (rawClip) => {
+          const newTracks = [];
+          for (const tr of rawClip.tracks) {
+            const dot = tr.name.lastIndexOf('.');
+            if (dot === -1) continue;
+            const nodePart = tr.name.slice(0, dot);
+            const propPart = tr.name.slice(dot + 1);
+            // Skip scale tracks and root XY position drift so characters stay properly sized & grounded
+            if (propPart === 'scale') continue;
+            const nk = normBone(nodePart);
+            if (propPart === 'position' && nk !== 'hips' && nk !== 'pelvis') continue;
+            const realName = nodeMap.get(nk);
+            if (realName) {
+              const cloned = tr.clone();
+              cloned.name = `${realName}.${propPart}`;
+              newTracks.push(cloned);
+            }
+          }
+          if (newTracks.length === 0) return null;
+          extModel.userData.matchedTracks += newTracks.length;
+          return new THREE.AnimationClip(rawClip.name, rawClip.duration, newTracks);
+        };
+
+        // Helper to bind any clip with fuzzy state matching (for Quaternius UAL / Mixamo packs)
+        const mapClipToState = (clip, forcedState = null) => {
+          if (!clip) return;
+          const remapped = remapClip(clip) || clip;
+          const act = mixer.clipAction(remapped);
+          const n = (forcedState || clip.name).toLowerCase();
+          actions[n] = act;
+          if (!actions.idle && (n.includes('idle') || n.includes('stand'))) actions.idle = act;
+          if (!actions.run && (n.includes('run') || n.includes('sprint') || n.includes('jog') || n.includes('walk'))) actions.run = act;
+          if (!actions.jump && n.includes('jump')) actions.jump = act;
+          if (!actions.shoot && (n.includes('shoot') || n.includes('fire') || n.includes('attack') || n.includes('gun') || n.includes('aim') || n.includes('punch'))) actions.shoot = act;
+          if (!actions.reload && n.includes('reload')) actions.reload = act;
+          if (!actions.death && (n.includes('death') || n.includes('die') || n.includes('ko'))) actions.death = act;
+          if (!actions.slide && (n.includes('slide') || n.includes('roll') || n.includes('crouch'))) actions.slide = act;
+        };
+
         // Attach embedded GLB/FBX clips first
         const embeddedClips = loadedAssets.playerFbx
           ? (loadedAssets.playerFbx.animations || [])
           : (chosenCharGltf ? (chosenCharGltf.animations || []) : []);
-        embeddedClips.forEach(clip => {
-          const key = clip.name.toLowerCase();
-          actions[key] = mixer.clipAction(clip);
-        });
+        embeddedClips.forEach(c => mapClipToState(c));
 
-        // Helper to bind any clip with fuzzy state matching (for Quaternius UAL / Mixamo packs)
-        const mapClipToState = (clip) => {
-          const n = clip.name.toLowerCase();
-          actions[n] = mixer.clipAction(clip);
-          if (!actions.idle && (n.includes('idle') || n.includes('stand'))) actions.idle = mixer.clipAction(clip);
-          if (!actions.run && (n.includes('run') || n.includes('sprint') || n.includes('jog'))) actions.run = mixer.clipAction(clip);
-          if (!actions.jump && n.includes('jump')) actions.jump = mixer.clipAction(clip);
-          if (!actions.shoot && (n.includes('shoot') || n.includes('fire') || n.includes('attack') || n.includes('gun') || n.includes('aim'))) actions.shoot = mixer.clipAction(clip);
-          if (!actions.reload && n.includes('reload')) actions.reload = mixer.clipAction(clip);
-          if (!actions.death && (n.includes('death') || n.includes('die') || n.includes('ko'))) actions.death = mixer.clipAction(clip);
-          if (!actions.slide && (n.includes('slide') || n.includes('roll') || n.includes('crouch'))) actions.slide = mixer.clipAction(clip);
-        };
-
-        // Attach Quaternius / external animations.glb library clips
+        // Attach Quaternius UAL2_Standard.glb clips
         if (loadedAssets.animsGlbClips && loadedAssets.animsGlbClips.length) {
-          loadedAssets.animsGlbClips.forEach(mapClipToState);
+          loadedAssets.animsGlbClips.forEach(c => mapClipToState(c));
         }
 
-        // Attach separate external FBX animation clips (idle.fbx, run.fbx, etc.)
+        // Attach separate external FBX animation clips
         Object.entries(loadedAssets.fbxAnims).forEach(([stateKey, clip]) => {
-          if (clip) actions[stateKey.toLowerCase()] = mixer.clipAction(clip);
+          if (clip) mapClipToState(clip, stateKey);
         });
 
-        if (actions.idle) actions.idle.play();
-        else if (Object.keys(actions).length > 0) actions[Object.keys(actions)[0]].play();
+        // Save base rotations of bones for lively procedural motion fallback
+        Object.values(foundBones).forEach(b => {
+          if (b && !b.userData.baseRot) b.userData.baseRot = b.rotation.clone();
+        });
+        extModel.userData.useProceduralBones = extModel.userData.matchedTracks === 0;
+        root.userData.extModel = extModel;
+
+        if (!extModel.userData.useProceduralBones) {
+          if (actions.idle) actions.idle.play();
+          else if (Object.keys(actions).length > 0) actions[Object.keys(actions)[0]].play();
+        }
       } else {
         const torso = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.88, 0.44), bodyMat);
         torso.position.y = 1.04; torso.castShadow = true; root.add(torso);
@@ -1856,14 +1916,77 @@
 
       let currentClip = 'idle';
       function animate(animState, dt, t) {
-        if (mixer) {
+        const ext = root.userData.extModel;
+        if (mixer && ext && !ext.userData.useProceduralBones) {
           const want = animState.toLowerCase();
-          if (want !== currentClip && actions[want]) {
-            if (actions[currentClip]) actions[currentClip].fadeOut(0.15);
-            actions[want].reset().fadeIn(0.15).play();
+          const nextAct = actions[want] || actions.idle;
+          if (nextAct && want !== currentClip) {
+            if (actions[currentClip]) actions[currentClip].fadeOut(0.16);
+            nextAct.reset().fadeIn(0.16).play();
             currentClip = want;
           }
           mixer.update(dt);
+          // Subtle extra visual polish on root for Death / Slide
+          if (animState === 'Death') {
+            root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, Math.PI / 2, dt * 8);
+          } else {
+            root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, 0, dt * 10);
+          }
+          return;
+        }
+
+        // Guaranteed procedural bone & body animation fallback for GLB/FBX characters!
+        if (ext) {
+          const b = ext.userData.foundBones || {};
+          const setRot = (bone, rx, ry, rz) => {
+            if (!bone || !bone.userData.baseRot) return;
+            bone.rotation.x = THREE.MathUtils.lerp(bone.rotation.x, bone.userData.baseRot.x + rx, Math.min(1, dt * 12));
+            bone.rotation.y = THREE.MathUtils.lerp(bone.rotation.y, bone.userData.baseRot.y + ry, Math.min(1, dt * 12));
+            bone.rotation.z = THREE.MathUtils.lerp(bone.rotation.z, bone.userData.baseRot.z + rz, Math.min(1, dt * 12));
+          };
+          if (animState === 'Death') {
+            root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, Math.PI / 2, dt * 9);
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, 0, dt * 10);
+            return;
+          }
+          root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, 0, dt * 12);
+          if (animState === 'Run') {
+            const ph = t * 13;
+            const sw = Math.sin(ph) * 0.65;
+            setRot(b.lLeg, sw, 0, 0);
+            setRot(b.rLeg, -sw, 0, 0);
+            setRot(b.lShin, Math.max(0, -Math.cos(ph)) * 0.55, 0, 0);
+            setRot(b.rShin, Math.max(0, Math.cos(ph)) * 0.55, 0, 0);
+            setRot(b.lArm, -sw * 0.75, 0, 0.08);
+            setRot(b.rArm, sw * 0.75, 0, -0.08);
+            setRot(b.spine, 0.12, Math.sin(ph) * 0.08, 0);
+            ext.position.y = Math.abs(Math.sin(ph)) * 0.09;
+          } else if (animState === 'Jump') {
+            setRot(b.lLeg, -0.45, 0, 0);
+            setRot(b.rLeg, 0.35, 0, 0);
+            setRot(b.lArm, -0.5, 0, 0.25);
+            setRot(b.rArm, -0.5, 0, -0.25);
+            setRot(b.spine, 0.1, 0, 0);
+          } else if (animState === 'Shoot') {
+            setRot(b.rArm, -1.15, 0, 0);
+            setRot(b.lArm, -0.95, 0.25, 0);
+            setRot(b.spine, -0.06, 0, 0);
+          } else if (animState === 'Reload') {
+            setRot(b.rArm, -0.7, -0.35, 0);
+            setRot(b.lArm, -0.85, 0.4, 0);
+            setRot(b.spine, 0.15, 0, 0);
+          } else {
+            // Lively Idle breathing
+            const br = Math.sin(t * 2.4);
+            setRot(b.lLeg, 0, 0, 0);
+            setRot(b.rLeg, 0, 0, 0);
+            setRot(b.lShin, 0, 0, 0);
+            setRot(b.rShin, 0, 0, 0);
+            setRot(b.lArm, br * 0.04, 0, 0.12);
+            setRot(b.rArm, -br * 0.04, 0, -0.12);
+            setRot(b.spine, br * 0.03, 0, 0);
+            ext.position.y = (br * 0.5 + 0.5) * 0.025;
+          }
           return;
         }
         if (!parts) return;
