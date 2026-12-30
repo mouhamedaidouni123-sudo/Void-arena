@@ -937,6 +937,76 @@
       box-shadow: 0 0 14px rgba(250,204,21,0.55) !important;
     }
 
+    /* Free Fire exact lobby layout: Profile Top-Right | Icons Top-Left | Weapons Left | Room Bottom-Left | Start Bottom-Right */
+    #lobby-screen .lobby-top { direction: ltr; flex-direction: row-reverse; top: 10px; left: 12px; right: 12px; }
+    #lobby-screen .lobby-side {
+      left: 12px !important;
+      right: auto !important;
+      inset-inline-start: auto !important;
+      top: 60px !important;
+      max-width: 178px !important;
+      padding: 8px !important;
+      gap: 6px !important;
+    }
+    #lobby-screen .lobby-title-tag h1 { font-size: 1.05rem; }
+    #lobby-screen .lobby-title-tag span { font-size: 0.64rem; }
+    #lobby-screen .char-btn { padding: 4px 8px; font-size: 0.72rem; }
+    #lobby-screen .color-strip { gap: 4px; }
+    #lobby-screen .color-swatch { width: 18px; height: 18px; }
+    #lobby-screen .lobby-bottom { direction: ltr; left: 12px; right: 12px; bottom: 10px; }
+    #lobby-screen .room-panel { max-width: 58vw; }
+    #lobby-screen .start-btn-big {
+      min-width: 148px;
+      padding: 13px 26px;
+      font-size: 1.25rem;
+      border-radius: 14px;
+    }
+    #arsenal-screen .card {
+      max-width: 720px;
+      width: 96vw;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+    #arsenal-3d-wrap {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #334155 0%, #0f172a 78%);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      margin-bottom: 10px;
+      touch-action: none;
+      cursor: grab;
+    }
+    #arsenal-3d-canvas { width: 100%; height: 100%; display: block; }
+    #arsenal-3d-label {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15,23,42,0.78);
+      color: #fde047;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(250,204,21,0.4);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #arsenal-3d-hint {
+      position: absolute;
+      top: 7px;
+      right: 10px;
+      color: rgba(255,255,255,0.68);
+      font-size: 0.68rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
     /* PUBG / Free Fire clean lobby polish */
     #lobby-screen .profile-badge {
       background: linear-gradient(90deg, rgba(15,23,42,0.82), rgba(15,23,42,0.45));
@@ -1001,7 +1071,6 @@
       </div>
 
       <div class="top-icons">
-        <button id="lobby-arsenal-btn" class="circle-icon-btn" type="button" title="الأسلحة والسكنات" style="width:auto; padding:0 12px; font-size:0.82rem; font-weight:900;">🔫 الأسلحة</button>
         <button id="lobby-lang-btn" class="circle-icon-btn" type="button" title="Language / اللغة" style="width:auto; padding:0 12px; font-size:0.82rem; font-weight:900;">EN</button>
         <button id="lobby-fs-btn" class="circle-icon-btn" type="button" title="ملء الشاشة">⛶</button>
         <button id="lobby-settings-btn" class="circle-icon-btn" type="button" title="الإعدادات">⚙️</button>
@@ -1013,6 +1082,7 @@
         <h1 id="lobby-game-title">أرينا 3D</h1>
         <span id="lobby-game-sub">شوتر أونلاين • منظور الشخص الثالث</span>
       </div>
+      <button id="lobby-arsenal-btn" class="btn btn-primary" type="button" title="الأسلحة والسكنات" style="width:100%; padding:8px 10px; font-size:0.84rem; font-weight:900; border-radius:10px; background:linear-gradient(135deg,#facc15,#f59e0b); color:#0f172a; border:none;">🔫 الأسلحة (معرض 3D)</button>
       <div id="char-picker" class="char-strip" aria-label="اختر الشخصية">
         <button class="char-btn active" data-char="Elf_Male" type="button">Elf Male</button>
         <button class="char-btn" data-char="Elf_Female" type="button">Elf Female</button>
@@ -1042,6 +1112,11 @@
       <div class="settings-header">
         <h2 id="arsenal-title">🔫 الأسلحة والسكنات (21)</h2>
         <button id="close-arsenal-btn" class="btn btn-ghost" style="padding:6px 12px;" type="button">✕</button>
+      </div>
+      <div id="arsenal-3d-wrap">
+        <canvas id="arsenal-3d-canvas"></canvas>
+        <div id="arsenal-3d-hint">↻ اسحب للّف 360°</div>
+        <div id="arsenal-3d-label">Assault Rifle</div>
       </div>
       <div class="seg-group" style="margin-bottom:10px;">
         <button class="seg-btn active" data-slot="rifle" type="button" id="ars-tab-rifle">1 رشاش / سنايبر</button>
@@ -1340,7 +1415,10 @@
         }
       },
       textures: {
-        floor: 'assets/textures/floor.png',
+        floor: 'assets/textures/PavingStones138_2K-JPG_Color.jpg',
+        floorNormal: 'assets/textures/PavingStones138_2K-JPG_NormalGL.jpg',
+        floorRough: 'assets/textures/PavingStones138_2K-JPG_Roughness.jpg',
+        floorAo: 'assets/textures/PavingStones138_2K-JPG_AmbientOcclusion.jpg',
         wall: 'assets/textures/wall.png',
         platform: 'assets/textures/platform.png',
         weapon: 'assets/textures/weapon.png',
@@ -2426,16 +2504,23 @@
       arenaGroup.add(outerGround);
 
       const grassPBR = makeGrassPBR(14, 14);
+      const useRealFloor = !!loadedAssets.textures.floor;
+      const floorGeo = new THREE.PlaneGeometry(ARENA_HALF * 2, ARENA_HALF * 2);
+      if (loadedAssets.textures.floorAo) floorGeo.setAttribute('uv2', floorGeo.attributes.uv);
       const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(ARENA_HALF * 2, ARENA_HALF * 2),
+        floorGeo,
         new THREE.MeshStandardMaterial({
           color: 0xffffff,
-          roughness: 0.58,
-          metalness: 0.10,
+          roughness: useRealFloor ? 0.82 : 0.58,
+          metalness: useRealFloor ? 0.06 : 0.10,
           map: loadedAssets.textures.floor || grassPBR.map,
-          bumpMap: grassPBR.bumpMap,
+          normalMap: loadedAssets.textures.floorNormal || null,
+          normalScale: new THREE.Vector2(1.15, 1.15),
+          bumpMap: useRealFloor && loadedAssets.textures.floorNormal ? null : grassPBR.bumpMap,
           bumpScale: 0.24,
-          roughnessMap: grassPBR.roughnessMap
+          roughnessMap: loadedAssets.textures.floorRough || grassPBR.roughnessMap,
+          aoMap: loadedAssets.textures.floorAo || null,
+          aoMapIntensity: 0.85
         })
       );
       floor.rotation.x = -Math.PI / 2;
@@ -2458,59 +2543,7 @@
       pZ.rotation.x = -Math.PI / 2; pZ.position.y = 0.012; pZ.receiveShadow = true;
       arenaGroup.add(pX, pZ);
 
-      // Fast InstancedMesh 3D pebbles & grass tufts catching warm sunset light (2 draw calls total!)
-      const pebbleGeo = new THREE.DodecahedronGeometry(0.14, 0);
-      const pebbleMat = new THREE.MeshStandardMaterial({ color: 0xa59a87, roughness: 0.42, metalness: 0.12 });
-      const pebbleCount = 650;
-      const pebbleInst = new THREE.InstancedMesh(pebbleGeo, pebbleMat, pebbleCount);
-      const _pDummy = new THREE.Object3D();
-      for (let i = 0; i < pebbleCount; i++) {
-        const px = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
-        const pz = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
-        const sx = 0.6 + Math.random() * 1.45;
-        const sy = 0.32 + Math.random() * 0.45;
-        const sz = 0.6 + Math.random() * 1.3;
-        _pDummy.position.set(px, 0.04 * sy, pz);
-        _pDummy.rotation.set(Math.random() * 0.4, Math.random() * Math.PI * 2, Math.random() * 0.4);
-        _pDummy.scale.set(sx, sy, sz);
-        _pDummy.updateMatrix();
-        pebbleInst.setMatrixAt(i, _pDummy.matrix);
-      }
-      pebbleInst.receiveShadow = true; pebbleInst.castShadow = true;
-      arenaGroup.add(pebbleInst);
-
-      const tuftGeo = new THREE.ConeGeometry(0.16, 0.38, 4);
-      const tuftMat = new THREE.MeshStandardMaterial({ color: 0x4f7234, roughness: 0.62, metalness: 0.04 });
-      const tuftCount = 900;
-      const tuftInst = new THREE.InstancedMesh(tuftGeo, tuftMat, tuftCount);
-      for (let i = 0; i < tuftCount; i++) {
-        let tx = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
-        let tz = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
-        if (Math.abs(tx) < 2.5 || Math.abs(tz) < 2.5) tx += 4.2;
-        const ts = 0.65 + Math.random() * 0.9;
-        _pDummy.position.set(tx, 0.14 * ts, tz);
-        _pDummy.rotation.set((Math.random() - 0.5) * 0.25, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.25);
-        _pDummy.scale.set(ts, ts * (0.8 + Math.random() * 0.5), ts);
-        _pDummy.updateMatrix();
-        tuftInst.setMatrixAt(i, _pDummy.matrix);
-      }
-      tuftInst.receiveShadow = true;
-      arenaGroup.add(tuftInst);
-      const flowerGeo = new THREE.OctahedronGeometry(0.11, 0);
-      const flowerMat = new THREE.MeshStandardMaterial({ color: 0xe6c77a, roughness: 0.5, metalness: 0.05 });
-      const flowerInst = new THREE.InstancedMesh(flowerGeo, flowerMat, 90);
-      for (let i = 0; i < 90; i++) {
-        let fx = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
-        let fz = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
-        if (Math.abs(fx) < 3.0 || Math.abs(fz) < 3.0) fx += 4.5;
-        const fs = 0.7 + Math.random() * 0.9;
-        _pDummy.position.set(fx, 0.24 * fs, fz);
-        _pDummy.rotation.set(Math.random(), Math.random() * Math.PI, Math.random());
-        _pDummy.scale.setScalar(fs);
-        _pDummy.updateMatrix();
-        flowerInst.setMatrixAt(i, _pDummy.matrix);
-      }
-      arenaGroup.add(flowerInst);
+      // Keep terrain clean with high-res PBR maps (fake cone/polyhedron props removed!)
       const rim = new THREE.DirectionalLight(0xffcf86, 0.55);
       rim.position.set(-48, 22, -40);
       arenaGroup.add(rim);
@@ -3170,10 +3203,15 @@
           loadedAssets.weaponSkins[fname] = g;
         });
       });
-      ['floor', 'wall', 'platform', 'weapon'].forEach(k => addTask(k, ASSETS_CONFIG.textures[k], async (u) => {
+      ['floor', 'floorNormal', 'floorRough', 'floorAo', 'wall', 'platform', 'weapon'].forEach(k => addTask(k, ASSETS_CONFIG.textures[k], async (u) => {
         const t = await texLoader.loadAsync(u);
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        t.repeat.set(k === 'floor' ? 12 : 2, k === 'floor' ? 12 : 2);
+        const isFloor = k.startsWith('floor');
+        t.repeat.set(isFloor ? 16 : 2, isFloor ? 8 : 2);
+        if ((k === 'floor' || k === 'wall' || k === 'platform' || k === 'weapon') && THREE.sRGBEncoding) {
+          t.encoding = THREE.sRGBEncoding;
+        }
+        t.anisotropy = 8;
         loadedAssets.textures[k] = t;
       }));
       addTask('skybox', ASSETS_CONFIG.textures.skybox, async (u) => {
@@ -3554,10 +3592,11 @@
         const wb = new THREE.Box3().setFromObject(mesh);
         const ws = new THREE.Vector3();
         wb.getSize(ws);
-        // Align longest axis strictly forward along +Z and seat rear grip flush at palm (0,0,0)
-        if (ws.x > ws.z) mesh.rotation.y = Math.PI / 2;
+        // Align longest axis strictly forward along +Z (barrel away from body, grip in palm)
+        if (ws.x > ws.z) mesh.rotation.y = -Math.PI / 2;
+        else mesh.rotation.y = Math.PI;
         const maxLen = Math.max(ws.x, ws.z);
-        mesh.position.set(0, 0.04, maxLen * 0.22);
+        mesh.position.set(0, 0.02, -maxLen * 0.06);
         mount.add(mesh);
       } else {
         // Guaranteed crisp 3D weapon silhouette so the hero is NEVER empty-handed
@@ -3585,11 +3624,90 @@
           const maxA = Math.max(asz.x, asz.y, asz.z, 0.001);
           const targetA = prefs.attachment === 'Scope.glb' ? 0.24 : (prefs.attachment === 'Bayonet.glb' ? 0.28 : 0.26);
           am.scale.setScalar(targetA / maxA);
-          if (prefs.attachment === 'Scope.glb') am.position.set(0, 0.14, 0.06);
-          else if (prefs.attachment === 'Bayonet.glb') am.position.set(0, -0.02, 0.44);
-          else am.position.set(0, -0.14, 0.26);
+          if (prefs.attachment === 'Scope.glb') am.position.set(0, 0.10, -0.02);
+          else if (prefs.attachment === 'Bayonet.glb') am.position.set(0, -0.01, 0.36);
+          else am.position.set(0, -0.08, 0.18);
           mount.add(am);
         }
+      }
+    }
+
+    /* === Interactive 360° 3D Weapon Armory Viewer === */
+    let _avRenderer = null, _avScene = null, _avCam = null, _avGroup = null, _avYaw = 0.65, _avPitch = 0.14, _avRaf = 0, _avDragging = false;
+    function initArmoryViewer() {
+      if (_avRenderer) return;
+      const cv = $('arsenal-3d-canvas');
+      if (!cv || typeof THREE === 'undefined') return;
+      _avRenderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+      _avRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      _avScene = new THREE.Scene();
+      _avCam = new THREE.PerspectiveCamera(36, 2, 0.05, 20);
+      _avCam.position.set(0, 0.22, 1.55);
+      _avCam.lookAt(0, 0, 0);
+      const h = new THREE.HemisphereLight(0xfff4d6, 0x334155, 1.15);
+      const d1 = new THREE.DirectionalLight(0xffe0ad, 1.4); d1.position.set(2.5, 3, 2.5);
+      const d2 = new THREE.DirectionalLight(0x93c5fd, 0.7); d2.position.set(-2.5, 1.2, -2);
+      _avScene.add(h, d1, d2);
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.64, 0.05, 32), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.5 }));
+      ped.position.y = -0.32;
+      _avScene.add(ped);
+      _avGroup = new THREE.Group();
+      _avScene.add(_avGroup);
+
+      let lx = 0, ly = 0;
+      const start = (x, y) => { _avDragging = true; lx = x; ly = y; };
+      const move = (x, y) => {
+        if (!_avDragging) return;
+        _avYaw += (x - lx) * 0.012;
+        _avPitch = Math.max(-0.55, Math.min(0.65, _avPitch + (y - ly) * 0.009));
+        lx = x; ly = y;
+      };
+      const end = () => { _avDragging = false; };
+      cv.addEventListener('mousedown', (e) => start(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', end);
+      cv.addEventListener('touchstart', (e) => { e.preventDefault(); const t = e.changedTouches[0]; if (t) start(t.clientX, t.clientY); }, { passive: false });
+      cv.addEventListener('touchmove', (e) => { e.preventDefault(); const t = e.changedTouches[0]; if (t) move(t.clientX, t.clientY); }, { passive: false });
+      cv.addEventListener('touchend', end);
+
+      const loop = () => {
+        _avRaf = requestAnimationFrame(loop);
+        const scr = $('arsenal-screen');
+        if (!scr || scr.classList.contains('hidden')) return;
+        const w = cv.clientWidth || 320, ht = cv.clientHeight || 175;
+        if (cv.width !== Math.round(w * _avRenderer.getPixelRatio()) || cv.height !== Math.round(ht * _avRenderer.getPixelRatio())) {
+          _avRenderer.setSize(w, ht, false);
+          _avCam.aspect = w / Math.max(1, ht);
+          _avCam.updateProjectionMatrix();
+        }
+        if (!_avDragging) _avYaw += 0.008;
+        _avGroup.rotation.y = _avYaw;
+        _avGroup.rotation.x = _avPitch;
+        _avRenderer.render(_avScene, _avCam);
+      };
+      loop();
+    }
+
+    async function previewWeaponInArmory(fileName, labelText, slotId = 'rifle') {
+      initArmoryViewer();
+      if ($('arsenal-3d-label')) $('arsenal-3d-label').textContent = labelText || fileName || 'Weapon';
+      if (!_avGroup) return;
+      while (_avGroup.children.length) _avGroup.remove(_avGroup.children[0]);
+      if (!fileName || fileName === 'none') return;
+      const g = await ensureWeaponSkinLoaded(fileName);
+      if (g && g.scene) {
+        const m = g.scene.clone(true);
+        const box = new THREE.Box3().setFromObject(m);
+        const sz = new THREE.Vector3(); box.getSize(sz);
+        const maxD = Math.max(sz.x, sz.y, sz.z, 0.001);
+        m.scale.setScalar(1.02 / maxD);
+        const b2 = new THREE.Box3().setFromObject(m);
+        const c2 = new THREE.Vector3(); b2.getCenter(c2);
+        m.position.sub(c2);
+        _avGroup.add(m);
+      } else {
+        const fb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, slotId === 'pistol' ? 0.55 : 1.0), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.55 }));
+        _avGroup.add(fb);
       }
     }
 
@@ -3610,6 +3728,7 @@
             <div style="font-size:0.68rem; color:${active ? '#fde047' : '#94a3b8'};">${badge}</div>
           </button>`;
         }).join('');
+        previewWeaponInArmory(curA, curA === 'none' ? 'بدون ملحق' : curA.replace('.glb',''), 'attach');
         grid.querySelectorAll('[data-attach-id]').forEach(btn => {
           btn.addEventListener('click', async () => {
             prefs.attachment = btn.dataset.attachId;
@@ -3623,6 +3742,8 @@
       }
       const list = WEAPON_SKINS[slotId] || [];
       const activeId = (prefs.skins && prefs.skins[slotId]) || (list[0] && list[0].id);
+      const actObj = list.find(i => i.id === activeId) || list[0];
+      if (actObj) previewWeaponInArmory(actObj.id, actObj.label, slotId);
       grid.innerHTML = list.map(item => {
         const active = item.id === activeId;
         const bg = active ? 'rgba(250,204,21,0.22)' : 'rgba(15,23,42,0.72)';
@@ -4425,8 +4546,8 @@
         lobbyHero.animate('Idle', dt, t);
         const wmL = lobbyHero.root.userData.weaponMount;
         if (wmL) { wmL.visible = true; syncWeaponToHand(wmL, lobbyHero.root, 0, 0, false, false); }
-        camera.position.set(0, 2.75, 4.7);
-        camera.lookAt(0, 2.45, 0);
+        camera.position.set(0.18, 2.62, 3.15);
+        camera.lookAt(0.05, 2.40, 0);
         renderer.render(scene, camera);
         return;
       }
