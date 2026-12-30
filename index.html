@@ -2133,16 +2133,32 @@
           osc.stop(now + idx * 0.055 + 0.2);
         });
       } else if (name === 'footstep') {
+        // Audible grass/dirt crunch + soft heel thud (tuned for phone speakers)
+        const pitchJit = 0.88 + Math.random() * 0.24;
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.075);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 680 * pitchJit;
+        filter.Q.value = 1.4;
+        const ng = audioCtx.createGain();
+        ng.gain.setValueAtTime(0.26 * v, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.072);
+        noise.connect(filter).connect(ng).connect(audioCtx.destination);
+        noise.start(now);
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(95, now);
-        osc.frequency.exponentialRampToValueAtTime(42, now + 0.05);
-        gain.gain.setValueAtTime(0.05 * v, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(165 * pitchJit, now);
+        osc.frequency.exponentialRampToValueAtTime(70, now + 0.065);
+        gain.gain.setValueAtTime(0.18 * v, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
         osc.connect(gain).connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.065);
+        osc.start(now); osc.stop(now + 0.075);
       }
     }
 
@@ -3339,6 +3355,18 @@
       const fileName = (prefs.skins && prefs.skins[slotId]) || (WEAPON_SKINS[slotId] && WEAPON_SKINS[slotId][0].id);
       const g = (fileName && await ensureWeaponSkinLoaded(fileName)) || loadedAssets.weaponGltfs[slotId];
 
+      if (!lobbyHero.root.userData.rightHandBone && lobbyHero.root.userData.extModel) {
+        let foundHand = null;
+        lobbyHero.root.userData.extModel.traverse(n => {
+          const nm = String(n.name || '').toLowerCase();
+          if (!foundHand && nm.includes('hand') && (nm.includes('r') || nm.includes('right')) &&
+              !nm.includes('thumb') && !nm.includes('index') && !nm.includes('middle') && !nm.includes('ring') && !nm.includes('pinky') &&
+              !nm.includes('left') && !nm.includes('_l') && !nm.endsWith('l')) {
+            foundHand = n;
+          }
+        });
+        lobbyHero.root.userData.rightHandBone = foundHand;
+      }
       if (!lobbyHero.root.userData.weaponMount || lobbyHero.root.userData.weaponMount.parent !== lobbyHero.root) {
         if (lobbyHero.root.userData.weaponMount && lobbyHero.root.userData.weaponMount.parent) {
           lobbyHero.root.userData.weaponMount.parent.remove(lobbyHero.root.userData.weaponMount);
@@ -3346,7 +3374,7 @@
         const mount = new THREE.Group();
         mount.name = 'HeroWeaponMount';
         lobbyHero.root.add(mount);
-        mount.position.set(0.30, 1.16, 0.34);
+        mount.position.set(0.24, 1.14, 0.32);
         mount.rotation.set(0, 0, 0);
         lobbyHero.root.userData.weaponMount = mount;
       }
@@ -4201,12 +4229,31 @@
         }
       }
 
+      const _handWorldTmp = new THREE.Vector3();
+      const syncWeaponToHand = (wm, root, pitchRad, kickZ, isSliding, isCrouching) => {
+        if (!wm || !root) return;
+        const hb = root.userData.rightHandBone;
+        if (hb) {
+          root.updateMatrixWorld(true);
+          hb.getWorldPosition(_handWorldTmp);
+          root.worldToLocal(_handWorldTmp);
+          wm.position.set(
+            Math.max(-0.55, Math.min(0.55, _handWorldTmp.x)),
+            Math.max(0.42, Math.min(1.48, _handWorldTmp.y + 0.02)),
+            Math.max(0.05, Math.min(0.62, _handWorldTmp.z + 0.14 + kickZ))
+          );
+        } else {
+          const baseY = isSliding ? 0.56 : (isCrouching ? 0.90 : 1.18);
+          wm.position.set(0.24, baseY, 0.34 + kickZ);
+        }
+        wm.rotation.set(Math.max(-0.55, Math.min(0.55, -pitchRad * 0.65)), 0, 0);
+      };
       if (!state.inMatch) {
         // Free Fire / PUBG style live lobby character showcase!
         lobbyHero.root.rotation.y = Math.sin(t * 0.55) * 0.35;
         lobbyHero.animate('Idle', dt, t);
         const wmL = lobbyHero.root.userData.weaponMount;
-        if (wmL) { wmL.visible = true; wmL.position.set(0.15, 1.24 + Math.sin(t * 2.2) * 0.012, 0.40); wmL.rotation.set(0, 0, 0); }
+        if (wmL) { wmL.visible = true; syncWeaponToHand(wmL, lobbyHero.root, 0, 0, false, false); }
         camera.position.set(0, 2.75, 4.7);
         camera.lookAt(0, 2.45, 0);
         renderer.render(scene, camera);
@@ -4291,11 +4338,13 @@
         } else if (!state.reloading && now - state.lastShot > 180) {
           if (!state.onGround) state.animState = 'Jump';
           else if (state.crouching) state.animState = 'Crouch';
-          else if (mag > 0.15) {
-            state.animState = 'Run';
-            state.stepTimer -= dt;
-            if (state.stepTimer <= 0) { playSound('footstep'); state.stepTimer = 0.28; }
-          } else state.animState = 'Idle';
+          else if (mag > 0.15) state.animState = 'Run';
+          else state.animState = 'Idle';
+        }
+        if (state.onGround && !state.sliding && mag > 0.15) {
+          state.stepTimer -= dt;
+          const stepGap = state.crouching ? 0.44 : 0.29;
+          if (state.stepTimer <= 0) { playSound('footstep'); state.stepTimer = stepGap; }
         }
         if (state.firing) fireWeapon();
       }
@@ -4326,13 +4375,8 @@
       const wm = lobbyHero.root.userData.weaponMount;
       if (wm) {
         wm.visible = state.alive;
-        const baseY = state.sliding ? 0.56 : (state.crouching ? 0.90 : 1.24);
-        const baseZ = state.aiming ? 0.44 : 0.40;
-        const baseX = state.aiming ? 0.12 : 0.15;
-        const bob = (moveMagLocal > 0.15 && !state.sliding) ? Math.sin(t * 10) * 0.03 : Math.sin(t * 2.2) * 0.012;
-        const kick = (now - state.lastShot < 110) ? -0.07 : 0;
-        wm.position.set(baseX, baseY + bob, baseZ + kick);
-        wm.rotation.set(Math.max(-0.55, Math.min(0.55, -state.pitch * 0.65)), 0, 0);
+        const kick = (now - state.lastShot < 110) ? -0.06 : 0;
+        syncWeaponToHand(wm, lobbyHero.root, state.pitch, kick, state.sliding, state.crouching);
       }
 
       // Camera trails behind right shoulder so your character & crosshair are both crystal clear
