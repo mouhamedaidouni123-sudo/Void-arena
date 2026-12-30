@@ -879,6 +879,42 @@
       border-color: rgba(250,204,21,0.95) !important;
       box-shadow: 0 0 14px rgba(250,204,21,0.55) !important;
     }
+
+    /* PUBG / Free Fire clean lobby polish */
+    #lobby-screen .profile-badge {
+      background: linear-gradient(90deg, rgba(15,23,42,0.82), rgba(15,23,42,0.45));
+      border: 1px solid rgba(250,204,21,0.45);
+      border-radius: 14px;
+      padding: 6px 12px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    #lobby-screen .lobby-side {
+      background: rgba(15,23,42,0.52);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 10px 12px;
+      backdrop-filter: blur(8px);
+      max-width: 245px;
+    }
+    #lobby-screen .room-panel {
+      background: rgba(15,23,42,0.68);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      padding: 6px 8px;
+      backdrop-filter: blur(8px);
+    }
+    #lobby-screen .start-btn-big {
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 60%, #ea580c 100%);
+      color: #0f172a;
+      box-shadow: 0 8px 24px rgba(245,158,11,0.45), inset 0 1px 0 rgba(255,255,255,0.65);
+      letter-spacing: 0.5px;
+    }
+    #lobby-screen .circle-icon-btn {
+      background: rgba(15,23,42,0.65);
+      border: 1px solid rgba(255,255,255,0.24);
+      backdrop-filter: blur(8px);
+    }
   </style>
 </head>
 <body>
@@ -959,14 +995,20 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Settings Modal (Tabbed like PUBG / Free Fire) -->
   <div id="settings-screen" class="screen hidden">
-    <div class="card">
+    <div class="card" style="max-width:460px;">
       <div class="settings-header">
         <h2 id="set-title">الإعدادات</h2>
         <button id="close-settings-btn" class="btn btn-ghost" style="padding:6px 12px;" type="button">✕</button>
       </div>
+      <div class="seg-group" style="margin-bottom:12px;">
+        <button class="seg-btn active" data-set-tab="general" id="stab-general" type="button">⚙️ عام</button>
+        <button class="seg-btn" data-set-tab="controls" id="stab-controls" type="button">🎮 التحكم</button>
+        <button class="seg-btn" data-set-tab="anims" id="stab-anims" type="button">🎬 الحركات</button>
+      </div>
 
+      <div id="spane-general">
       <div class="setting-row">
         <div class="setting-label"><span id="lbl-gfx">جودة الجرافيك</span><span id="val-gfx">عالي</span></div>
         <div class="seg-group">
@@ -1016,6 +1058,8 @@
         </div>
       </div>
 
+      </div>
+      <div id="spane-controls" style="display:none;">
       <div class="setting-row">
         <div class="setting-label"><span id="lbl-btn-scale">حجم أزرار التحكم</span><span id="val-btn-scale">1.0x</span></div>
         <input id="opt-btn-scale" type="range" min="0.7" max="1.4" step="0.05" value="1.0" />
@@ -1038,6 +1082,8 @@
         <button id="open-hud-editor-btn" class="btn btn-primary" style="width:100%; padding:10px;" type="button">🎯 تخصيص أماكن الأزرار (اسحبها بيدك)</button>
       </div>
 
+      </div>
+      <div id="spane-anims" style="display:none;">
       <div class="setting-row">
         <div class="setting-label"><span id="lbl-anim-mode">نمط الأنيميشن</span></div>
         <div class="seg-group two">
@@ -1048,7 +1094,7 @@
 
       <div class="setting-row" style="margin-bottom:0;">
         <div class="setting-label">
-          <span id="lbl-anim-map">حركات الشخصية (UAL2_Standard.glb)</span>
+          <span id="lbl-anim-map">حركات الشخصية (UAL1 + UAL2)</span>
           <span id="val-anim-count" style="color:#86efac;">0</span>
         </div>
         <div id="anim-bind-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:5px; font-size:0.74rem; margin-top:6px;"></div>
@@ -1056,6 +1102,7 @@
           <summary id="lbl-anim-all" style="cursor:pointer; color:#fde047; font-weight:700;">عرض كل الحركات داخل الملف</summary>
           <div id="anim-all-list" style="max-height:140px; overflow-y:auto; margin-top:6px; padding:6px; background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.12); border-radius:8px; line-height:1.55; direction:ltr; text-align:left; word-break:break-word;"></div>
         </details>
+      </div>
       </div>
     </div>
   </div>
@@ -1192,6 +1239,7 @@
           Orc_Male: 'assets/models/Orc_Male.glb'
         },
         playerFbx: 'assets/models/player.fbx',
+        animationsGlb1: 'assets/models/UAL1_Standard.glb',
         animationsGlb: 'assets/models/UAL2_Standard.glb',
         fbxAnimations: {
           idle: 'assets/models/idle.fbx',
@@ -1528,7 +1576,7 @@
       list.textContent = rep.allNames && rep.allNames.length
         ? rep.allNames.join('  •  ')
         : (isAr ? 'لم يتم تحميل أي حركات بعد من assets/models/UAL2_Standard.glb' : 'No clips loaded yet from assets/models/UAL2_Standard.glb');
-      if ($('lbl-anim-map')) $('lbl-anim-map').textContent = isAr ? 'حركات الشخصية (UAL2_Standard.glb)' : 'Character Animations (UAL2_Standard.glb)';
+      if ($('lbl-anim-map')) $('lbl-anim-map').textContent = isAr ? 'حركات الشخصية (UAL1 + UAL2)' : 'Character Animations (UAL1 + UAL2)';
       if ($('lbl-anim-all')) $('lbl-anim-all').textContent = isAr ? `عرض كل الحركات داخل الملف (${rep.total})` : `Show all clips in file (${rep.total})`;
     }
 
@@ -1666,6 +1714,15 @@
         window.addEventListener('mouseup', endDrag);
       });
 
+      const showSetTab = (tab) => {
+        document.querySelectorAll('[data-set-tab]').forEach(b => b.classList.toggle('active', b.dataset.setTab === tab));
+        if ($('spane-general')) $('spane-general').style.display = tab === 'general' ? '' : 'none';
+        if ($('spane-controls')) $('spane-controls').style.display = tab === 'controls' ? '' : 'none';
+        if ($('spane-anims')) $('spane-anims').style.display = tab === 'anims' ? '' : 'none';
+      };
+      document.querySelectorAll('[data-set-tab]').forEach(b => {
+        b.addEventListener('click', () => showSetTab(b.dataset.setTab));
+      });
       if ($('opt-btn-scale')) $('opt-btn-scale').addEventListener('input', (e) => {
         prefs.btnScale = Number(e.target.value);
         savePrefs();
@@ -1967,7 +2024,7 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (THREE.ACESFilmicToneMapping) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.68;
+      renderer.toneMappingExposure = 0.96;
     }
     if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
 
@@ -2073,25 +2130,19 @@
       while (arenaGroup.children.length) arenaGroup.remove(arenaGroup.children[0]);
 
       if (loadedAssets.envMap) {
-        try {
-          if (THREE.PMREMGenerator) {
-            const pmrem = new THREE.PMREMGenerator(renderer);
-            pmrem.compileEquirectangularShader();
-            scene.environment = pmrem.fromEquirectangular(loadedAssets.envMap).texture;
-            pmrem.dispose();
-          } else {
-            scene.environment = loadedAssets.envMap;
-          }
-        } catch (e) {
-          scene.environment = loadedAssets.envMap;
-        }
+        // Use HDR strictly for crisp sky background (avoid blasting matte grass/walls with raw HDR irradiance!)
         scene.background = loadedAssets.envMap;
-        // Balance lights for HDR environment so nothing gets overexposed/white-washed!
-        hemiLight.intensity = 0.25;
-        dirLight.intensity = 0.68;
-        fillLight.intensity = 0.14;
-        if (THREE.ACESFilmicToneMapping) renderer.toneMappingExposure = 0.54;
-        scene.fog = new THREE.FogExp2(0xc4b099, 0.0042);
+        scene.environment = null;
+        // Warm golden-hour directional sunlight + natural sky bounce
+        hemiLight.color.setHex(0xc4dcf5);
+        hemiLight.groundColor.setHex(0x475234);
+        hemiLight.intensity = 0.72;
+        dirLight.color.setHex(0xffdfad);
+        dirLight.intensity = 1.25;
+        fillLight.color.setHex(0x9ec5f0);
+        fillLight.intensity = 0.35;
+        if (THREE.ACESFilmicToneMapping) renderer.toneMappingExposure = 0.92;
+        scene.fog = new THREE.FogExp2(0xbba288, 0.0038);
       }
 
       if (loadedAssets.arenaGltf) {
@@ -2131,20 +2182,20 @@
 
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(ARENA_HALF * 2, ARENA_HALF * 2),
-        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, map: loadedAssets.textures.floor || makeGrassTexture() })
+        new THREE.MeshStandardMaterial({ color: 0x8db86c, roughness: 0.96, metalness: 0, map: loadedAssets.textures.floor || makeGrassTexture() })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       arenaGroup.add(floor);
 
-      const pathMat = new THREE.MeshStandardMaterial({ color: 0xc2ab84, roughness: 0.95 });
+      const pathMat = new THREE.MeshStandardMaterial({ color: 0x9b7e52, roughness: 0.96 });
       const pX = new THREE.Mesh(new THREE.PlaneGeometry(ARENA_HALF * 1.92, 4.2), pathMat);
       pX.rotation.x = -Math.PI / 2; pX.position.y = 0.01; pX.receiveShadow = true;
       const pZ = new THREE.Mesh(new THREE.PlaneGeometry(4.2, ARENA_HALF * 1.92), pathMat);
       pZ.rotation.x = -Math.PI / 2; pZ.position.y = 0.01; pZ.receiveShadow = true;
       arenaGroup.add(pX, pZ);
 
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0.05, map: loadedAssets.textures.wall || makeConcreteTexture('#bfb6a4') });
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xc2b299, roughness: 0.92, metalness: 0.02, map: loadedAssets.textures.wall || makeConcreteTexture('#a99b84') });
       const capMat = new THREE.MeshStandardMaterial({ color: 0x7d7668, roughness: 0.8 });
       [
         [0, 2.5, -ARENA_HALF, ARENA_HALF * 2, 5, 1.2],
@@ -2172,7 +2223,7 @@
         arenaGroup.add(tg);
       });
 
-      const platMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0.08, map: loadedAssets.textures.platform || makeConcreteTexture('#9fa49a') });
+      const platMat = new THREE.MeshStandardMaterial({ color: 0x9ca398, roughness: 0.88, metalness: 0.04, map: loadedAssets.textures.platform || makeConcreteTexture('#868d82') });
       const woodCapMat = new THREE.MeshStandardMaterial({ color: 0x8d6e4c, roughness: 0.85 });
       OBSTACLES.forEach(o => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, o.d), o.kind === 'platform' ? platMat : wallMat);
@@ -2340,27 +2391,27 @@
         const STATE_RULES = {
           idle: {
             pos: [['idle_loop', 100], ['idle_gun', 95], ['idle_combat', 90], ['idle', 80], ['stand', 45]],
-            neg: ['sit', 'sleep', 'fish', 'sword', 'torch', 'crouch', 'zombie', 'talk', 'rail', 'lean', 'injured', 'swim', 'lay', 'lie', 'crawl', 'prone', 'dead', 'death', 'knock', 'fall', 'hurt', 'down', 'kneel']
+            neg: ['ninja', 'sit', 'sleep', 'fish', 'sword', 'torch', 'crouch', 'zombie', 'talk', 'rail', 'lean', 'injured', 'swim', 'lay', 'lie', 'crawl', 'prone', 'dead', 'death', 'knock', 'fall', 'hurt', 'down', 'kneel', 'jump']
           },
           walk: {
             pos: [['walk_fwd_loop', 100], ['walk_loop', 95], ['walk_fwd', 85], ['walk', 70]],
-            neg: ['back', 'left', 'right', 'crouch', 'zombie', 'injured', 'carry', 'swim', 'push', 'stealth']
+            neg: ['back', 'left', 'right', 'crouch', 'zombie', 'ninja', 'injured', 'carry', 'swim', 'push', 'stealth', 'farm']
           },
           run: {
             pos: [['sprint_loop', 105], ['sprint', 98], ['jog_fwd_loop', 95], ['jog_fwd', 90], ['run_fwd', 88], ['run_loop', 85], ['run', 75], ['jog', 68], ['walk_fwd_loop', 40], ['walk', 25]],
-            neg: ['back', 'left', 'right', 'crouch', 'zombie', 'injured', 'carry', 'swim']
+            neg: ['back', 'left', 'right', 'crouch', 'zombie', 'ninja', 'injured', 'carry', 'swim', 'farm']
           },
           jump: {
             pos: [['jump_loop', 100], ['jump_start', 92], ['jump', 85], ['fall_loop', 65], ['fall', 50]],
-            neg: ['land', 'zombie', 'wall']
+            neg: ['land', 'zombie', 'wall', 'ninja', 'idle']
           },
           crouch: {
             pos: [['crouch_idle_loop', 100], ['crouch_idle', 92], ['crouch_fwd_loop', 75], ['crouch', 65]],
             neg: ['zombie']
           },
           slide: {
-            pos: [['slide', 110], ['dash', 95], ['roll', 88], ['dodge', 82], ['dive', 75], ['crouch_fwd_loop', 58], ['crouch_fwd', 50]],
-            neg: ['zombie', 'back']
+            pos: [['slide_loop', 120], ['slide_start', 112], ['slide', 100], ['dash', 95], ['roll', 90], ['dodge', 82], ['dive', 75], ['crouch_fwd_loop', 58], ['crouch_fwd', 50]],
+            neg: ['zombie', 'back', 'exit', 'end']
           },
           shoot: {
             pos: [['pistol_shoot', 105], ['rifle_shoot', 105], ['shoot', 98], ['fire', 92], ['spell_simple_shoot', 80], ['gun', 75], ['aim', 68], ['punch_jab', 60], ['attack', 55]],
@@ -2428,7 +2479,8 @@
         Object.values(foundBones).forEach(b => {
           if (b && !b.userData.baseRot) b.userData.baseRot = b.rotation.clone();
         });
-        extModel.userData.useProceduralBones = (prefs.animMode !== 'glb') || (extModel.userData.matchedTracks === 0);
+        const useGlbNow = (prefs.animMode === 'glb') || (loadedAssets.hasUal1 && prefs.animMode !== 'proc_force');
+        extModel.userData.useProceduralBones = !useGlbNow || (extModel.userData.matchedTracks === 0);
         root.userData.extModel = extModel;
 
         if (!extModel.userData.useProceduralBones) {
@@ -2711,9 +2763,18 @@
           loadedAssets.charGltfs[cid] = await gltfLoader.loadAsync(u);
         });
       });
-      addTask('animations.glb', ASSETS_CONFIG.models.animationsGlb, async (u) => {
+      addTask('UAL1_Standard.glb', ASSETS_CONFIG.models.animationsGlb1, async (u) => {
         const g = await gltfLoader.loadAsync(u);
-        if (g && g.animations && g.animations.length) loadedAssets.animsGlbClips = g.animations;
+        if (g && g.animations && g.animations.length) {
+          loadedAssets.hasUal1 = true;
+          loadedAssets.animsGlbClips = g.animations.concat(loadedAssets.animsGlbClips || []);
+        }
+      });
+      addTask('UAL2_Standard.glb', ASSETS_CONFIG.models.animationsGlb, async (u) => {
+        const g = await gltfLoader.loadAsync(u);
+        if (g && g.animations && g.animations.length) {
+          loadedAssets.animsGlbClips = (loadedAssets.animsGlbClips || []).concat(g.animations);
+        }
       });
       if (fbxLoader) {
         addTask('player.fbx', ASSETS_CONFIG.models.playerFbx, async (u) => {
