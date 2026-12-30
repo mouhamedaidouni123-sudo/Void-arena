@@ -560,6 +560,58 @@
     }
     #hit-marker::before { top: 50%; left: 0; right: 0; height: 3px; transform: translateY(-50%); }
     #hit-marker::after  { left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%); }
+    #minimap-wrap {
+      position: absolute;
+      top: 56px;
+      left: 12px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.45);
+      background: rgba(15,23,42,0.58);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      pointer-events: none;
+      z-index: 11;
+    }
+    #minimap-canvas { width: 100%; height: 100%; display: block; }
+    #damage-nums { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 14; }
+    .dmg-pop {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+      transform: translate(-50%, -50%);
+      animation: dmgFloat 0.65s ease-out forwards;
+      white-space: nowrap;
+    }
+    .dmg-pop.hs { color: #ff3b30; font-size: 1.32rem; text-shadow: 0 0 10px rgba(255,59,48,0.85), 0 2px 6px #000; }
+    @keyframes dmgFloat {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
+      35% { opacity: 1; transform: translate(-50%, -95%) scale(1.0); }
+      100% { opacity: 0; transform: translate(-50%, -155%) scale(0.88); }
+    }
+    #kill-banner {
+      position: absolute;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(15,23,42,0.88), rgba(220,38,38,0.85), rgba(15,23,42,0.88));
+      border: 1px solid rgba(250,204,21,0.75);
+      color: #fde047;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.18s ease;
+      z-index: 15;
+    }
+    #kill-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
     .hud-bottom {
       position: absolute;
@@ -859,7 +911,8 @@
       font-weight: 800;
       backdrop-filter: blur(10px);
     }
-    body.hud-editing #hud { display: block !important; pointer-events: auto !important; }
+    body.hud-editing #hud { display: block !important; opacity: 1 !important; pointer-events: auto !important; }
+    body.hud-editing #move-joystick, body.hud-editing .touch-btn, body.hud-editing #t-fire, body.hud-editing #t-fire-left, body.hud-editing #t-jump, body.hud-editing #t-crouch, body.hud-editing #t-scope, body.hud-editing #t-reload { display: flex !important; opacity: 1 !important; pointer-events: auto !important; touch-action: none !important; }
     body.hud-editing #hud-edit-bar { display: flex; }
     body.hud-editing .hud-draggable {
       outline: 2px dashed rgba(250,204,21,0.95) !important;
@@ -994,6 +1047,7 @@
         <button class="seg-btn active" data-slot="rifle" type="button" id="ars-tab-rifle">1 رشاش / سنايبر</button>
         <button class="seg-btn" data-slot="shotgun" type="button" id="ars-tab-shotgun">2 شوتغن</button>
         <button class="seg-btn" data-slot="pistol" type="button" id="ars-tab-pistol">3 مسدس / ريفولفر</button>
+        <button class="seg-btn" data-slot="attach" type="button" id="ars-tab-attach">4 ملحقات</button>
       </div>
       <div id="arsenal-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:46dvh; overflow-y:auto; padding-bottom:4px;"></div>
     </div>
@@ -1044,6 +1098,15 @@
       <div class="setting-row">
         <div class="setting-label"><span id="lbl-ads">حساسية السكوب (ADS)</span><span id="val-ads">0.7x</span></div>
         <input id="opt-ads" type="range" min="0.3" max="1.6" step="0.1" value="0.7" />
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><span id="lbl-bot-diff">صعوبة البوتات</span></div>
+        <div class="seg-group" id="opt-bot-diff-group">
+          <button class="seg-btn" data-bdiff="easy" type="button">سهل</button>
+          <button class="seg-btn active" data-bdiff="normal" type="button">متوسط</button>
+          <button class="seg-btn" data-bdiff="hard" type="button">صعب</button>
+        </div>
       </div>
 
       <div class="setting-row">
@@ -1150,6 +1213,9 @@
     <div id="kill-feed"></div>
     <div id="crosshair"></div>
     <div id="hit-marker"></div>
+    <div id="minimap-wrap"><canvas id="minimap-canvas" width="96" height="96"></canvas></div>
+    <div id="damage-nums"></div>
+    <div id="kill-banner"></div>
 
     <div id="respawn-banner">
       <h2 id="respawn-title">تم القضاء عليك</h2>
@@ -1288,6 +1354,12 @@
         shotgunFire: encodeURI('assets/models/audio/762x54r Double Tap MP3.mp3'),
         pistolFire: encodeURI('assets/models/audio/762x39 Single MP3.mp3'),
         revolverFire: encodeURI('assets/models/audio/762x39 Double Tap MP3.mp3'),
+        rifleDouble: encodeURI('assets/models/audio/556 Double Tap MP3.mp3'),
+        rifleSlowSpray: encodeURI('assets/models/audio/556 Spray Slow MP3.mp3'),
+        akBurst: encodeURI('assets/models/audio/762x39 Burst MP3.mp3'),
+        akSpray: encodeURI('assets/models/audio/762x39 Spray MP3.mp3'),
+        sniperBurst: encodeURI('assets/models/audio/762x54r Burst MP3.mp3'),
+        sniperSpray: encodeURI('assets/models/audio/762x54r Spray MP3.mp3'),
         reload: 'assets/models/audio/reload.mp3',
         hit: 'assets/models/audio/hit.mp3',
         kill: 'assets/models/audio/kill.mp3',
@@ -1428,6 +1500,13 @@
 
     const $ = (id) => document.getElementById(id);
 
+    const WEAPON_ATTACHMENTS = [
+      { id: 'none', label: 'بدون ملحق', perk: 'الوضع القياسي' },
+      { id: 'Scope.glb', label: 'Scope (منظار)', perk: 'زوم أعمق + دقة أعلى' },
+      { id: 'Bayonet.glb', label: 'Bayonet (حربة)', perk: '+18 ضرر من قريب' },
+      { id: 'Bipod.glb', label: 'Bipod (حامل ثنائي)', perk: 'ارتداد أقل 45%' },
+      { id: 'Tripod.glb', label: 'Tripod (حامل ثلاثي)', perk: 'ثبات أعلى 55%' }
+    ];
     const WEAPON_SKINS = {
       rifle: [
         { id: 'Assault Rifle.glb', label: 'Assault Rifle' },
@@ -1466,6 +1545,8 @@
       sens: 1.0,
       adsSens: 0.7,
       aimAssist: 'medium',
+      attachment: 'none',
+      botDiff: 'normal',
       lang: 'ar',
       animMode: 'proc',
       btnScale: 1.0,
@@ -1603,6 +1684,18 @@
       const sc = Number(prefs.btnScale || 1.0);
       const op = Number(prefs.btnAlpha !== undefined ? prefs.btnAlpha : 0.9);
       const showL = prefs.showLeftFire !== false;
+      // Auto-heal corrupted layouts where multiple buttons got saved piled at (0, 0)
+      if (prefs.hudLayout && typeof prefs.hudLayout === 'object') {
+        let zeroCount = 0;
+        HUD_DRAG_IDS.forEach(id => {
+          const p = prefs.hudLayout[id];
+          if (p && p.x < 4 && p.y < 4) zeroCount++;
+        });
+        if (zeroCount >= 3) {
+          prefs.hudLayout = {};
+          savePrefs();
+        }
+      }
       HUD_DRAG_IDS.forEach(id => {
         const el = $(id);
         if (!el) return;
@@ -1645,15 +1738,23 @@
             const el = $(id);
             if (!el) return;
             el.classList.add('hud-draggable');
-            // Convert current visual location to fixed % so dragging works smoothly from where it sits
-            const r = el.getBoundingClientRect();
-            if (!prefs.hudLayout || !prefs.hudLayout[id]) {
-              el.style.position = 'fixed';
-              el.style.left = `${(r.left / window.innerWidth) * 100}%`;
-              el.style.top = `${(r.top / window.innerHeight) * 100}%`;
-              el.style.right = 'auto';
-              el.style.bottom = 'auto';
-            }
+            el.style.visibility = 'visible';
+            if (id !== 't-fire-left' || prefs.showLeftFire !== false) el.style.display = 'flex';
+          });
+          // Wait one layout frame so #hud is fully rendered before reading button positions
+          requestAnimationFrame(() => {
+            HUD_DRAG_IDS.forEach(id => {
+              const el = $(id);
+              if (!el) return;
+              const r = el.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && (!prefs.hudLayout || !prefs.hudLayout[id])) {
+                el.style.position = 'fixed';
+                el.style.left = `${Math.max(0, Math.min(92, (r.left / window.innerWidth) * 100))}%`;
+                el.style.top = `${Math.max(0, Math.min(90, (r.top / window.innerHeight) * 100))}%`;
+                el.style.right = 'auto';
+                el.style.bottom = 'auto';
+              }
+            });
           });
         });
       }
@@ -1663,12 +1764,15 @@
           HUD_DRAG_IDS.forEach(id => {
             const el = $(id);
             if (!el) return;
-            el.classList.remove('hud-draggable');
             const r = el.getBoundingClientRect();
-            prefs.hudLayout[id] = {
-              x: (r.left / window.innerWidth) * 100,
-              y: (r.top / window.innerHeight) * 100
-            };
+            el.classList.remove('hud-draggable');
+            el.style.visibility = '';
+            if (r.width > 0 && r.height > 0) {
+              prefs.hudLayout[id] = {
+                x: Math.max(0, Math.min(92, (r.left / window.innerWidth) * 100)),
+                y: Math.max(0, Math.min(90, (r.top / window.innerHeight) * 100))
+              };
+            }
           });
           savePrefs();
           document.body.classList.remove('hud-editing');
@@ -1914,6 +2018,18 @@
         pistolFire:   { f0: 420, f1: 110, dur: 0.08, vol: 0.15, noiseF: 2600, noiseDur: 0.065, wave: 'square' },
         revolverFire: { f0: 220, f1: 42,  dur: 0.20, vol: 0.25, noiseF: 1400, noiseDur: 0.17, wave: 'sawtooth' }
       };
+      if (name === 'headshot') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1450, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.08);
+        gain.gain.setValueAtTime(0.32 * v, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.15);
+        return;
+      }
       const gp = GUN_PROFILES[name];
       if (gp) {
         // Layered punch oscillator
@@ -2264,6 +2380,9 @@
 
       const platMat = new THREE.MeshStandardMaterial({ color: 0x9ca398, roughness: 0.88, metalness: 0.04, map: loadedAssets.textures.platform || makeConcreteTexture('#868d82') });
       const woodCapMat = new THREE.MeshStandardMaterial({ color: 0x8d6e4c, roughness: 0.85 });
+      const crateMat = new THREE.MeshStandardMaterial({ color: 0x9c6e3b, roughness: 0.9 });
+      const crateTrimMat = new THREE.MeshStandardMaterial({ color: 0x5c3d1e, roughness: 0.92 });
+      const bagMat = new THREE.MeshStandardMaterial({ color: 0xb9a176, roughness: 0.96 });
       OBSTACLES.forEach(o => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, o.d), o.kind === 'platform' ? platMat : wallMat);
         mesh.position.set(o.x, o.y + o.h / 2, o.z);
@@ -2273,6 +2392,29 @@
         const cap = new THREE.Mesh(new THREE.BoxGeometry(o.w + 0.08, 0.14, o.d + 0.08), o.kind === 'platform' ? capMat : woodCapMat);
         cap.position.set(o.x, o.y + o.h + 0.02, o.z);
         arenaGroup.add(cap);
+        if (o.kind !== 'platform' && o.w <= 5 && o.d <= 5) {
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(o.w + 0.04, 0.18, o.d + 0.04), crateTrimMat);
+          trim.position.set(o.x, o.y + o.h * 0.5, o.z);
+          arenaGroup.add(trim);
+        }
+      });
+      [[-7.5, 1.8], [7.5, -1.8], [-1.8, -8.5], [1.8, 8.5]].forEach(([bx, bz]) => {
+        for (let i = 0; i < 3; i++) {
+          const bag = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.34, 0.52), bagMat);
+          bag.position.set(bx + (i - 1) * 0.85, 0.17, bz);
+          bag.rotation.y = (i - 1) * 0.14;
+          bag.castShadow = true; bag.receiveShadow = true;
+          arenaGroup.add(bag);
+        }
+      });
+      [[-18, -18], [18, -18], [-18, 18], [18, 18]].forEach(([cx, cz]) => {
+        const cr = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 1.3), crateMat);
+        cr.position.set(cx, 0.65, cz);
+        cr.castShadow = true; cr.receiveShadow = true;
+        arenaGroup.add(cr);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.16, 1.36), crateTrimMat);
+        strip.position.set(cx, 0.65, cz);
+        arenaGroup.add(strip);
       });
     }
 
@@ -2591,8 +2733,8 @@
             ext.position.y = THREE.MathUtils.lerp(ext.position.y, needTilt ? 0.22 : 0, Math.min(1, dt * 9));
           } else if (want === 'slide') {
             const isTrueSlideClip = hasRealClip && (boundName.includes('slide') || boundName.includes('roll') || boundName.includes('dash'));
-            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, isTrueSlideClip ? -0.18 : -0.78, Math.min(1, dt * 14));
-            ext.position.y = THREE.MathUtils.lerp(ext.position.y, isTrueSlideClip ? -0.14 : -0.4, Math.min(1, dt * 14));
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, isTrueSlideClip ? -0.12 : -0.28, Math.min(1, dt * 14));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, isTrueSlideClip ? -0.48 : -0.62, Math.min(1, dt * 14));
           } else if (want === 'crouch') {
             const hasCrouchClip = hasRealClip && boundName.includes('crouch');
             ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, hasCrouchClip ? 0 : 0.22, Math.min(1, dt * 12));
@@ -2656,21 +2798,28 @@
             return;
           }
           root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, 0, dt * 12);
+          // Keep hero arms in a realistic two-handed weapon-hold posture
+          const holdWeaponArms = (sway = 0, recoil = 0) => {
+            setRot(b.rArm, -1.18 + recoil + sway * 0.08, -0.08, -0.06);
+            setRot(b.lArm, -1.04 + recoil * 0.6 + sway * 0.06, 0.42, 0.14);
+          };
           if (animState === 'Slide') {
-            setRot(b.lLeg, -0.95, 0, 0);
-            setRot(b.rLeg, 0.55, 0, 0);
-            setRot(b.lShin, 0.35, 0, 0);
-            setRot(b.rShin, 0.95, 0, 0);
-            setRot(b.spine, -0.35, 0, 0);
-            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, -0.68, Math.min(1, dt * 14));
-            ext.position.y = THREE.MathUtils.lerp(ext.position.y, -0.38, Math.min(1, dt * 14));
+            setRot(b.lLeg, -1.15, 0, 0);
+            setRot(b.rLeg, -0.35, 0, 0);
+            setRot(b.lShin, 0.22, 0, 0);
+            setRot(b.rShin, 1.05, 0, 0);
+            setRot(b.spine, -0.25, 0, 0);
+            holdWeaponArms(0, -0.04);
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, -0.28, Math.min(1, dt * 14));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, -0.62, Math.min(1, dt * 14));
           } else if (animState === 'Crouch') {
-            setRot(b.lLeg, -0.55, 0, 0);
-            setRot(b.rLeg, -0.55, 0, 0);
-            setRot(b.lShin, 0.7, 0, 0);
-            setRot(b.rShin, 0.7, 0, 0);
-            setRot(b.spine, 0.2, 0, 0);
-            ext.position.y = THREE.MathUtils.lerp(ext.position.y, -0.26, Math.min(1, dt * 12));
+            setRot(b.lLeg, -0.62, 0, 0);
+            setRot(b.rLeg, -0.62, 0, 0);
+            setRot(b.lShin, 0.78, 0, 0);
+            setRot(b.rShin, 0.78, 0, 0);
+            setRot(b.spine, 0.16, 0, 0);
+            holdWeaponArms(Math.sin(t * 2.4) * 0.25, 0);
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, -0.30, Math.min(1, dt * 12));
           } else if (animState === 'Run') {
             const ph = t * 13 * Math.max(0.65, Math.min(1.6, speedRatio));
             const sw = Math.sin(ph) * 0.65;
@@ -2678,35 +2827,31 @@
             setRot(b.rLeg, -sw, 0, 0);
             setRot(b.lShin, Math.max(0, -Math.cos(ph)) * 0.55, 0, 0);
             setRot(b.rShin, Math.max(0, Math.cos(ph)) * 0.55, 0, 0);
-            setRot(b.lArm, -sw * 0.75, 0, 0.08);
-            setRot(b.rArm, sw * 0.75, 0, -0.08);
-            setRot(b.spine, 0.12, Math.sin(ph) * 0.08, 0);
-            ext.position.y = Math.abs(Math.sin(ph)) * 0.09;
+            holdWeaponArms(sw, 0.08);
+            setRot(b.spine, 0.10, Math.sin(ph) * 0.06, 0);
+            ext.position.y = Math.abs(Math.sin(ph)) * 0.06;
           } else if (animState === 'Jump') {
             setRot(b.lLeg, -0.45, 0, 0);
             setRot(b.rLeg, 0.35, 0, 0);
-            setRot(b.lArm, -0.5, 0, 0.25);
-            setRot(b.rArm, -0.5, 0, -0.25);
-            setRot(b.spine, 0.1, 0, 0);
+            holdWeaponArms(0, 0.05);
+            setRot(b.spine, 0.08, 0, 0);
           } else if (animState === 'Shoot') {
-            setRot(b.rArm, -1.15, 0, 0);
-            setRot(b.lArm, -0.95, 0.25, 0);
-            setRot(b.spine, -0.06, 0, 0);
+            holdWeaponArms(0, -0.14);
+            setRot(b.spine, -0.05, 0, 0);
           } else if (animState === 'Reload') {
-            setRot(b.rArm, -0.7, -0.35, 0);
-            setRot(b.lArm, -0.85, 0.4, 0);
-            setRot(b.spine, 0.15, 0, 0);
+            setRot(b.rArm, -0.78, -0.32, -0.06);
+            setRot(b.lArm, -0.88, 0.48, 0.12);
+            setRot(b.spine, 0.12, 0, 0);
           } else {
-            // Lively Idle breathing
+            // Lively Idle breathing while holding weapon ready
             const br = Math.sin(t * 2.4);
             setRot(b.lLeg, 0, 0, 0);
             setRot(b.rLeg, 0, 0, 0);
             setRot(b.lShin, 0, 0, 0);
             setRot(b.rShin, 0, 0, 0);
-            setRot(b.lArm, br * 0.04, 0, 0.12);
-            setRot(b.rArm, -br * 0.04, 0, -0.12);
-            setRot(b.spine, br * 0.03, 0, 0);
-            ext.position.y = (br * 0.5 + 0.5) * 0.025;
+            holdWeaponArms(br * 0.35, 0);
+            setRot(b.spine, br * 0.02, 0, 0);
+            ext.position.y = (br * 0.5 + 0.5) * 0.018;
           }
           return;
         }
@@ -3011,6 +3156,7 @@
         r.hp = msg.hp; r.alive = msg.alive; r.kills = msg.kills || 0; r.deaths = msg.deaths || 0; r.animState = msg.anim || 'Idle';
         r.avatar.label.update(r.name, r.hp, r.color);
       } else if (msg.type === 'shot' && msg.id !== state.myId) {
+        const sr = state.remotes.get(msg.id); if (sr) sr.lastShotAt = performance.now();
         spawnTracer(new THREE.Vector3(msg.sx, msg.sy, msg.sz), new THREE.Vector3(msg.ex, msg.ey, msg.ez), msg.color || 0xf59e0b);
       } else if (msg.type === 'hit' && msg.targetId === state.myId && state.alive && !state.roundOver) {
         takeDamage(msg.dmg, msg.attackerId, msg.attackerName);
@@ -3083,7 +3229,8 @@
         const sp = SPAWN_POINTS[(i + 1) % SPAWN_POINTS.length];
         r.targetPos.set(sp.x, 0, sp.z);
         r.avatar.root.position.copy(r.targetPos);
-        state.bots.push({ id, lastFire: 0, strafeDir: i % 2 === 0 ? 1 : -1, respawnAt: 0 });
+        const botWp = i === 0 ? { fireMs: 1050, dmg: 9, color: 0xf59e0b, spread: 1.5 } : (i === 1 ? { fireMs: 1350, dmg: 13, color: 0xef4444, spread: 2.0 } : { fireMs: 780, dmg: 6, color: 0x38bdf8, spread: 1.9 });
+        state.bots.push({ id, lastFire: 0, strafeDir: i % 2 === 0 ? 1 : -1, respawnAt: 0, wp: botWp });
       });
     }
 
@@ -3117,19 +3264,27 @@
           if (dist > 11) move.add(dir);
           else if (dist < 6) move.sub(dir);
           move.addScaledVector(strafe, 0.7).normalize();
-          r.targetPos.addScaledVector(move, 4.4 * dt);
+          const diff = prefs.botDiff || 'normal';
+          const spdMul = diff === 'easy' ? 0.78 : (diff === 'hard' ? 1.25 : 1.0);
+          r.targetPos.addScaledVector(move, 4.4 * spdMul * dt);
           r.targetPos.y = resolveCollisions(r.targetPos, 0.5);
           r.animState = 'Run';
         }
         if (Math.random() < 0.008) b.strafeDir *= -1;
-        if (state.alive && dist < 24 && now - b.lastFire > 1150) {
+        const diff = prefs.botDiff || 'normal';
+        const fireScale = diff === 'easy' ? 1.45 : (diff === 'hard' ? 0.72 : 1.0);
+        const hitChance = diff === 'easy' ? 0.24 : (diff === 'hard' ? 0.56 : 0.38);
+        const dmgScale = diff === 'easy' ? 0.7 : (diff === 'hard' ? 1.25 : 1.0);
+        const bwp = b.wp || { fireMs: 1150, dmg: 9, color: 0xf59e0b, spread: 1.6 };
+        if (state.alive && dist < 26 && now - b.lastFire > bwp.fireMs * fireScale) {
           const bOrigin = r.targetPos.clone().add(new THREE.Vector3(0, 1.35, 0));
           const pTarget = state.pos.clone().add(new THREE.Vector3(0, state.sliding ? 0.65 : (state.crouching ? 0.95 : 1.25), 0));
           if (hasLineOfSight(bOrigin, pTarget)) {
             b.lastFire = now;
+            r.lastShotAt = now;
             r.animState = 'Shoot';
-            spawnTracer(bOrigin, pTarget.clone().add(new THREE.Vector3((Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 1.6)), 0xf59e0b);
-            if (Math.random() < 0.4) takeDamage(9, b.id, r.name);
+            spawnTracer(bOrigin, pTarget.clone().add(new THREE.Vector3((Math.random() - 0.5) * bwp.spread, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * bwp.spread)), bwp.color);
+            if (Math.random() < hitChance) takeDamage(Math.round(bwp.dmg * dmgScale), b.id, r.name);
           }
         }
       });
@@ -3200,22 +3355,75 @@
       while (mount.children.length > 0) mount.remove(mount.children[0]);
       if (g && g.scene) {
         const mesh = normalizeWeaponMesh(g.scene, slotId);
-        // Most Quaternius gun GLBs point along +X or +Z; orient barrel straight forward along character +Z
         const wb = new THREE.Box3().setFromObject(mesh);
         const ws = new THREE.Vector3();
         wb.getSize(ws);
         if (ws.x > ws.z) mesh.rotation.y = -Math.PI / 2;
         mount.add(mesh);
+      } else {
+        // Guaranteed crisp 3D weapon silhouette so the hero is NEVER empty-handed
+        const fb = new THREE.Group();
+        const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.55 });
+        const accMat = new THREE.MeshStandardMaterial({ color: w.color || 0xf59e0b, roughness: 0.4, metalness: 0.35 });
+        const len = slotId === 'pistol' ? 0.38 : (slotId === 'shotgun' ? 0.78 : 0.88);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, len), darkMat);
+        body.position.set(0, 0, len * 0.25);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len * 0.55, 8), accMat);
+        barrel.rotation.x = Math.PI / 2;
+        barrel.position.set(0, 0.03, len * 0.65);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.07), darkMat);
+        grip.position.set(0, -0.10, -0.02);
+        grip.rotation.x = 0.22;
+        fb.add(body, barrel, grip);
+        mount.add(fb);
+      }
+      if (prefs.attachment && prefs.attachment !== 'none') {
+        const ag = await ensureWeaponSkinLoaded(prefs.attachment);
+        if (ag && ag.scene) {
+          const am = ag.scene.clone(true);
+          const ab = new THREE.Box3().setFromObject(am);
+          const asz = new THREE.Vector3(); ab.getSize(asz);
+          const maxA = Math.max(asz.x, asz.y, asz.z, 0.001);
+          const targetA = prefs.attachment === 'Scope.glb' ? 0.24 : (prefs.attachment === 'Bayonet.glb' ? 0.28 : 0.26);
+          am.scale.setScalar(targetA / maxA);
+          if (prefs.attachment === 'Scope.glb') am.position.set(0, 0.14, 0.06);
+          else if (prefs.attachment === 'Bayonet.glb') am.position.set(0, -0.02, 0.44);
+          else am.position.set(0, -0.14, 0.26);
+          mount.add(am);
+        }
       }
     }
 
     function renderArsenalGrid(slotId = 'rifle') {
       const grid = $('arsenal-grid');
       if (!grid) return;
-      const list = WEAPON_SKINS[slotId] || [];
-      const activeId = (prefs.skins && prefs.skins[slotId]) || (list[0] && list[0].id);
       const isAr = prefs.lang !== 'en';
       document.querySelectorAll('#arsenal-screen [data-slot]').forEach(b => b.classList.toggle('active', b.dataset.slot === slotId));
+      if (slotId === 'attach') {
+        const curA = prefs.attachment || 'none';
+        grid.innerHTML = WEAPON_ATTACHMENTS.map(item => {
+          const active = item.id === curA;
+          const bg = active ? 'rgba(250,204,21,0.22)' : 'rgba(15,23,42,0.72)';
+          const bd = active ? 'rgba(250,204,21,0.85)' : 'rgba(255,255,255,0.16)';
+          const badge = active ? (isAr ? '✓ مُركّب' : '✓ Equipped') : item.perk;
+          return `<button type="button" data-attach-id="${item.id}" style="text-align:center; padding:10px 8px; border-radius:12px; border:1px solid ${bd}; background:${bg}; color:#f8fafc; cursor:pointer; font-weight:800; font-size:0.8rem;">
+            <div style="margin-bottom:3px;">${item.label}</div>
+            <div style="font-size:0.68rem; color:${active ? '#fde047' : '#94a3b8'};">${badge}</div>
+          </button>`;
+        }).join('');
+        grid.querySelectorAll('[data-attach-id]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            prefs.attachment = btn.dataset.attachId;
+            savePrefs();
+            renderArsenalGrid('attach');
+            await equipHeroWeaponVisual(state.weaponIdx);
+            showToast(isAr ? `تم تركيب: ${prefs.attachment === 'none' ? 'بدون ملحق' : prefs.attachment.replace('.glb','')}` : `Equipped: ${prefs.attachment}`);
+          });
+        });
+        return;
+      }
+      const list = WEAPON_SKINS[slotId] || [];
+      const activeId = (prefs.skins && prefs.skins[slotId]) || (list[0] && list[0].id);
       grid.innerHTML = list.map(item => {
         const active = item.id === activeId;
         const bg = active ? 'rgba(250,204,21,0.22)' : 'rgba(15,23,42,0.72)';
@@ -3260,6 +3468,33 @@
       state.animState = 'Reload';
       playSound('reload');
       updateHudCounters();
+    }
+
+    function spawnDamageNum(worldPos, dmg, isHead) {
+      const wrap = $('damage-nums');
+      if (!wrap) return;
+      const p = worldPos.clone().project(camera);
+      if (p.z > 1) return;
+      const sx = (p.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-p.y * 0.5 + 0.5) * window.innerHeight;
+      const el = document.createElement('div');
+      el.className = 'dmg-pop' + (isHead ? ' hs' : '');
+      el.textContent = isHead ? `HS -${dmg}` : `-${dmg}`;
+      el.style.left = `${sx + (Math.random() - 0.5) * 18}px`;
+      el.style.top = `${sy}px`;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 680);
+    }
+
+    let killStreakCount = 0;
+    let lastKillTime = 0;
+    function showKillBanner(text) {
+      const kb = $('kill-banner');
+      if (!kb) return;
+      kb.textContent = text;
+      kb.classList.add('show');
+      clearTimeout(showKillBanner._t);
+      showKillBanner._t = setTimeout(() => kb.classList.remove('show'), 1450);
     }
 
     function showHitMarker() {
@@ -3368,7 +3603,9 @@
         (w.id + 'Fire');
       playSound(sndKey);
       fpWeaponGroup.position.z = -0.44;
-      state.shake = Math.max(state.shake, w.recoil * 1.5);
+      const att = prefs.attachment || 'none';
+      const recoilMul = att === 'Tripod.glb' ? 0.45 : (att === 'Bipod.glb' ? 0.55 : 1.0);
+      state.shake = Math.max(state.shake, w.recoil * 1.5 * recoilMul);
 
       const origin = camera.position.clone();
       const baseDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
@@ -3377,7 +3614,8 @@
         const toTarget = aimTargetLock.point.clone().sub(origin).normalize();
         baseDir.lerp(toTarget, aaCfg.bulletBlend).normalize();
       }
-      const spreadNow = state.aiming ? w.spread * 0.35 : w.spread * 0.85;
+      const attSpread = (prefs.attachment === 'Scope.glb' && state.aiming) ? 0.22 : (state.aiming ? 0.35 : 0.85);
+      const spreadNow = w.spread * attSpread;
 
       for (let i = 0; i < w.pellets; i++) {
         const dir = baseDir.clone();
@@ -3406,20 +3644,32 @@
           if (!remote) {
             spawnBurst(end, 0xd6c7a1, 4, 2.5, 1.0, 0.1, 0.22);
           } else if (remote.alive) {
+            const hitRelY = firstHit.point.y - remote.avatar.root.position.y;
+            const headLine = remote.animState === 'Slide' ? 0.72 : (remote.animState === 'Crouch' ? 1.05 : 1.48);
+            const isHead = hitRelY >= headLine;
+            let dmgNow = isHead ? Math.round(w.damage * 1.85) : w.damage;
+            if (prefs.attachment === 'Bayonet.glb' && firstHit.distance <= 4.5) dmgNow += 18;
             showHitMarker();
-            playSound('hit');
+            spawnDamageNum(firstHit.point, dmgNow, isHead);
+            playSound(isHead ? 'headshot' : 'hit');
             if (state.soloMode) {
-              remote.hp -= w.damage;
+              remote.hp -= dmgNow;
               if (remote.hp <= 0) {
-                remote.hp = 0; remote.alive = false; remote.deaths++; remote.animState = 'Death'; spawnBurst(remote.avatar.root.position.clone().add(new THREE.Vector3(0, 1.0, 0)), 0xef4444, 14, 5.5, 3.8, 0.18, 0.55);
+                remote.hp = 0; remote.alive = false; remote.deaths++; remote.animState = 'Death';
+                spawnBurst(remote.avatar.root.position.clone().add(new THREE.Vector3(0, 1.0, 0)), 0xef4444, 14, 5.5, 3.8, 0.18, 0.55);
                 state.kills++; playSound('kill');
-                addKillFeed(`${state.myName} → ${remote.name}`);
+                const kNow = performance.now();
+                killStreakCount = (kNow - lastKillTime < 8500) ? killStreakCount + 1 : 1;
+                lastKillTime = kNow;
+                const bannerTxt = isHead ? '🎯 HEADSHOT!' : (killStreakCount >= 4 ? '🔥 RAMPAGE!' : (killStreakCount === 3 ? '⚡ TRIPLE KILL!' : (killStreakCount === 2 ? '💥 DOUBLE KILL!' : (state.kills === 1 ? '⭐ FIRST BLOOD' : ''))));
+                if (bannerTxt) showKillBanner(bannerTxt);
+                addKillFeed(`${state.myName}${isHead ? ' 🎯' : ''} → ${remote.name}`);
                 const bot = state.bots.find(b => b.id === targetId);
                 if (bot) bot.respawnAt = performance.now() + RESPAWN_SECONDS * 1000;
               }
               remote.avatar.label.update(remote.name, remote.hp, remote.color);
             } else {
-              sendNet({ type: 'hit', targetId, dmg: w.damage, attackerId: state.myId, attackerName: state.myName });
+              sendNet({ type: 'hit', targetId, dmg: dmgNow, attackerId: state.myId, attackerName: state.myName });
             }
           }
         }
@@ -3696,6 +3946,14 @@
         savePrefs();
       }));
       syncAaBtns();
+      const bdBtns = Array.from(document.querySelectorAll('#opt-bot-diff-group [data-bdiff]'));
+      const syncBdBtns = () => bdBtns.forEach(b => b.classList.toggle('active', b.dataset.bdiff === (prefs.botDiff || 'normal')));
+      bdBtns.forEach(b => b.addEventListener('click', () => {
+        prefs.botDiff = b.dataset.bdiff;
+        syncBdBtns();
+        savePrefs();
+      }));
+      syncBdBtns();
 
       $('room-code-copy').addEventListener('click', () => {
         if (state.soloMode) return;
@@ -3948,7 +4206,7 @@
         lobbyHero.root.rotation.y = Math.sin(t * 0.55) * 0.35;
         lobbyHero.animate('Idle', dt, t);
         const wmL = lobbyHero.root.userData.weaponMount;
-        if (wmL) { wmL.visible = true; wmL.position.set(0.30, 1.16 + Math.sin(t * 2.2) * 0.012, 0.34); wmL.rotation.set(0, 0, 0); }
+        if (wmL) { wmL.visible = true; wmL.position.set(0.15, 1.24 + Math.sin(t * 2.2) * 0.012, 0.40); wmL.rotation.set(0, 0, 0); }
         camera.position.set(0, 2.75, 4.7);
         camera.lookAt(0, 2.45, 0);
         renderer.render(scene, camera);
@@ -4048,7 +4306,7 @@
       const sy = (Math.random() - 0.5) * state.shake * 0.16;
 
       // Free Fire / PUBG Mobile Third-Person Over-the-Shoulder Camera
-      const targetFov = state.aiming ? 42 : (state.sliding ? 78 : 68);
+      const targetFov = state.aiming ? (prefs.attachment === 'Scope.glb' ? 30 : 42) : (state.sliding ? 78 : 68);
       if (Math.abs(camera.fov - targetFov) > 0.1) {
         camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 12);
         camera.updateProjectionMatrix();
@@ -4068,9 +4326,9 @@
       const wm = lobbyHero.root.userData.weaponMount;
       if (wm) {
         wm.visible = state.alive;
-        const baseY = state.sliding ? 0.62 : (state.crouching ? 0.88 : 1.16);
-        const baseZ = state.aiming ? 0.38 : 0.34;
-        const baseX = state.aiming ? 0.24 : 0.30;
+        const baseY = state.sliding ? 0.56 : (state.crouching ? 0.90 : 1.24);
+        const baseZ = state.aiming ? 0.44 : 0.40;
+        const baseX = state.aiming ? 0.12 : 0.15;
         const bob = (moveMagLocal > 0.15 && !state.sliding) ? Math.sin(t * 10) * 0.03 : Math.sin(t * 2.2) * 0.012;
         const kick = (now - state.lastShot < 110) ? -0.07 : 0;
         wm.position.set(baseX, baseY + bob, baseZ + kick);
@@ -4139,6 +4397,38 @@
         });
       }
 
+      const mmC = $('minimap-canvas');
+      if (mmC && state.inMatch) {
+        const ctx = mmC.getContext('2d');
+        const W = mmC.width, H = mmC.height, cx = W / 2, cy = H / 2;
+        const scale = (W / 2 - 4) / ARENA_HALF;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(34, 52, 28, 0.72)';
+        ctx.beginPath(); ctx.arc(cx, cy, W / 2 - 1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(203, 190, 162, 0.65)';
+        OBSTACLES.forEach(o => {
+          ctx.fillRect(cx + (o.x - o.w / 2) * scale, cy + (o.z - o.d / 2) * scale, Math.max(2, o.w * scale), Math.max(2, o.d * scale));
+        });
+        state.remotes.forEach(r => {
+          if (!r || !r.alive) return;
+          const rx = r.avatar.root.position.x, rz = r.avatar.root.position.z;
+          const d = Math.hypot(rx - state.pos.x, rz - state.pos.z);
+          const firedRecently = r.lastShotAt && (now - r.lastShotAt < 2200);
+          if (d <= 16 || firedRecently) {
+            ctx.fillStyle = firedRecently ? '#ff2d20' : 'rgba(248, 113, 113, 0.75)';
+            ctx.beginPath();
+            ctx.arc(cx + rx * scale, cy + rz * scale, firedRecently ? 4.2 : 3.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        const px = cx + state.pos.x * scale, py = cy + state.pos.z * scale;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(-state.yaw);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(3.6, 4); ctx.lineTo(-3.6, 4); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
       renderer.render(scene, camera);
     }
 
