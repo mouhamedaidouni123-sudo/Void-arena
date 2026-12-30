@@ -955,6 +955,39 @@
     #lobby-screen .color-swatch { width: 18px; height: 18px; }
     #lobby-screen .lobby-bottom { direction: ltr; left: 12px; right: 12px; bottom: 10px; }
     #lobby-screen .room-panel { max-width: 58vw; }
+    .room-mini-btn {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.56);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .room-mini-btn:hover, .room-mini-btn:active {
+      background: rgba(30, 41, 59, 0.82);
+      transform: scale(0.96);
+    }
+    #room-modal {
+      background: rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(5px);
+      z-index: 46;
+    }
+    .room-modal-card {
+      max-width: 310px;
+      width: 90vw;
+      background: rgba(15, 23, 42, 0.94) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(250, 204, 21, 0.35) !important;
+    }
     #lobby-screen .start-btn-big {
       min-width: 148px;
       padding: 13px 26px;
@@ -1094,14 +1127,27 @@
     <div id="lobby-status" class="status-line"></div>
 
     <div class="lobby-bottom">
-      <div class="room-panel">
-        <input id="room-code-input" type="text" maxlength="6" placeholder="NX4K9" aria-label="كود الغرفة" />
-        <button id="join-room-btn" class="btn btn-dark" type="button">انضمام</button>
-        <button id="create-room-btn" class="btn btn-green" type="button">إنشاء غرفة</button>
-      </div>
+      <button id="open-room-modal-btn" class="room-mini-btn" type="button" title="غرفة أونلاين">👥 غرفة</button>
 
       <div class="start-cluster">
         <button id="solo-bots-btn" class="start-btn-big" type="button">ابدأ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact Online Room Modal -->
+  <div id="room-modal" class="screen hidden">
+    <div class="card room-modal-card">
+      <div class="settings-header" style="margin-bottom:12px;">
+        <h2 id="room-modal-title" style="font-size:1.05rem;">👥 غرفة أونلاين</h2>
+        <button id="close-room-modal-btn" class="btn btn-ghost" style="padding:5px 11px;" type="button">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; gap:8px;">
+          <input id="room-code-input" type="text" maxlength="6" placeholder="NX4K9" aria-label="كود الغرفة" style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.28); background:rgba(255,255,255,0.1); color:#fff; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; text-align:center;" />
+          <button id="join-room-btn" class="btn btn-dark" type="button" style="white-space:nowrap; padding:10px 16px;">انضمام</button>
+        </div>
+        <button id="create-room-btn" class="btn btn-green" type="button" style="width:100%; padding:11px; font-weight:900;">إنشاء غرفة</button>
       </div>
     </div>
   </div>
@@ -1967,6 +2013,8 @@
       $('lobby-rank-label').textContent = t.rank;
       $('join-room-btn').textContent = t.join;
       $('create-room-btn').textContent = t.create;
+      if ($('open-room-modal-btn')) $('open-room-modal-btn').textContent = lang === 'en' ? '👥 Room' : '👥 غرفة';
+      if ($('room-modal-title')) $('room-modal-title').textContent = lang === 'en' ? '👥 Online Room' : '👥 غرفة أونلاين';
       $('solo-bots-btn').textContent = t.start;
       $('lobby-lang-btn').textContent = t.otherLangBtn;
 
@@ -4174,8 +4222,11 @@
       });
 
       $('player-name').addEventListener('input', syncPlayerConfig);
-      $('create-room-btn').addEventListener('click', createRoom);
-      $('join-room-btn').addEventListener('click', joinRoom);
+      $('open-room-modal-btn')?.addEventListener('click', () => $('room-modal')?.classList.remove('hidden'));
+      $('close-room-modal-btn')?.addEventListener('click', () => $('room-modal')?.classList.add('hidden'));
+      $('room-modal')?.addEventListener('click', (e) => { if (e.target === $('room-modal')) $('room-modal').classList.add('hidden'); });
+      $('create-room-btn').addEventListener('click', () => { $('room-modal')?.classList.add('hidden'); createRoom(); });
+      $('join-room-btn').addEventListener('click', () => { $('room-modal')?.classList.add('hidden'); joinRoom(); });
       $('solo-bots-btn').addEventListener('click', () => {
         const el = document.documentElement;
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
