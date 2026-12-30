@@ -2167,7 +2167,7 @@
        ===================================================================== */
     const canvas = $('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -2189,8 +2189,8 @@
     const dirLight = new THREE.DirectionalLight(0xffe9c7, 0.95);
     dirLight.position.set(28, 48, 22);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 2048;
-    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.mapSize.width = 4096;
+    dirLight.shadow.mapSize.height = 4096;
     dirLight.shadow.bias = -0.0005;
 
     // Gentle rim/fill light so characters stay readable without blowing out the scene
@@ -2218,41 +2218,116 @@
       return new THREE.CanvasTexture(c);
     }
 
-    function makeGrassTexture() {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#6c8750';
-      ctx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 1600; i++) {
-        ctx.fillStyle = i % 3 === 0 ? 'rgba(84,110,58,0.45)' : i % 3 === 1 ? 'rgba(128,156,88,0.42)' : 'rgba(148,136,96,0.22)';
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 2, 2 + Math.random() * 4);
+    function makeGrassPBR(repeatX = 12, repeatY = 12) {
+      const S = 1024;
+      const c = document.createElement('canvas'); c.width = S; c.height = S;
+      const b = document.createElement('canvas'); b.width = S; b.height = S;
+      const r = document.createElement('canvas'); r.width = S; r.height = S;
+      const ctx = c.getContext('2d'), bctx = b.getContext('2d'), rctx = r.getContext('2d');
+      // Rich earthy olive-green base (no cartoon neon)
+      ctx.fillStyle = '#556e3f'; ctx.fillRect(0, 0, S, S);
+      bctx.fillStyle = '#808080'; bctx.fillRect(0, 0, S, S);
+      rctx.fillStyle = '#c8c8c8'; rctx.fillRect(0, 0, S, S);
+      // Organic soil & moss blotches
+      for (let i = 0; i < 95; i++) {
+        const x = Math.random() * S, y = Math.random() * S, rad = 18 + Math.random() * 44;
+        const g = ctx.createRadialGradient(x, y, 2, x, y, rad);
+        const col = i % 3 === 0 ? 'rgba(62,84,43,0.45)' : (i % 3 === 1 ? 'rgba(110,96,64,0.34)' : 'rgba(98,124,62,0.38)');
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+        // Glossy morning-dew patches reflect warm sunlight
+        if (i % 4 === 0) {
+          rctx.fillStyle = 'rgba(110,110,110,0.28)';
+          rctx.beginPath(); rctx.arc(x, y, rad * 0.7, 0, Math.PI * 2); rctx.fill();
+        }
       }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(10, 10);
-      return tex;
+      // Fine grass blades + micro relief
+      for (let i = 0; i < 5200; i++) {
+        const x = Math.random() * S, y = Math.random() * S;
+        const len = 4 + Math.random() * 9, ang = -Math.PI / 2 + (Math.random() - 0.5) * 0.9;
+        const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(52,72,34,0.65)' : (i % 3 === 1 ? 'rgba(118,146,74,0.60)' : 'rgba(148,136,84,0.42)');
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
+        bctx.strokeStyle = i % 2 === 0 ? 'rgba(220,220,220,0.45)' : 'rgba(65,65,65,0.35)';
+        bctx.beginPath(); bctx.moveTo(x, y); bctx.lineTo(x2, y2); bctx.stroke();
+      }
+      // Scattered smooth pebbles & grit catching sunlight
+      for (let i = 0; i < 190; i++) {
+        const x = Math.random() * S, y = Math.random() * S, rx = 1.5 + Math.random() * 4.2, ry = rx * (0.65 + Math.random() * 0.35);
+        const rot = Math.random() * Math.PI;
+        ctx.fillStyle = i % 3 === 0 ? '#9c927d' : (i % 3 === 1 ? '#7d7565' : '#b5aa95');
+        ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,246,225,0.28)';
+        ctx.beginPath(); ctx.ellipse(x - rx * 0.25, y - ry * 0.25, rx * 0.4, ry * 0.35, rot, 0, Math.PI * 2); ctx.fill();
+        bctx.fillStyle = '#efefef';
+        bctx.beginPath(); bctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); bctx.fill();
+        // Smooth stone reflects sunlight slightly
+        rctx.fillStyle = '#686868';
+        rctx.beginPath(); rctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); rctx.fill();
+      }
+      const wrap = (canvas, isColor) => {
+        const t = new THREE.CanvasTexture(canvas);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(repeatX, repeatY);
+        if (isColor && THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+        t.anisotropy = 8;
+        return t;
+      };
+      return { map: wrap(c, true), bumpMap: wrap(b, false), roughnessMap: wrap(r, false) };
     }
+    function makeGrassTexture() { return makeGrassPBR(12, 12).map; }
 
-    function makeConcreteTexture(base = '#bfb6a4') {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = base;
-      ctx.fillRect(0, 0, 128, 128);
-      for (let i = 0; i < 420; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(70,65,58,0.08)' : 'rgba(255,255,255,0.09)';
-        ctx.fillRect(Math.random() * 128, Math.random() * 128, 3, 3);
+    function makeConcretePBR(base = '#b3a792', repeatX = 2, repeatY = 1) {
+      const S = 1024;
+      const c = document.createElement('canvas'); c.width = S; c.height = S;
+      const b = document.createElement('canvas'); b.width = S; b.height = S;
+      const r = document.createElement('canvas'); r.width = S; r.height = S;
+      const ctx = c.getContext('2d'), bctx = b.getContext('2d'), rctx = r.getContext('2d');
+      ctx.fillStyle = base; ctx.fillRect(0, 0, S, S);
+      bctx.fillStyle = '#808080'; bctx.fillRect(0, 0, S, S);
+      rctx.fillStyle = '#b4b4b4'; rctx.fillRect(0, 0, S, S);
+      // Weathered stone mottling & sunlit mineral specks
+      for (let i = 0; i < 65; i++) {
+        const x = Math.random() * S, y = Math.random() * S, rad = 16 + Math.random() * 52;
+        const g = ctx.createRadialGradient(x, y, 2, x, y, rad);
+        g.addColorStop(0, i % 2 === 0 ? 'rgba(65,58,48,0.16)' : 'rgba(255,248,232,0.16)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
       }
-      ctx.strokeStyle = 'rgba(70,65,58,0.14)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(0, 0, 128, 64);
-      ctx.strokeRect(0, 64, 128, 64);
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(2, 1);
-      return tex;
+      for (let i = 0; i < 4200; i++) {
+        const x = Math.random() * S, y = Math.random() * S, s = 1 + Math.random() * 2.5;
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(55,50,42,0.18)' : (i % 3 === 1 ? 'rgba(255,250,238,0.20)' : 'rgba(120,108,90,0.15)');
+        ctx.fillRect(x, y, s, s);
+        bctx.fillStyle = i % 2 === 0 ? 'rgba(205,205,205,0.45)' : 'rgba(70,70,70,0.45)';
+        bctx.fillRect(x, y, s, s);
+        if (i % 9 === 0) { rctx.fillStyle = '#707070'; rctx.fillRect(x, y, s * 1.4, s * 1.4); }
+      }
+      // Subtle block joints
+      ctx.strokeStyle = 'rgba(58,52,44,0.26)'; ctx.lineWidth = 4;
+      bctx.strokeStyle = '#303030'; bctx.lineWidth = 5;
+      for (let row = 0; row < 4; row++) {
+        const y = row * (S / 4);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S, y); ctx.stroke();
+        bctx.beginPath(); bctx.moveTo(0, y); bctx.lineTo(S, y); bctx.stroke();
+        const off = (row % 2) * (S / 4);
+        for (let col = 0; col < 2; col++) {
+          const x = (off + col * (S / 2)) % S;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + S / 4); ctx.stroke();
+          bctx.beginPath(); bctx.moveTo(x, y); bctx.lineTo(x, y + S / 4); bctx.stroke();
+        }
+      }
+      const wrap = (canvas, isColor) => {
+        const t = new THREE.CanvasTexture(canvas);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(repeatX, repeatY);
+        if (isColor && THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+        t.anisotropy = 8;
+        return t;
+      };
+      return { map: wrap(c, true), bumpMap: wrap(b, false), roughnessMap: wrap(r, false) };
     }
+    function makeConcreteTexture(base = '#bfb6a4') { return makeConcretePBR(base, 2, 1).map; }
 
     const arenaGroup = new THREE.Group();
     scene.add(arenaGroup);
@@ -2350,22 +2425,106 @@
       outerGround.position.y = -0.06;
       arenaGroup.add(outerGround);
 
+      const grassPBR = makeGrassPBR(14, 14);
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(ARENA_HALF * 2, ARENA_HALF * 2),
-        new THREE.MeshStandardMaterial({ color: 0x8db86c, roughness: 0.96, metalness: 0, map: loadedAssets.textures.floor || makeGrassTexture() })
+        new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          roughness: 0.58,
+          metalness: 0.10,
+          map: loadedAssets.textures.floor || grassPBR.map,
+          bumpMap: grassPBR.bumpMap,
+          bumpScale: 0.24,
+          roughnessMap: grassPBR.roughnessMap
+        })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       arenaGroup.add(floor);
 
-      const pathMat = new THREE.MeshStandardMaterial({ color: 0x9b7e52, roughness: 0.96 });
+      const pathPBR = makeConcretePBR('#9c835d', 8, 1);
+      const pathMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.68,
+        metalness: 0.07,
+        map: pathPBR.map,
+        bumpMap: pathPBR.bumpMap,
+        bumpScale: 0.14,
+        roughnessMap: pathPBR.roughnessMap
+      });
       const pX = new THREE.Mesh(new THREE.PlaneGeometry(ARENA_HALF * 1.92, 4.2), pathMat);
-      pX.rotation.x = -Math.PI / 2; pX.position.y = 0.01; pX.receiveShadow = true;
+      pX.rotation.x = -Math.PI / 2; pX.position.y = 0.012; pX.receiveShadow = true;
       const pZ = new THREE.Mesh(new THREE.PlaneGeometry(4.2, ARENA_HALF * 1.92), pathMat);
-      pZ.rotation.x = -Math.PI / 2; pZ.position.y = 0.01; pZ.receiveShadow = true;
+      pZ.rotation.x = -Math.PI / 2; pZ.position.y = 0.012; pZ.receiveShadow = true;
       arenaGroup.add(pX, pZ);
 
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0xc2b299, roughness: 0.92, metalness: 0.02, map: loadedAssets.textures.wall || makeConcreteTexture('#a99b84') });
+      // Fast InstancedMesh 3D pebbles & grass tufts catching warm sunset light (2 draw calls total!)
+      const pebbleGeo = new THREE.DodecahedronGeometry(0.14, 0);
+      const pebbleMat = new THREE.MeshStandardMaterial({ color: 0xa59a87, roughness: 0.42, metalness: 0.12 });
+      const pebbleCount = 650;
+      const pebbleInst = new THREE.InstancedMesh(pebbleGeo, pebbleMat, pebbleCount);
+      const _pDummy = new THREE.Object3D();
+      for (let i = 0; i < pebbleCount; i++) {
+        const px = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
+        const pz = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
+        const sx = 0.6 + Math.random() * 1.45;
+        const sy = 0.32 + Math.random() * 0.45;
+        const sz = 0.6 + Math.random() * 1.3;
+        _pDummy.position.set(px, 0.04 * sy, pz);
+        _pDummy.rotation.set(Math.random() * 0.4, Math.random() * Math.PI * 2, Math.random() * 0.4);
+        _pDummy.scale.set(sx, sy, sz);
+        _pDummy.updateMatrix();
+        pebbleInst.setMatrixAt(i, _pDummy.matrix);
+      }
+      pebbleInst.receiveShadow = true; pebbleInst.castShadow = true;
+      arenaGroup.add(pebbleInst);
+
+      const tuftGeo = new THREE.ConeGeometry(0.16, 0.38, 4);
+      const tuftMat = new THREE.MeshStandardMaterial({ color: 0x4f7234, roughness: 0.62, metalness: 0.04 });
+      const tuftCount = 900;
+      const tuftInst = new THREE.InstancedMesh(tuftGeo, tuftMat, tuftCount);
+      for (let i = 0; i < tuftCount; i++) {
+        let tx = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
+        let tz = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
+        if (Math.abs(tx) < 2.5 || Math.abs(tz) < 2.5) tx += 4.2;
+        const ts = 0.65 + Math.random() * 0.9;
+        _pDummy.position.set(tx, 0.14 * ts, tz);
+        _pDummy.rotation.set((Math.random() - 0.5) * 0.25, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.25);
+        _pDummy.scale.set(ts, ts * (0.8 + Math.random() * 0.5), ts);
+        _pDummy.updateMatrix();
+        tuftInst.setMatrixAt(i, _pDummy.matrix);
+      }
+      tuftInst.receiveShadow = true;
+      arenaGroup.add(tuftInst);
+      const flowerGeo = new THREE.OctahedronGeometry(0.11, 0);
+      const flowerMat = new THREE.MeshStandardMaterial({ color: 0xe6c77a, roughness: 0.5, metalness: 0.05 });
+      const flowerInst = new THREE.InstancedMesh(flowerGeo, flowerMat, 90);
+      for (let i = 0; i < 90; i++) {
+        let fx = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
+        let fz = (Math.random() - 0.5) * (ARENA_HALF * 1.85);
+        if (Math.abs(fx) < 3.0 || Math.abs(fz) < 3.0) fx += 4.5;
+        const fs = 0.7 + Math.random() * 0.9;
+        _pDummy.position.set(fx, 0.24 * fs, fz);
+        _pDummy.rotation.set(Math.random(), Math.random() * Math.PI, Math.random());
+        _pDummy.scale.setScalar(fs);
+        _pDummy.updateMatrix();
+        flowerInst.setMatrixAt(i, _pDummy.matrix);
+      }
+      arenaGroup.add(flowerInst);
+      const rim = new THREE.DirectionalLight(0xffcf86, 0.55);
+      rim.position.set(-48, 22, -40);
+      arenaGroup.add(rim);
+
+      const wallPBR = makeConcretePBR('#b3a38c', 4, 1);
+      const wallMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.66,
+        metalness: 0.06,
+        map: loadedAssets.textures.wall || wallPBR.map,
+        bumpMap: wallPBR.bumpMap,
+        bumpScale: 0.16,
+        roughnessMap: wallPBR.roughnessMap
+      });
       const capMat = new THREE.MeshStandardMaterial({ color: 0x7d7668, roughness: 0.8 });
       [
         [0, 2.5, -ARENA_HALF, ARENA_HALF * 2, 5, 1.2],
@@ -2394,7 +2553,16 @@
         arenaGroup.add(tg);
       });
 
-      const platMat = new THREE.MeshStandardMaterial({ color: 0x9ca398, roughness: 0.88, metalness: 0.04, map: loadedAssets.textures.platform || makeConcreteTexture('#868d82') });
+      const platPBR = makeConcretePBR('#8f958a', 4, 4);
+      const platMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.58,
+        metalness: 0.10,
+        map: loadedAssets.textures.platform || platPBR.map,
+        bumpMap: platPBR.bumpMap,
+        bumpScale: 0.15,
+        roughnessMap: platPBR.roughnessMap
+      });
       const woodCapMat = new THREE.MeshStandardMaterial({ color: 0x8d6e4c, roughness: 0.85 });
       const crateMat = new THREE.MeshStandardMaterial({ color: 0x9c6e3b, roughness: 0.9 });
       const crateTrimMat = new THREE.MeshStandardMaterial({ color: 0x5c3d1e, roughness: 0.92 });
@@ -3386,7 +3554,10 @@
         const wb = new THREE.Box3().setFromObject(mesh);
         const ws = new THREE.Vector3();
         wb.getSize(ws);
-        if (ws.x > ws.z) mesh.rotation.y = -Math.PI / 2;
+        // Align longest axis strictly forward along +Z and seat rear grip flush at palm (0,0,0)
+        if (ws.x > ws.z) mesh.rotation.y = Math.PI / 2;
+        const maxLen = Math.max(ws.x, ws.z);
+        mesh.position.set(0, 0.04, maxLen * 0.22);
         mount.add(mesh);
       } else {
         // Guaranteed crisp 3D weapon silhouette so the hero is NEVER empty-handed
@@ -4238,9 +4409,9 @@
           hb.getWorldPosition(_handWorldTmp);
           root.worldToLocal(_handWorldTmp);
           wm.position.set(
-            Math.max(-0.55, Math.min(0.55, _handWorldTmp.x)),
-            Math.max(0.42, Math.min(1.48, _handWorldTmp.y + 0.02)),
-            Math.max(0.05, Math.min(0.62, _handWorldTmp.z + 0.14 + kickZ))
+            Math.max(-0.34, Math.min(0.34, _handWorldTmp.x)),
+            Math.max(0.52, Math.min(1.42, _handWorldTmp.y + 0.02)),
+            Math.max(0.02, Math.min(0.46, _handWorldTmp.z + 0.03 + kickZ))
           );
         } else {
           const baseY = isSliding ? 0.56 : (isCrouching ? 0.90 : 1.18);
