@@ -1076,6 +1076,22 @@
       border: 1px solid rgba(255,255,255,0.24);
       backdrop-filter: blur(8px);
     }
+
+    .arsenal-card-ff { max-width: 820px !important; width: 96vw !important; padding: 12px 14px !important; max-height: 92dvh !important; overflow: hidden !important; display: flex; flex-direction: column; }
+    .arsenal-body-ff { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
+    .arsenal-stage-col { display: flex; flex-direction: column; }
+    .arsenal-list-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; }
+    .arsenal-tabs-ff { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; flex-shrink: 0; }
+    .arsenal-tabs-ff .seg-btn { white-space: nowrap; flex: 0 0 auto; padding: 6px 11px; font-size: 0.74rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15,23,42,0.75); color: #e2e8f0; }
+    .arsenal-tabs-ff .seg-btn.active { background: linear-gradient(135deg,#facc15,#f59e0b); color: #0f172a; border-color: #fde047; font-weight: 900; }
+    .arsenal-grid-ff { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; overflow-y: auto; max-height: 44dvh; padding: 2px 2px 6px; }
+    @media (min-width: 580px) and (orientation: landscape) {
+      .arsenal-body-ff { flex-direction: row; align-items: stretch; }
+      .arsenal-stage-col { flex: 1.05; min-width: 0; }
+      .arsenal-stage-col #arsenal-3d-wrap { height: 100% !important; min-height: 220px; margin-bottom: 0 !important; }
+      .arsenal-list-col { flex: 1.25; min-width: 0; }
+      .arsenal-grid-ff { max-height: 58dvh; }
+    }
   </style>
 </head>
 <body>
@@ -1124,7 +1140,7 @@
         <button class="char-btn" data-char="Doom_Witch" type="button">Doom Witch</button>
         <button class="char-btn" data-char="Dr_Doom" type="button">Dr. Doom</button>
       </div>
-      <div id="color-picker" class="color-strip" aria-label="لون الشخصية"></div>
+      <button id="lobby-map-toggle" class="btn btn-dark" type="button" style="width:100%; padding:6px 8px; font-size:0.74rem; font-weight:800; border-radius:9px; background:rgba(15,23,42,0.72); border:1px solid rgba(255,255,255,0.22); color:#f8fafc;">🗺️ الماب: الخرسانية</button>
     </div>
 
     <div id="lobby-status" class="status-line"></div>
@@ -1157,23 +1173,32 @@
 
   <!-- Arsenal / Weapon Skins Modal -->
   <div id="arsenal-screen" class="screen hidden">
-    <div class="card" style="max-width:460px;">
-      <div class="settings-header">
+    <div class="card arsenal-card-ff">
+      <div class="settings-header" style="margin-bottom:8px;">
         <h2 id="arsenal-title">🔫 الأسلحة والسكنات (29)</h2>
-        <button id="close-arsenal-btn" class="btn btn-ghost" style="padding:6px 12px;" type="button">✕</button>
+        <button id="close-arsenal-btn" class="btn btn-ghost" style="padding:5px 12px;" type="button">✕</button>
       </div>
-      <div id="arsenal-3d-wrap">
-        <canvas id="arsenal-3d-canvas"></canvas>
-        <div id="arsenal-3d-hint">↻ اسحب للّف 360°</div>
-        <div id="arsenal-3d-label">Assault Rifle</div>
+      <div class="arsenal-body-ff">
+        <div class="arsenal-stage-col">
+          <div id="arsenal-3d-wrap">
+            <canvas id="arsenal-3d-canvas"></canvas>
+            <div id="arsenal-3d-hint">↻ اسحب للّف 360°</div>
+            <div id="arsenal-3d-label">Assault Rifle</div>
+          </div>
+        </div>
+        <div class="arsenal-list-col">
+          <div class="arsenal-tabs-ff">
+            <button class="seg-btn active" data-slot="ar" type="button" id="ars-tab-ar">🔫 رشاشات (9)</button>
+            <button class="seg-btn" data-slot="smg" type="button" id="ars-tab-smg">⚡ SMG (3)</button>
+            <button class="seg-btn" data-slot="sniper" type="button" id="ars-tab-sniper">🎯 سنايبر (5)</button>
+            <button class="seg-btn" data-slot="shotgun" type="button" id="ars-tab-shotgun">💥 شوتغن (4)</button>
+            <button class="seg-btn" data-slot="pistol" type="button" id="ars-tab-pistol">🔫 مسدسات (7)</button>
+            <button class="seg-btn" data-slot="heavy" type="button" id="ars-tab-heavy">🚀 قاذف صواريخ (1)</button>
+            <button class="seg-btn" data-slot="attach" type="button" id="ars-tab-attach">🔧 ملحقات (4)</button>
+          </div>
+          <div id="arsenal-grid" class="arsenal-grid-ff"></div>
+        </div>
       </div>
-      <div class="seg-group" style="margin-bottom:10px;">
-        <button class="seg-btn active" data-slot="rifle" type="button" id="ars-tab-rifle">1 رشاش / سنايبر</button>
-        <button class="seg-btn" data-slot="shotgun" type="button" id="ars-tab-shotgun">2 شوتغن</button>
-        <button class="seg-btn" data-slot="pistol" type="button" id="ars-tab-pistol">3 مسدس / ريفولفر</button>
-        <button class="seg-btn" data-slot="attach" type="button" id="ars-tab-attach">4 ملحقات</button>
-      </div>
-      <div id="arsenal-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:46dvh; overflow-y:auto; padding-bottom:4px;"></div>
     </div>
   </div>
 
@@ -1720,6 +1745,7 @@
       myName: 'مقاتل',
       myColor: COLORS[0],
       myChar: 'Elf_Male',
+      activeMap: 'brutalist',
       pos: new THREE.Vector3(0, 0, 22),
       vel: new THREE.Vector3(),
       yaw: 0,
@@ -2496,6 +2522,10 @@
     }
     const hitTargets = [];
     const solidMeshes = [];
+    const mapFloorMeshes = [];
+    const _floorRay = new THREE.Raycaster();
+    const _rayDown = new THREE.Vector3(0, -1, 0);
+    const _rayOrigin = new THREE.Vector3();
     const raycaster = new THREE.Raycaster();
     const _losRay = new THREE.Raycaster();
     const _losDir = new THREE.Vector3();
@@ -2514,6 +2544,8 @@
     function buildArena() {
       while (arenaGroup.children.length) arenaGroup.remove(arenaGroup.children[0]);
       solidMeshes.length = 0;
+      mapFloorMeshes.length = 0;
+      const useBrutalist = (state.activeMap === 'brutalist' && !!loadedAssets.brutalistMap);
 
       if (loadedAssets.envMap) {
         // Use HDR strictly for crisp sky background (avoid blasting matte grass/walls with raw HDR irradiance!)
@@ -2663,7 +2695,7 @@
       const crateMat = new THREE.MeshStandardMaterial({ color: 0x9c6e3b, roughness: 0.9 });
       const crateTrimMat = new THREE.MeshStandardMaterial({ color: 0x5c3d1e, roughness: 0.92 });
       const bagMat = new THREE.MeshStandardMaterial({ color: 0xb9a176, roughness: 0.96 });
-      OBSTACLES.forEach(o => {
+      if (!useBrutalist) OBSTACLES.forEach(o => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, o.d), o.kind === 'platform' ? platMat : wallMat);
         mesh.position.set(o.x, o.y + o.h / 2, o.z);
         mesh.castShadow = true; mesh.receiveShadow = true;
@@ -2716,17 +2748,26 @@
         placeCliff(ARENA_HALF + 28, -4, -Math.PI / 2, 72);
       }
 
-      // Brutalist concrete structure backdrop outside perimeter
-      if (loadedAssets.brutalistMap) {
+      // Playable Brutalist Concrete Map (centered right inside the arena!)
+      if (useBrutalist && loadedAssets.brutalistMap) {
         const bm = loadedAssets.brutalistMap.clone(true);
         const box = new THREE.Box3().setFromObject(bm);
         const size = box.getSize(new THREE.Vector3());
-        const scale = 58 / Math.max(size.x, size.z, 0.001);
+        const center = box.getCenter(new THREE.Vector3());
+        const scale = 72 / Math.max(size.x, size.z, 0.001);
         bm.scale.setScalar(scale);
+        bm.position.set(-center.x * scale, 0, -center.z * scale);
+        bm.updateMatrixWorld(true);
         const b2 = new THREE.Box3().setFromObject(bm);
-        bm.position.set(0, -b2.min.y - 0.5, ARENA_HALF + 32);
-        bm.rotation.y = Math.PI;
-        bm.traverse((n) => { if (n.isMesh) { n.receiveShadow = true; n.castShadow = false; } });
+        if (isFinite(b2.min.y)) bm.position.y -= b2.min.y;
+        bm.traverse((n) => {
+          if (n.isMesh) {
+            n.receiveShadow = true;
+            n.castShadow = true;
+            solidMeshes.push(n);
+            mapFloorMeshes.push(n);
+          }
+        });
         arenaGroup.add(bm);
       }
     }
@@ -2814,7 +2855,23 @@
             }
           }
         });
-        normalizeCharacterScale(extModel, 1.95);
+        // Custom Sketchfab rigs (Dr. Doom / Doom Witch) have wide capes/tall rigs — normalize tighter!
+        const effectiveChar = charId || state.myChar;
+        const isCustomRig = (effectiveChar === 'Doom_Witch' || effectiveChar === 'Dr_Doom');
+        const targetCharH = isCustomRig ? 1.72 : 1.95;
+        normalizeCharacterScale(extModel, targetCharH);
+        // Double-check visual height after scale to avoid giant capes blowing up the model
+        extModel.updateMatrixWorld(true);
+        const _chkBox = new THREE.Box3().setFromObject(extModel);
+        const _chkSize = new THREE.Vector3();
+        _chkBox.getSize(_chkSize);
+        if (isFinite(_chkSize.y) && _chkSize.y > 2.25) {
+          extModel.scale.multiplyScalar(1.82 / _chkSize.y);
+          extModel.updateMatrixWorld(true);
+          const _b3 = new THREE.Box3().setFromObject(extModel);
+          if (isFinite(_b3.min.y)) extModel.position.y -= _b3.min.y;
+        }
+        extModel.userData.isCustomRig = isCustomRig;
         root.add(extModel);
         mixer = new THREE.AnimationMixer(extModel);
 
@@ -2975,7 +3032,7 @@
           if (b && !b.userData.baseRot) b.userData.baseRot = b.rotation.clone();
         });
         const useGlbNow = (prefs.animMode === 'glb') || (loadedAssets.hasUal1 && prefs.animMode !== 'proc_force');
-        extModel.userData.useProceduralBones = !useGlbNow || (extModel.userData.matchedTracks === 0);
+        extModel.userData.useProceduralBones = !useGlbNow || extModel.userData.isCustomRig || (extModel.userData.matchedTracks < 12);
         root.userData.extModel = extModel;
 
         if (!extModel.userData.useProceduralBones) {
@@ -3393,7 +3450,16 @@
       pos.x = Math.max(-limit, Math.min(limit, pos.x));
       pos.z = Math.max(-limit, Math.min(limit, pos.z));
       let floorY = 0;
-      for (const o of OBSTACLES) {
+      if (mapFloorMeshes.length > 0) {
+        _rayOrigin.set(pos.x, pos.y + 1.8, pos.z);
+        _floorRay.set(_rayOrigin, _rayDown);
+        _floorRay.far = 3.6;
+        const hits = _floorRay.intersectObjects(mapFloorMeshes, false);
+        if (hits.length > 0 && isFinite(hits[0].point.y) && hits[0].point.y <= pos.y + 1.15) {
+          floorY = Math.max(floorY, hits[0].point.y);
+        }
+      }
+      if (mapFloorMeshes.length === 0) for (const o of OBSTACLES) {
         const hw = o.w / 2 + radius, hd = o.d / 2 + radius;
         if (Math.abs(pos.x - o.x) < hw && Math.abs(pos.z - o.z) < hd) {
           if (o.walkable && pos.y >= o.y + o.h - 0.78) floorY = Math.max(floorY, o.y + o.h);
@@ -3674,17 +3740,22 @@
       const fileName = (prefs.skins && prefs.skins[slotId]) || (WEAPON_SKINS[slotId] && WEAPON_SKINS[slotId][0].id);
       const g = (fileName && await ensureWeaponSkinLoaded(fileName)) || loadedAssets.weaponGltfs[slotId];
 
-      if (!lobbyHero.root.userData.rightHandBone && lobbyHero.root.userData.extModel) {
-        let foundHand = null;
+      if ((!lobbyHero.root.userData.rightHandBone || !lobbyHero.root.userData.leftHandBone) && lobbyHero.root.userData.extModel) {
+        let foundR = lobbyHero.root.userData.rightHandBone || null;
+        let foundL = lobbyHero.root.userData.leftHandBone || null;
         lobbyHero.root.userData.extModel.traverse(n => {
           const nm = String(n.name || '').toLowerCase();
-          if (!foundHand && nm.includes('hand') && (nm.includes('r') || nm.includes('right')) &&
-              !nm.includes('thumb') && !nm.includes('index') && !nm.includes('middle') && !nm.includes('ring') && !nm.includes('pinky') &&
-              !nm.includes('left') && !nm.includes('_l') && !nm.endsWith('l')) {
-            foundHand = n;
+          const isFinger = nm.includes('thumb') || nm.includes('index') || nm.includes('middle') || nm.includes('ring') || nm.includes('pinky');
+          if (isFinger || !nm.includes('hand')) return;
+          if (!foundR && (nm.includes('right') || nm.endsWith('_r') || nm.endsWith('.r') || nm.includes('hand_r') || nm.includes('r_hand') || nm.includes('handr'))) {
+            foundR = n;
+          }
+          if (!foundL && (nm.includes('left') || nm.endsWith('_l') || nm.endsWith('.l') || nm.includes('hand_l') || nm.includes('l_hand') || nm.includes('handl'))) {
+            foundL = n;
           }
         });
-        lobbyHero.root.userData.rightHandBone = foundHand;
+        lobbyHero.root.userData.rightHandBone = foundR;
+        lobbyHero.root.userData.leftHandBone = foundL;
       }
       if (!lobbyHero.root.userData.weaponMount || lobbyHero.root.userData.weaponMount.parent !== lobbyHero.root) {
         if (lobbyHero.root.userData.weaponMount && lobbyHero.root.userData.weaponMount.parent) {
@@ -3824,10 +3895,73 @@
       }
     }
 
-    function renderArsenalGrid(slotId = 'rifle') {
+    const ARSENAL_CATEGORIES = {
+      ar: {
+        slot: 'rifle', ar: 'رشاش هجومي', en: 'Assault Rifle',
+        items: [
+          { id: 'Assault Rifle.glb', label: 'Assault Rifle' },
+          { id: 'Assault Rifle-Bgvuu4CUMV.glb', label: 'AR Tactical' },
+          { id: 'Assault Rifle-fpLucho45C.glb', label: 'AR Heavy' },
+          { id: 'Bullpup.glb', label: 'Bullpup' },
+          { id: 'low-poly_ak-74.glb', label: 'AK-74' },
+          { id: 'low-poly_aug_a3m1.glb', label: 'AUG A3M1' },
+          { id: 'low-poly_fn_scar_h.glb', label: 'FN SCAR-H' },
+          { id: 'low-poly_hk416.glb', label: 'HK416' },
+          { id: 'low-poly_sig_mcx.glb', label: 'SIG MCX' }
+        ]
+      },
+      smg: {
+        slot: 'rifle', ar: 'رشاش خفيف SMG', en: 'SMG',
+        items: [
+          { id: 'Submachine Gun.glb', label: 'SMG Standard' },
+          { id: 'Submachine Gun-nsP3JukU73.glb', label: 'SMG Compact' },
+          { id: 'low-poly_fn_p90.glb', label: 'FN P90' }
+        ]
+      },
+      sniper: {
+        slot: 'rifle', ar: 'سنايبر', en: 'Sniper',
+        items: [
+          { id: 'Sniper Rifle.glb', label: 'Sniper Rifle' },
+          { id: 'Sniper Rifle-ASOMZlErq3.glb', label: 'Sniper Desert' },
+          { id: 'Sniper Rifle-TKaBJAfofL.glb', label: 'Sniper Scout' },
+          { id: 'Sniper Rifle-i65hEldsw6.glb', label: 'Sniper Pro' },
+          { id: 'low-poly_svd_dragunov.glb', label: 'SVD Dragunov' }
+        ]
+      },
+      shotgun: {
+        slot: 'shotgun', ar: 'شوتغن', en: 'Shotgun',
+        items: [
+          { id: 'Shotgun.glb', label: 'Shotgun' },
+          { id: 'Shotgun-ZmPTnh7njL.glb', label: 'Shotgun Tactical' },
+          { id: 'Shotgun Sawed Off.glb', label: 'Sawed Off' },
+          { id: 'Shotgun Short Stock.glb', label: 'Short Stock' }
+        ]
+      },
+      pistol: {
+        slot: 'pistol', ar: 'مسدس / ريفولفر', en: 'Pistol / Revolver',
+        items: [
+          { id: 'Pistol.glb', label: 'Pistol' },
+          { id: 'Pistol-52kQzphmeF.glb', label: 'Pistol Spec' },
+          { id: 'Pistol-J3I9KDQ3kt.glb', label: 'Pistol Heavy' },
+          { id: 'Pistol-Z7aOjJu583.glb', label: 'Pistol Compact' },
+          { id: 'Revolver.glb', label: 'Revolver' },
+          { id: 'Revolver-9C26wSpMS0.glb', label: 'Revolver Silver' },
+          { id: 'Revolver-XmLUZ6kQj.glb', label: 'Revolver Heavy' }
+        ]
+      },
+      heavy: {
+        slot: 'rifle', ar: 'قاذف صواريخ', en: 'Rocket Launcher',
+        items: [
+          { id: 'low-poly_rpg-7.glb', label: 'RPG-7' }
+        ]
+      }
+    };
+
+    function renderArsenalGrid(catId = 'ar') {
       const grid = $('arsenal-grid');
       if (!grid) return;
       const isAr = prefs.lang !== 'en';
+      const slotId = (catId === 'rifle') ? 'ar' : catId;
       document.querySelectorAll('#arsenal-screen [data-slot]').forEach(b => b.classList.toggle('active', b.dataset.slot === slotId));
       if (slotId === 'attach') {
         const curA = prefs.attachment || 'none';
@@ -3853,32 +3987,38 @@
         });
         return;
       }
-      const list = WEAPON_SKINS[slotId] || [];
-      const activeId = (prefs.skins && prefs.skins[slotId]) || (list[0] && list[0].id);
+      const catMeta = ARSENAL_CATEGORIES[slotId] || ARSENAL_CATEGORIES.ar;
+      const realSlot = catMeta.slot;
+      const list = catMeta.items || [];
+      const activeId = (prefs.skins && prefs.skins[realSlot]) || '';
       const actObj = list.find(i => i.id === activeId) || list[0];
-      if (actObj) previewWeaponInArmory(actObj.id, actObj.label, slotId);
+      if (actObj) previewWeaponInArmory(actObj.id, `${actObj.label} • ${isAr ? catMeta.ar : catMeta.en}`, realSlot);
       grid.innerHTML = list.map(item => {
         const active = item.id === activeId;
-        const bg = active ? 'rgba(250,204,21,0.22)' : 'rgba(15,23,42,0.72)';
-        const bd = active ? 'rgba(250,204,21,0.85)' : 'rgba(255,255,255,0.16)';
-        const badge = active ? (isAr ? '✓ مُجهّز' : '✓ Equipped') : (isAr ? 'اختيار' : 'Equip');
-        return `<button type="button" data-skin-slot="${slotId}" data-skin-id="${item.id}" style="text-align:center; padding:10px 8px; border-radius:12px; border:1px solid ${bd}; background:${bg}; color:#f8fafc; cursor:pointer; font-weight:800; font-size:0.8rem;">
-          <div style="margin-bottom:3px;">${item.label}</div>
-          <div style="font-size:0.68rem; color:${active ? '#fde047' : '#94a3b8'};">${badge}</div>
+        const bg = active ? 'rgba(250,204,21,0.24)' : 'rgba(15,23,42,0.78)';
+        const bd = active ? 'rgba(250,204,21,0.92)' : 'rgba(255,255,255,0.16)';
+        const badge = active ? (isAr ? '✓ مُجهّز' : '✓ Equipped') : (isAr ? catMeta.ar : catMeta.en);
+        return `<button type="button" data-skin-cat="${slotId}" data-skin-slot="${realSlot}" data-skin-id="${item.id}" style="text-align:center; padding:9px 8px; border-radius:12px; border:1px solid ${bd}; background:${bg}; color:#f8fafc; cursor:pointer; font-weight:800; font-size:0.78rem; transition:transform 0.1s;">
+          <div style="margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.label}</div>
+          <div style="font-size:0.65rem; color:${active ? '#fde047' : '#94a3b8'};">${badge}</div>
         </button>`;
       }).join('');
       grid.querySelectorAll('[data-skin-id]').forEach(btn => {
         btn.addEventListener('click', async () => {
+          const cat = btn.dataset.skinCat;
           const sl = btn.dataset.skinSlot;
           const sid = btn.dataset.skinId;
+          if (!prefs.skins) prefs.skins = {};
           prefs.skins[sl] = sid;
           savePrefs();
-          renderArsenalGrid(sl);
+          renderArsenalGrid(cat);
           const idx = sl === 'shotgun' ? 1 : (sl === 'pistol' ? 2 : 0);
           state.weaponIdx = idx;
           document.querySelectorAll('.wp-chip').forEach(el => el.classList.toggle('active', Number(el.dataset.wp) === idx));
           await equipHeroWeaponVisual(idx);
-          showToast(isAr ? `تم تجهيز: ${sid.replace('.glb','')}` : `Equipped: ${sid.replace('.glb','')}`);
+          const lblObj = (ARSENAL_CATEGORIES[cat]?.items || []).find(i => i.id === sid);
+          if (lblObj) previewWeaponInArmory(sid, `${lblObj.label} • ${isAr ? ARSENAL_CATEGORIES[cat].ar : ARSENAL_CATEGORIES[cat].en}`, sl);
+          showToast(isAr ? `تم تجهيز: ${lblObj ? lblObj.label : sid.replace('.glb','')}` : `Equipped: ${lblObj ? lblObj.label : sid.replace('.glb','')}`);
         });
       });
     }
@@ -4264,7 +4404,7 @@
     function initInputs() {
       // Color swatches
       const cp = $('color-picker');
-      COLORS.forEach((col, i) => {
+      if (cp) COLORS.forEach((col, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'color-swatch' + (i === 0 ? ' active' : '');
@@ -4287,6 +4427,14 @@
       });
 
       $('player-name').addEventListener('input', syncPlayerConfig);
+      $('lobby-map-toggle')?.addEventListener('click', () => {
+        state.activeMap = state.activeMap === 'brutalist' ? 'classic' : 'brutalist';
+        const btn = $('lobby-map-toggle');
+        if (btn) btn.textContent = state.activeMap === 'brutalist'
+          ? (prefs.lang === 'en' ? '🗺️ Map: Concrete' : '🗺️ الماب: الخرسانية')
+          : (prefs.lang === 'en' ? '🗺️ Map: Classic' : '🗺️ الماب: الكلاسيكية');
+        if (state.loaded) buildArena();
+      });
       $('open-room-modal-btn')?.addEventListener('click', () => $('room-modal')?.classList.remove('hidden'));
       $('close-room-modal-btn')?.addEventListener('click', () => $('room-modal')?.classList.add('hidden'));
       $('room-modal')?.addEventListener('click', (e) => { if (e.target === $('room-modal')) $('room-modal').classList.add('hidden'); });
@@ -4638,18 +4786,46 @@
       }
 
       const _handWorldTmp = new THREE.Vector3();
+      const _leftHandWorldTmp = new THREE.Vector3();
       const syncWeaponToHand = (wm, root, pitchRad, kickZ, isSliding, isCrouching) => {
         if (!wm || !root) return;
-        const hb = root.userData.rightHandBone;
-        if (hb) {
+        const hbR = root.userData.rightHandBone;
+        const hbL = root.userData.leftHandBone;
+        if (hbR) {
           root.updateMatrixWorld(true);
-          hb.getWorldPosition(_handWorldTmp);
+          hbR.getWorldPosition(_handWorldTmp);
           root.worldToLocal(_handWorldTmp);
-          wm.position.set(
-            Math.max(-0.34, Math.min(0.34, _handWorldTmp.x)),
-            Math.max(0.52, Math.min(1.42, _handWorldTmp.y + 0.02)),
-            Math.max(0.02, Math.min(0.46, _handWorldTmp.z + 0.03 + kickZ))
-          );
+          const rx = Math.max(-0.62, Math.min(0.62, _handWorldTmp.x));
+          const ry = Math.max(0.35, Math.min(1.80, _handWorldTmp.y));
+          const rz = Math.max(-0.15, Math.min(0.85, _handWorldTmp.z + kickZ));
+          if (hbL) {
+            hbL.getWorldPosition(_leftHandWorldTmp);
+            root.worldToLocal(_leftHandWorldTmp);
+            const lx = Math.max(-0.62, Math.min(0.62, _leftHandWorldTmp.x));
+            const ly = Math.max(0.35, Math.min(1.80, _leftHandWorldTmp.y));
+            const lz = Math.max(-0.15, Math.min(0.95, _leftHandWorldTmp.z + kickZ));
+            const dx = lx - rx, dy = ly - ry, dz = lz - rz;
+            const dist = Math.hypot(dx, dy, dz);
+            // Position weapon at the grip & blend gently toward left foregrip when both hands are held forward
+            if (dist > 0.14 && dist < 0.92) {
+              wm.position.set(
+                rx * 0.72 + lx * 0.28,
+                ry * 0.72 + ly * 0.28,
+                rz * 0.72 + lz * 0.28
+              );
+              const horiz = Math.hypot(dx, dz);
+              // Point barrel from right hand straight through left hand (clamped so it never flips backward)
+              const yaw = Math.max(-0.65, Math.min(0.65, Math.atan2(dx, Math.max(0.08, dz))));
+              const pitch = Math.max(-0.55, Math.min(0.55, -Math.atan2(dy, Math.max(0.08, horiz))));
+              wm.rotation.set(pitch, yaw, 0);
+            } else {
+              wm.position.set(rx, ry, rz + 0.06);
+              wm.rotation.set(0, 0, 0);
+            }
+          } else {
+            wm.position.set(rx, ry, rz + 0.06);
+            wm.rotation.set(0, 0, 0);
+          }
         } else {
           const baseY = isSliding ? 0.56 : (isCrouching ? 0.90 : 1.18);
           wm.position.set(0.24, baseY, 0.34 + kickZ);
