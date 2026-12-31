@@ -3184,9 +3184,29 @@
               : 1.0;
             mixer.update(dt);
             const _baseY = (typeof ext.userData.baseY === 'number' && isFinite(ext.userData.baseY)) ? ext.userData.baseY : 0;
-            const _drop = (animState === 'Slide') ? -0.34 : ((animState === 'Crouch') ? -0.14 : 0);
+            const _drop = (animState === 'Slide') ? -0.22 : 0;
             ext.position.y = THREE.MathUtils.lerp(ext.position.y, _baseY + _drop, Math.min(1, dt * 14));
-            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, (animState === 'Slide') ? -0.16 : 0, Math.min(1, dt * 14));
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, (animState === 'Slide') ? -0.14 : 0, Math.min(1, dt * 14));
+            // Always override arms after empty-handed UAL clips so the hero holds the rifle forward like Free Fire / PUBG!
+            if (animState !== 'Death') {
+              const _b = ext.userData.foundBones || {};
+              const _setA = (bone, rx, ry, rz) => {
+                if (!bone || !bone.userData.baseRot) return;
+                bone.rotation.set(bone.userData.baseRot.x + rx, bone.userData.baseRot.y + ry, bone.userData.baseRot.z + rz);
+              };
+              const _rec = (animState === 'Shoot') ? -0.12 : 0;
+              if (animState === 'Reload') {
+                _setA(_b.rArm, -0.82, -0.34, -0.08);
+                _setA(_b.rForeArm, -0.62, 0, 0);
+                _setA(_b.lArm, -0.92, 0.52, 0.14);
+                _setA(_b.lForeArm, -0.78, 0, 0);
+              } else {
+                _setA(_b.rArm, -1.24 + _rec, -0.18, -0.10);
+                _setA(_b.rForeArm, -0.36 + _rec * 0.4, 0, 0);
+                _setA(_b.lArm, -1.14 + _rec * 0.5, 0.52, 0.14);
+                _setA(_b.lForeArm, -0.58 + _rec * 0.4, 0, 0);
+              }
+            }
             return;
           } else {
             if (actions[currentClip]) actions[currentClip].fadeOut(0.12);
@@ -4976,12 +4996,24 @@
               const pitch = Math.max(-0.55, Math.min(0.55, -Math.atan2(dy, Math.max(0.08, horiz))));
               wm.rotation.set(pitch, yaw, 0);
             } else {
-              wm.position.set(rx, ry, rz + 0.06);
-              wm.rotation.set(0, 0, 0);
+              const _minY = isSliding ? 0.56 : (isCrouching ? 0.84 : 1.05);
+              if (ry >= _minY) {
+                wm.position.set(rx, ry, rz + 0.08);
+              } else {
+                const _readyY = isSliding ? 0.62 : (isCrouching ? 0.94 : 1.24);
+                wm.position.set(0.24, _readyY, 0.36 + kickZ);
+              }
+              wm.rotation.set(Math.max(-0.55, Math.min(0.55, -pitchRad * 0.65)), 0, 0);
             }
           } else {
-            wm.position.set(rx, ry, rz + 0.06);
-            wm.rotation.set(0, 0, 0);
+            const _minY = isSliding ? 0.56 : (isCrouching ? 0.84 : 1.05);
+            if (ry >= _minY) {
+              wm.position.set(rx, ry, rz + 0.08);
+            } else {
+              const _readyY = isSliding ? 0.62 : (isCrouching ? 0.94 : 1.24);
+              wm.position.set(0.24, _readyY, 0.36 + kickZ);
+            }
+            wm.rotation.set(Math.max(-0.55, Math.min(0.55, -pitchRad * 0.65)), 0, 0);
           }
         } else {
           const baseY = isSliding ? 0.54 : (isCrouching ? 0.88 : 1.24);
