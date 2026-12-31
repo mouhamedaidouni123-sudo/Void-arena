@@ -2906,6 +2906,7 @@
           if (isFinite(_b3.min.y)) extModel.position.y -= _b3.min.y;
         }
         extModel.userData.isCustomRig = isCustomRig;
+        extModel.userData.baseY = extModel.position.y;
         root.add(extModel);
         mixer = new THREE.AnimationMixer(extModel);
 
@@ -2931,6 +2932,8 @@
             if (!foundBones.rShin && ((k.includes('leg') || k.includes('calf') || k.includes('shin')) && !k.includes('up') && (k.includes('r') || k.includes('right')))) foundBones.rShin = n;
             if (!foundBones.lArm && ((k.includes('upperarm') || k.includes('arm') || k.includes('shoulder')) && !k.includes('fore') && (k.includes('l') || k.includes('left')))) foundBones.lArm = n;
             if (!foundBones.rArm && ((k.includes('upperarm') || k.includes('arm') || k.includes('shoulder')) && !k.includes('fore') && (k.includes('r') || k.includes('right')))) foundBones.rArm = n;
+            if (!foundBones.lForeArm && (k.includes('forearm') || k.includes('lowerarm') || k.includes('elbow')) && (k.includes('l') || k.includes('left'))) foundBones.lForeArm = n;
+            if (!foundBones.rForeArm && (k.includes('forearm') || k.includes('lowerarm') || k.includes('elbow')) && (k.includes('r') || k.includes('right'))) foundBones.rForeArm = n;
           }
         });
         extModel.userData.foundBones = foundBones;
@@ -3180,6 +3183,10 @@
               : effectiveWant === 'slide' ? 1.25
               : 1.0;
             mixer.update(dt);
+            const _baseY = (typeof ext.userData.baseY === 'number' && isFinite(ext.userData.baseY)) ? ext.userData.baseY : 0;
+            const _drop = (animState === 'Slide') ? -0.34 : ((animState === 'Crouch') ? -0.14 : 0);
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, _baseY + _drop, Math.min(1, dt * 14));
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, (animState === 'Slide') ? -0.16 : 0, Math.min(1, dt * 14));
             return;
           } else {
             if (actions[currentClip]) actions[currentClip].fadeOut(0.12);
@@ -3189,6 +3196,7 @@
 
         // Guaranteed procedural bone & body animation fallback for GLB/FBX characters!
         if (ext) {
+          const baseY = (typeof ext.userData.baseY === 'number' && isFinite(ext.userData.baseY)) ? ext.userData.baseY : 0;
           const b = ext.userData.foundBones || {};
           const setRot = (bone, rx, ry, rz) => {
             if (!bone || !bone.userData.baseRot) return;
@@ -3198,32 +3206,35 @@
           };
           if (animState === 'Death') {
             root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, Math.PI / 2, dt * 9);
-            ext.position.y = THREE.MathUtils.lerp(ext.position.y, 0.22, dt * 10);
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY + 0.18, dt * 10);
             return;
           }
           root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, 0, dt * 12);
-          // Keep hero arms in a realistic two-handed weapon-hold posture
+          // Free Fire / PUBG Mobile two-handed combat rifle hold (bent elbows + shoulder tuck)
           const holdWeaponArms = (sway = 0, recoil = 0) => {
-            setRot(b.rArm, -1.18 + recoil + sway * 0.08, -0.08, -0.06);
-            setRot(b.lArm, -1.04 + recoil * 0.6 + sway * 0.06, 0.42, 0.14);
+            setRot(b.rArm, -1.24 + recoil + sway * 0.06, -0.18, -0.10);
+            setRot(b.rForeArm, -0.34 + recoil * 0.5, 0, 0);
+            setRot(b.lArm, -1.14 + recoil * 0.5 + sway * 0.05, 0.50, 0.14);
+            setRot(b.lForeArm, -0.58 + recoil * 0.4, 0, 0);
           };
           if (animState === 'Slide') {
-            setRot(b.lLeg, -1.15, 0, 0);
-            setRot(b.rLeg, -0.35, 0, 0);
-            setRot(b.lShin, 0.22, 0, 0);
-            setRot(b.rShin, 1.05, 0, 0);
-            setRot(b.spine, -0.25, 0, 0);
+            setRot(b.lLeg, -1.12, 0, 0);
+            setRot(b.rLeg, -0.32, 0, 0);
+            setRot(b.lShin, 0.28, 0, 0);
+            setRot(b.rShin, 1.08, 0, 0);
+            setRot(b.spine, -0.18, -0.10, 0);
             holdWeaponArms(0, -0.04);
-            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, -0.28, Math.min(1, dt * 14));
-            ext.position.y = THREE.MathUtils.lerp(ext.position.y, -0.62, Math.min(1, dt * 14));
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, -0.24, Math.min(1, dt * 14));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY - 0.54, Math.min(1, dt * 14));
           } else if (animState === 'Crouch') {
-            setRot(b.lLeg, -0.62, 0, 0);
-            setRot(b.rLeg, -0.62, 0, 0);
-            setRot(b.lShin, 0.78, 0, 0);
-            setRot(b.rShin, 0.78, 0, 0);
-            setRot(b.spine, 0.16, 0, 0);
-            holdWeaponArms(Math.sin(t * 2.4) * 0.25, 0);
-            ext.position.y = THREE.MathUtils.lerp(ext.position.y, -0.30, Math.min(1, dt * 12));
+            setRot(b.lLeg, -0.68, 0, 0);
+            setRot(b.rLeg, -0.68, 0, 0);
+            setRot(b.lShin, 0.88, 0, 0);
+            setRot(b.rShin, 0.88, 0, 0);
+            setRot(b.spine, 0.14, -0.12, 0);
+            holdWeaponArms(Math.sin(t * 2.4) * 0.2, 0);
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, 0, Math.min(1, dt * 12));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY - 0.36, Math.min(1, dt * 12));
           } else if (animState === 'Run') {
             const ph = t * 13 * Math.max(0.65, Math.min(1.6, speedRatio));
             const sw = Math.sin(ph) * 0.65;
@@ -3231,31 +3242,41 @@
             setRot(b.rLeg, -sw, 0, 0);
             setRot(b.lShin, Math.max(0, -Math.cos(ph)) * 0.55, 0, 0);
             setRot(b.rShin, Math.max(0, Math.cos(ph)) * 0.55, 0, 0);
-            holdWeaponArms(sw, 0.08);
-            setRot(b.spine, 0.10, Math.sin(ph) * 0.06, 0);
-            ext.position.y = Math.abs(Math.sin(ph)) * 0.06;
+            holdWeaponArms(sw, 0.06);
+            setRot(b.spine, 0.10, -0.10 + Math.sin(ph) * 0.05, 0);
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, 0, Math.min(1, dt * 12));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY + Math.abs(Math.sin(ph)) * 0.03, Math.min(1, dt * 16));
           } else if (animState === 'Jump') {
-            setRot(b.lLeg, -0.45, 0, 0);
-            setRot(b.rLeg, 0.35, 0, 0);
-            holdWeaponArms(0, 0.05);
-            setRot(b.spine, 0.08, 0, 0);
+            setRot(b.lLeg, -0.42, 0, 0);
+            setRot(b.rLeg, 0.32, 0, 0);
+            holdWeaponArms(0, 0.04);
+            setRot(b.spine, 0.08, -0.10, 0);
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, 0, Math.min(1, dt * 12));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY, Math.min(1, dt * 12));
           } else if (animState === 'Shoot') {
             holdWeaponArms(0, -0.14);
-            setRot(b.spine, -0.05, 0, 0);
+            setRot(b.spine, -0.05, -0.14, 0);
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, 0, Math.min(1, dt * 12));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY, Math.min(1, dt * 12));
           } else if (animState === 'Reload') {
-            setRot(b.rArm, -0.78, -0.32, -0.06);
-            setRot(b.lArm, -0.88, 0.48, 0.12);
-            setRot(b.spine, 0.12, 0, 0);
+            setRot(b.rArm, -0.82, -0.34, -0.08);
+            setRot(b.rForeArm, -0.62, 0, 0);
+            setRot(b.lArm, -0.92, 0.52, 0.14);
+            setRot(b.lForeArm, -0.78, 0, 0);
+            setRot(b.spine, 0.12, -0.10, 0);
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, 0, Math.min(1, dt * 12));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY, Math.min(1, dt * 12));
           } else {
-            // Lively Idle breathing while holding weapon ready
+            // Grounded Idle breathing with Free Fire ready stance
             const br = Math.sin(t * 2.4);
             setRot(b.lLeg, 0, 0, 0);
             setRot(b.rLeg, 0, 0, 0);
             setRot(b.lShin, 0, 0, 0);
             setRot(b.rShin, 0, 0, 0);
-            holdWeaponArms(br * 0.35, 0);
-            setRot(b.spine, br * 0.02, 0, 0);
-            ext.position.y = (br * 0.5 + 0.5) * 0.018;
+            holdWeaponArms(br * 0.25, 0);
+            setRot(b.spine, br * 0.015, -0.12, 0);
+            ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, 0, Math.min(1, dt * 12));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY, Math.min(1, dt * 12));
           }
           return;
         }
@@ -4963,8 +4984,8 @@
             wm.rotation.set(0, 0, 0);
           }
         } else {
-          const baseY = isSliding ? 0.56 : (isCrouching ? 0.90 : 1.18);
-          wm.position.set(0.24, baseY, 0.34 + kickZ);
+          const baseY = isSliding ? 0.54 : (isCrouching ? 0.88 : 1.24);
+          wm.position.set(0.22, baseY, 0.38 + kickZ);
         }
         if (!hbR || !hbL) wm.rotation.set(Math.max(-0.55, Math.min(0.55, -pitchRad * 0.65)), 0, 0);
       };
