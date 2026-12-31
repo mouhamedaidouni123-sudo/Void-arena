@@ -1140,7 +1140,7 @@
         <button class="char-btn" data-char="Doom_Witch" type="button">Doom Witch</button>
         <button class="char-btn" data-char="Dr_Doom" type="button">Dr. Doom</button>
       </div>
-      <button id="lobby-map-toggle" class="btn btn-dark" type="button" style="width:100%; padding:6px 8px; font-size:0.74rem; font-weight:800; border-radius:9px; background:rgba(15,23,42,0.72); border:1px solid rgba(255,255,255,0.22); color:#f8fafc;">🗺️ الماب: الخرسانية</button>
+      <button id="lobby-map-toggle" class="btn btn-dark" type="button" style="width:100%; padding:6px 8px; font-size:0.74rem; font-weight:800; border-radius:9px; background:rgba(15,23,42,0.72); border:1px solid rgba(255,255,255,0.22); color:#f8fafc;">🗺️ الماب: الكلاسيكية</button>
     </div>
 
     <div id="lobby-status" class="status-line"></div>
@@ -1745,7 +1745,7 @@
       myName: 'مقاتل',
       myColor: COLORS[0],
       myChar: 'Elf_Male',
-      activeMap: 'brutalist',
+      activeMap: 'classic',
       pos: new THREE.Vector3(0, 0, 22),
       vel: new THREE.Vector3(),
       yaw: 0,
@@ -3709,7 +3709,7 @@
       box.getSize(size);
       const maxDim = Math.max(size.x, size.y, size.z, 0.001);
       const targetLen = slotId === 'pistol' ? 0.38 : (slotId === 'shotgun' ? 0.82 : 0.88);
-      const sc = Math.max(0.05, Math.min(8, targetLen / maxDim));
+      const sc = Math.max(0.0001, Math.min(20, targetLen / maxDim));
       wrap.scale.setScalar(sc);
       const box2 = new THREE.Box3().setFromObject(wrap);
       const center = new THREE.Vector3();
