@@ -2998,6 +2998,10 @@
             pos: [['crouch_idle_loop', 100], ['crouch_idle', 92], ['crouch_fwd_loop', 75], ['crouch', 65]],
             neg: ['zombie']
           },
+          crouchwalk: {
+            pos: [['crouch_fwd_loop', 100], ['crouch_fwd', 90], ['crouch_walk', 85]],
+            neg: ['zombie']
+          },
           slide: {
             pos: [['slide_loop', 120], ['slide_start', 112], ['slide', 100], ['dash', 95], ['roll', 90], ['dodge', 82], ['dive', 75], ['crouch_fwd_loop', 58], ['crouch_fwd', 50]],
             neg: ['zombie', 'back', 'exit', 'end']
@@ -3110,7 +3114,105 @@
       if (label) { label.sprite.position.set(0, 2.55, 0); root.add(label.sprite); }
 
       let currentClip = 'idle';
+      // === FIX: hands, feet on ground, strafe/backpedal ===
+      const fx = { R: null, L: null, spine: null, head: null, feet: [], toe: false, twist: 0, dir: 1, last: null };
+      const sideOf = (name) => {
+        const n = String(name).replace(/^.*[:|]/, '');
+        if (/right|[_-]r([_-]?\d+)?$|(^|_)r_|(hand|wrist|foot|toe|ball|leg|thigh|shin|calf)r\d*$/i.test(n) || /[a-z]R$/.test(n)) return 'R';
+        if (/left|[_-]l([_-]?\d+)?$|(^|_)l_|(hand|wrist|foot|toe|ball|leg|thigh|shin|calf)l\d*$/i.test(n) || /[a-z]L$/.test(n)) return 'L';
+        return null;
+      };
+      const model = root.userData.extModel;
+      if (model) {
+        const legs = {};
+        model.traverse((n) => {
+          if (n.isMesh || !n.name || /ik|pole|target|end|thumb|index|middle|ring|pinky/i.test(n.name)) return;
+          const nm = n.name, side = sideOf(nm);
+          if (!fx.spine && /spine/i.test(nm)) fx.spine = n;
+          if (!fx.head && /head/i.test(nm)) fx.head = n;
+          if (!side) return;
+          if (/hand|wrist|fist/i.test(nm) && !fx[side]) fx[side] = n;
+          if (/foot|ankle|toe|ball/i.test(nm)) { fx.feet.push(n); if (/toe|ball/i.test(nm)) fx.toe = true; }
+          const key = /upleg|thigh|upperleg/i.test(nm) ? 'Leg' : (/shin|calf|lowerleg|leg/i.test(nm) ? 'Shin' : null);
+          if (key) legs[side.toLowerCase() + key] = legs[side.toLowerCase() + key] || n;
+        });
+        const fb = model.userData.foundBones || {};
+        Object.entries(legs).forEach(([k, b]) => { b.userData.baseRot = b.userData.baseRot || b.rotation.clone(); fb[k] = b; });
+        // the old arm detection mixed left and right; arms are now aimed directly
+        if (fx.R && fx.L) { delete fb.rArm; delete fb.lArm; delete fb.rForeArm; delete fb.lForeArm; root.userData.rightHandBone = fx.R; root.userData.leftHandBone = fx.L; }
+        fx.baseYaw = model.rotation.y;
+      }
+      const posed = () => [fx.spine, ...[fx.R, fx.L].flatMap(h => h ? [h.parent, h.parent.parent] : [])].filter(Boolean);
+      const aimBone = (bone, child, dir) => {
+        root.updateMatrixWorld(true);
+        const cur = child.getWorldPosition(new THREE.Vector3()).sub(bone.getWorldPosition(new THREE.Vector3())).normalize();
+        const dq = new THREE.Quaternion().setFromUnitVectors(cur, dir);
+        const pq = bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+        bone.quaternion.copy(pq.multiply(dq.multiply(bone.getWorldQuaternion(new THREE.Quaternion()))));
+      };
+
       function animate(animState, dt, t, speedRatio = 1.0) {
+        if (!model) return animateBase(animState, dt, t, speedRatio);
+        const state0 = String(animState || 'Idle');
+        const p = root.position;
+        let f = 0, r = 0;
+        if (fx.last && dt > 0) {
+          const vx = (p.x - fx.last.x) / dt, vz = (p.z - fx.last.z) / dt, y = root.rotation.y;
+          f = vx * Math.sin(y) + vz * Math.cos(y);
+          r = -vx * Math.cos(y) + vz * Math.sin(y);
+        }
+        fx.last = (fx.last || new THREE.Vector3()).copy(p);
+        const moving = Math.hypot(f, r) > 0.6;
+        const dead = state0 === 'Death';
+
+        // legs keep moving while shooting / reloading
+        let base = state0;
+        if (['Idle', 'Run', 'Shoot', 'Reload'].includes(state0)) base = moving ? 'Run' : 'Idle';
+        else if (state0 === 'Crouch' && moving && actions.crouchwalk) base = 'Crouchwalk';
+
+        const back = moving && f < -0.3 * Math.abs(r);
+        fx.dir = (back && base !== 'Slide') ? -1 : 1;
+        let target = 0;
+        if (moving && !dead && base !== 'Slide') target = back ? Math.atan2(r, -f) : -Math.atan2(r, Math.max(0, f));
+        target = Math.max(-1.25, Math.min(1.25, target));
+        fx.twist += (target - fx.twist) * Math.min(1, dt * 12);
+
+        posed().forEach(b => { if (b.userData.animQ) b.quaternion.copy(b.userData.animQ); });
+        animateBase(base, dt, t, speedRatio);
+        posed().forEach(b => { b.userData.animQ = (b.userData.animQ || new THREE.Quaternion()).copy(b.quaternion); });
+
+        model.rotation.y = fx.baseYaw + fx.twist;
+        root.updateMatrixWorld(true);
+        const rq = root.getWorldQuaternion(new THREE.Quaternion());
+        if (fx.spine && !dead) {
+          const pq = fx.spine.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+          const up = new THREE.Vector3(0, 1, 0).applyQuaternion(pq).normalize();
+          fx.spine.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(up, -fx.twist));
+        }
+
+        root.userData.armsPosed = !!(fx.R && fx.L && !dead);
+        if (root.userData.armsPosed) {
+          const pitch = isLocal && state.inMatch ? -state.pitch * 0.65 : 0;
+          const drop = state0 === 'Reload' ? -0.45 : 0;
+          const dir = (x, y, z) => new THREE.Vector3(x, y + drop, z).normalize().applyAxisAngle(new THREE.Vector3(1, 0, 0), pitch).applyQuaternion(rq);
+          aimBone(fx.R.parent.parent, fx.R.parent, dir(-0.3, -0.8, 0.25));
+          aimBone(fx.R.parent, fx.R, dir(0.25, 0.2, 1));
+          aimBone(fx.L.parent.parent, fx.L.parent, dir(0.05, -0.55, 0.8));
+          aimBone(fx.L.parent, fx.L, dir(-0.65, 0.2, 0.7));
+        }
+
+        // plant the lowest point on the floor
+        if (fx.feet.length && base !== 'Jump') {
+          root.updateMatrixWorld(true);
+          const probes = dead ? [...fx.feet, fx.spine, fx.head].filter(Boolean) : fx.feet;
+          const v = new THREE.Vector3();
+          const low = Math.min(...probes.map(b => b.getWorldPosition(v).y));
+          const floor = root.getWorldPosition(v).y;
+          model.position.y -= low - floor - (fx.toe ? 0.035 : 0.1);
+        }
+      }
+
+      function animateBase(animState, dt, t, speedRatio = 1.0) {
         const ext = root.userData.extModel;
         const want = String(animState || 'Idle').toLowerCase();
 
@@ -3166,7 +3268,7 @@
               nextAct.reset();
               if (effectiveWant === 'death' || effectiveWant === 'slide' || effectiveWant === 'hit') {
                 nextAct.setLoop(THREE.LoopOnce, 1);
-                nextAct.clampWhenFinished = (effectiveWant === 'death');
+                nextAct.clampWhenFinished = true;
               } else {
                 nextAct.setLoop(THREE.LoopRepeat);
                 nextAct.clampWhenFinished = false;
@@ -3182,6 +3284,7 @@
               : effectiveWant === 'shoot' ? 1.45
               : effectiveWant === 'slide' ? 1.25
               : 1.0;
+            if (['run', 'walk', 'crouchwalk'].includes(effectiveWant)) nextAct.timeScale = Math.abs(nextAct.timeScale) * fx.dir;
             mixer.update(dt);
             const _baseY = (typeof ext.userData.baseY === 'number' && isFinite(ext.userData.baseY)) ? ext.userData.baseY : 0;
             const _drop = (animState === 'Slide') ? -0.22 : 0;
@@ -4967,6 +5070,13 @@
         if (!wm || !root) return;
         const hbR = root.userData.rightHandBone;
         const hbL = root.userData.leftHandBone;
+        if (hbR && root.userData.armsPosed) {
+          root.updateMatrixWorld(true);
+          wm.position.copy(root.worldToLocal(hbR.getWorldPosition(_handWorldTmp)));
+          wm.position.z += 0.04 + kickZ;
+          wm.rotation.set(-pitchRad * 0.65, 0, 0);
+          return;
+        }
         if (hbR) {
           root.updateMatrixWorld(true);
           hbR.getWorldPosition(_handWorldTmp);
