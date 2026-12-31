@@ -943,14 +943,18 @@
       left: 12px !important;
       right: auto !important;
       inset-inline-start: auto !important;
-      top: 60px !important;
-      max-width: 178px !important;
-      padding: 8px !important;
-      gap: 6px !important;
+      top: 56px !important;
+      max-height: calc(100dvh - 114px) !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+      max-width: 172px !important;
+      padding: 7px !important;
+      gap: 5px !important;
     }
-    #lobby-screen .lobby-title-tag h1 { font-size: 1.05rem; }
-    #lobby-screen .lobby-title-tag span { font-size: 0.64rem; }
-    #lobby-screen .char-strip { max-height: 126px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    #lobby-screen .lobby-title-tag { padding: 4px 8px; }
+    #lobby-screen .lobby-title-tag h1 { font-size: 0.96rem; }
+    #lobby-screen .lobby-title-tag span { font-size: 0.60rem; }
+    #lobby-screen .char-strip { max-height: 92px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px; gap: 4px; }
     #lobby-screen .char-btn { padding: 4px 8px; font-size: 0.72rem; flex-shrink: 0; }
     #lobby-screen .color-strip { gap: 4px; }
     #lobby-screen .color-swatch { width: 18px; height: 18px; }
@@ -2088,9 +2092,14 @@
 
       if ($('lobby-arsenal-btn')) $('lobby-arsenal-btn').textContent = prefs.lang === 'en' ? '🔫 Weapons' : '🔫 الأسلحة';
       if ($('arsenal-title')) $('arsenal-title').textContent = prefs.lang === 'en' ? '🔫 Weapons & Skins (29)' : '🔫 الأسلحة والسكنات (29)';
-      if ($('ars-tab-rifle')) $('ars-tab-rifle').textContent = prefs.lang === 'en' ? '1 Rifle / Sniper' : '1 رشاش / سنايبر';
-      if ($('ars-tab-shotgun')) $('ars-tab-shotgun').textContent = prefs.lang === 'en' ? '2 Shotgun' : '2 شوتغن';
-      if ($('ars-tab-pistol')) $('ars-tab-pistol').textContent = prefs.lang === 'en' ? '3 Pistol / Revolver' : '3 مسدس / ريفولفر';
+      if ($('ars-tab-ar')) $('ars-tab-ar').textContent = prefs.lang === 'en' ? '🔫 AR (9)' : '🔫 رشاشات (9)';
+      if ($('ars-tab-smg')) $('ars-tab-smg').textContent = prefs.lang === 'en' ? '⚡ SMG (3)' : '⚡ SMG (3)';
+      if ($('ars-tab-sniper')) $('ars-tab-sniper').textContent = prefs.lang === 'en' ? '🎯 Sniper (5)' : '🎯 سنايبر (5)';
+      if ($('ars-tab-heavy')) $('ars-tab-heavy').textContent = prefs.lang === 'en' ? '🚀 RPG (1)' : '🚀 قاذف صواريخ (1)';
+      if ($('ars-tab-attach')) $('ars-tab-attach').textContent = prefs.lang === 'en' ? '🔧 Attach (4)' : '🔧 ملحقات (4)';
+      if ($('lobby-map-toggle')) $('lobby-map-toggle').textContent = state.activeMap === 'brutalist' ? (prefs.lang === 'en' ? '🗺️ Map: Concrete' : '🗺️ الماب: الخرسانية') : (prefs.lang === 'en' ? '🗺️ Map: Classic' : '🗺️ الماب: الكلاسيكية');
+      if ($('ars-tab-shotgun')) $('ars-tab-shotgun').textContent = prefs.lang === 'en' ? '💥 Shotgun (4)' : '💥 شوتغن (4)';
+      if ($('ars-tab-pistol')) $('ars-tab-pistol').textContent = prefs.lang === 'en' ? '🔫 Pistol (7)' : '🔫 مسدسات (7)';
       $('val-gfx').textContent = prefs.graphics === 'low' ? t.gfxLow : prefs.graphics === 'medium' ? t.gfxMed : t.gfxHigh;
       $('val-fps').textContent = prefs.fpsCap === 0 ? t.fpsMax : `${prefs.fpsCap} FPS`;
 
@@ -2820,18 +2829,36 @@
         return sourceObj.clone(true);
       };
 
-      const normalizeCharacterScale = (obj, targetH = 1.95) => {
+      const computeVisualBounds = (obj) => {
         obj.updateMatrixWorld(true);
-        const box = new THREE.Box3().setFromObject(obj);
+        const total = new THREE.Box3();
+        const tmp = new THREE.Box3();
+        obj.traverse((n) => {
+          if ((n.isMesh || n.isSkinnedMesh) && n.geometry) {
+            if (!n.geometry.boundingBox) n.geometry.computeBoundingBox();
+            if (n.geometry.boundingBox) {
+              tmp.copy(n.geometry.boundingBox).applyMatrix4(n.matrixWorld);
+              total.union(tmp);
+            }
+          }
+        });
+        if (total.isEmpty()) total.setFromObject(obj);
+        return total;
+      };
+      const normalizeCharacterScale = (obj, targetH = 1.88) => {
+        const box = computeVisualBounds(obj);
         const size = new THREE.Vector3();
         box.getSize(size);
-        if (isFinite(size.y) && size.y > 0.05 && size.y < 10000) {
-          const s = Math.max(0.002, Math.min(10, targetH / size.y));
-          obj.scale.multiplyScalar(s);
-          obj.updateMatrixWorld(true);
-          const b2 = new THREE.Box3().setFromObject(obj);
-          if (isFinite(b2.min.y)) obj.position.y -= b2.min.y;
-        }
+        const refY = (isFinite(size.y) && size.y > 0.001) ? size.y : Math.max(size.x, size.z, 1);
+        const s = Math.max(0.0001, Math.min(40, targetH / refY));
+        obj.scale.multiplyScalar(s);
+        const b2 = computeVisualBounds(obj);
+        if (isFinite(b2.min.y)) obj.position.y -= b2.min.y;
+        // Center horizontally so wide capes never push the body off-center
+        const c2 = new THREE.Vector3();
+        b2.getCenter(c2);
+        if (isFinite(c2.x) && Math.abs(c2.x) > 0.15 && Math.abs(c2.x) < 10) obj.position.x -= c2.x;
+        if (isFinite(c2.z) && Math.abs(c2.z) > 0.15 && Math.abs(c2.z) < 10) obj.position.z -= c2.z;
       };
 
       const chosenCharGltf = (charId && loadedAssets.charGltfs[charId])
@@ -2865,10 +2892,9 @@
         const _chkBox = new THREE.Box3().setFromObject(extModel);
         const _chkSize = new THREE.Vector3();
         _chkBox.getSize(_chkSize);
-        if (isFinite(_chkSize.y) && _chkSize.y > 2.25) {
-          extModel.scale.multiplyScalar(1.82 / _chkSize.y);
-          extModel.updateMatrixWorld(true);
-          const _b3 = new THREE.Box3().setFromObject(extModel);
+        if (isFinite(_chkSize.y) && (_chkSize.y > 1.98 || _chkSize.y < 1.35)) {
+          extModel.scale.multiplyScalar(targetCharH / Math.max(0.001, _chkSize.y));
+          const _b3 = computeVisualBounds(extModel);
           if (isFinite(_b3.min.y)) extModel.position.y -= _b3.min.y;
         }
         extModel.userData.isCustomRig = isCustomRig;
@@ -3254,7 +3280,7 @@
 
     // Lobby showcase character on the central platform
     let lobbyHero = createCharacterAvatar('أنت', COLORS[0], true);
-    lobbyHero.root.position.set(0, 1.42, 0);
+    lobbyHero.root.position.set(0, 0, 14.5);
     scene.add(lobbyHero.root);
 
     // FPS weapon viewmodel attached to camera
@@ -3425,7 +3451,7 @@
     function refreshLobbyHero() {
       scene.remove(lobbyHero.root);
       lobbyHero = createCharacterAvatar('أنت', state.myColor, true, state.myChar);
-      lobbyHero.root.position.set(0, 1.42, 0);
+      lobbyHero.root.position.set(0, 0, 14.5);
       scene.add(lobbyHero.root);
       if (state.loaded) equipHeroWeaponVisual(state.weaponIdx);
     }
@@ -4569,7 +4595,7 @@
         if (document.pointerLockElement) document.exitPointerLock?.();
         fpWeaponGroup.visible = false;
         lobbyHero.root.visible = true;
-        lobbyHero.root.position.set(0, 1.42, 0);
+        lobbyHero.root.position.set(0, 0, 14.5);
         lobbyHero.root.rotation.set(0, 0, 0);
         equipHeroWeaponVisual(state.weaponIdx);
         $('hud').classList.remove('active');
@@ -4830,7 +4856,7 @@
           const baseY = isSliding ? 0.56 : (isCrouching ? 0.90 : 1.18);
           wm.position.set(0.24, baseY, 0.34 + kickZ);
         }
-        wm.rotation.set(Math.max(-0.55, Math.min(0.55, -pitchRad * 0.65)), 0, 0);
+        if (!hbR || !hbL) wm.rotation.set(Math.max(-0.55, Math.min(0.55, -pitchRad * 0.65)), 0, 0);
       };
       if (!state.inMatch) {
         // Free Fire / PUBG style live lobby character showcase!
@@ -4838,8 +4864,8 @@
         lobbyHero.animate('Idle', dt, t);
         const wmL = lobbyHero.root.userData.weaponMount;
         if (wmL) { wmL.visible = true; syncWeaponToHand(wmL, lobbyHero.root, 0, 0, false, false); }
-        camera.position.set(0.18, 2.62, 3.15);
-        camera.lookAt(0.05, 2.40, 0);
+        camera.position.set(0.32, 1.32, 18.25);
+        camera.lookAt(0.0, 0.96, 14.5);
         renderer.render(scene, camera);
         return;
       }
