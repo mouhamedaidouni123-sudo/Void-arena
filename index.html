@@ -950,7 +950,8 @@
     }
     #lobby-screen .lobby-title-tag h1 { font-size: 1.05rem; }
     #lobby-screen .lobby-title-tag span { font-size: 0.64rem; }
-    #lobby-screen .char-btn { padding: 4px 8px; font-size: 0.72rem; }
+    #lobby-screen .char-strip { max-height: 126px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    #lobby-screen .char-btn { padding: 4px 8px; font-size: 0.72rem; flex-shrink: 0; }
     #lobby-screen .color-strip { gap: 4px; }
     #lobby-screen .color-swatch { width: 18px; height: 18px; }
     #lobby-screen .lobby-bottom { direction: ltr; left: 12px; right: 12px; bottom: 10px; }
@@ -1120,6 +1121,8 @@
         <button class="char-btn active" data-char="Elf_Male" type="button">Elf Male</button>
         <button class="char-btn" data-char="Elf_Female" type="button">Elf Female</button>
         <button class="char-btn" data-char="Orc_Male" type="button">Orc Male</button>
+        <button class="char-btn" data-char="Doom_Witch" type="button">Doom Witch</button>
+        <button class="char-btn" data-char="Dr_Doom" type="button">Dr. Doom</button>
       </div>
       <div id="color-picker" class="color-strip" aria-label="لون الشخصية"></div>
     </div>
@@ -1156,7 +1159,7 @@
   <div id="arsenal-screen" class="screen hidden">
     <div class="card" style="max-width:460px;">
       <div class="settings-header">
-        <h2 id="arsenal-title">🔫 الأسلحة والسكنات (21)</h2>
+        <h2 id="arsenal-title">🔫 الأسلحة والسكنات (29)</h2>
         <button id="close-arsenal-btn" class="btn btn-ghost" style="padding:6px 12px;" type="button">✕</button>
       </div>
       <div id="arsenal-3d-wrap">
@@ -1439,9 +1442,13 @@
         characters: {
           Elf_Male: 'assets/models/Elf_Male.glb',
           Elf_Female: 'assets/models/Elf_Female.glb',
-          Orc_Male: 'assets/models/Orc_Male.glb'
+          Orc_Male: 'assets/models/Orc_Male.glb',
+          Doom_Witch: 'assets/textures/doom_witch.glb',
+          Dr_Doom: 'assets/textures/dr.doom_marvel_rivals.glb'
         },
         playerFbx: 'assets/models/player.fbx',
+        stranskaRock: 'assets/models/stranska_rock_1.glb',
+        brutalistMap: 'assets/models/brutalist_concrete_map_free_retro_prop.glb',
         animationsGlb1: 'assets/models/UAL1_Standard.glb',
         animationsGlb: 'assets/models/UAL2_Standard.glb',
         fbxAnimations: {
@@ -1642,7 +1649,15 @@
         { id: 'Sniper Rifle.glb', label: 'Sniper Rifle' },
         { id: 'Sniper Rifle-ASOMZlErq3.glb', label: 'Sniper Desert' },
         { id: 'Sniper Rifle-TKaBJAfofL.glb', label: 'Sniper Scout' },
-        { id: 'Sniper Rifle-i65hEldsw6.glb', label: 'Sniper Pro' }
+        { id: 'Sniper Rifle-i65hEldsw6.glb', label: 'Sniper Pro' },
+        { id: 'low-poly_sig_mcx.glb', label: 'SIG MCX' },
+        { id: 'low-poly_hk416.glb', label: 'HK416' },
+        { id: 'low-poly_aug_a3m1.glb', label: 'AUG A3M1' },
+        { id: 'low-poly_ak-74.glb', label: 'AK-74' },
+        { id: 'low-poly_fn_p90.glb', label: 'FN P90' },
+        { id: 'low-poly_fn_scar_h.glb', label: 'FN SCAR-H' },
+        { id: 'low-poly_rpg-7.glb', label: 'RPG-7' },
+        { id: 'low-poly_svd_dragunov.glb', label: 'SVD Dragunov' }
       ],
       shotgun: [
         { id: 'Shotgun.glb', label: 'Shotgun' },
@@ -2013,8 +2028,8 @@
       $('lobby-rank-label').textContent = t.rank;
       $('join-room-btn').textContent = t.join;
       $('create-room-btn').textContent = t.create;
-      if ($('open-room-modal-btn')) $('open-room-modal-btn').textContent = lang === 'en' ? '👥 Room' : '👥 غرفة';
-      if ($('room-modal-title')) $('room-modal-title').textContent = lang === 'en' ? '👥 Online Room' : '👥 غرفة أونلاين';
+      if ($('open-room-modal-btn')) $('open-room-modal-btn').textContent = prefs.lang === 'en' ? '👥 Room' : '👥 غرفة';
+      if ($('room-modal-title')) $('room-modal-title').textContent = prefs.lang === 'en' ? '👥 Online Room' : '👥 غرفة أونلاين';
       $('solo-bots-btn').textContent = t.start;
       $('lobby-lang-btn').textContent = t.otherLangBtn;
 
@@ -2046,7 +2061,7 @@
       for (let i = 0; i < 3; i++) $('wp-chip-' + i).textContent = t.wp[i];
 
       if ($('lobby-arsenal-btn')) $('lobby-arsenal-btn').textContent = prefs.lang === 'en' ? '🔫 Weapons' : '🔫 الأسلحة';
-      if ($('arsenal-title')) $('arsenal-title').textContent = prefs.lang === 'en' ? '🔫 Weapons & Skins (21)' : '🔫 الأسلحة والسكنات (21)';
+      if ($('arsenal-title')) $('arsenal-title').textContent = prefs.lang === 'en' ? '🔫 Weapons & Skins (29)' : '🔫 الأسلحة والسكنات (29)';
       if ($('ars-tab-rifle')) $('ars-tab-rifle').textContent = prefs.lang === 'en' ? '1 Rifle / Sniper' : '1 رشاش / سنايبر';
       if ($('ars-tab-shotgun')) $('ars-tab-shotgun').textContent = prefs.lang === 'en' ? '2 Shotgun' : '2 شوتغن';
       if ($('ars-tab-pistol')) $('ars-tab-pistol').textContent = prefs.lang === 'en' ? '3 Pistol / Revolver' : '3 مسدس / ريفولفر';
@@ -2681,6 +2696,39 @@
         strip.position.set(cx, 0.65, cz);
         arenaGroup.add(strip);
       });
+
+      // Distant scanned cliff walls (stranska_rock_1.glb) framing the horizon
+      if (loadedAssets.stranskaRock) {
+        const placeCliff = (x, z, rotY, targetWidth) => {
+          const rock = loadedAssets.stranskaRock.clone(true);
+          const box = new THREE.Box3().setFromObject(rock);
+          const size = box.getSize(new THREE.Vector3());
+          const scale = targetWidth / Math.max(size.x, size.z, 0.001);
+          rock.scale.setScalar(scale);
+          rock.rotation.y = rotY;
+          const b2 = new THREE.Box3().setFromObject(rock);
+          rock.position.set(x, -b2.min.y - 1.2, z);
+          rock.traverse((n) => { if (n.isMesh) { n.receiveShadow = true; n.castShadow = false; } });
+          arenaGroup.add(rock);
+        };
+        placeCliff(0, -ARENA_HALF - 26, 0, 78);
+        placeCliff(-ARENA_HALF - 28, -4, Math.PI / 2, 72);
+        placeCliff(ARENA_HALF + 28, -4, -Math.PI / 2, 72);
+      }
+
+      // Brutalist concrete structure backdrop outside perimeter
+      if (loadedAssets.brutalistMap) {
+        const bm = loadedAssets.brutalistMap.clone(true);
+        const box = new THREE.Box3().setFromObject(bm);
+        const size = box.getSize(new THREE.Vector3());
+        const scale = 58 / Math.max(size.x, size.z, 0.001);
+        bm.scale.setScalar(scale);
+        const b2 = new THREE.Box3().setFromObject(bm);
+        bm.position.set(0, -b2.min.y - 0.5, ARENA_HALF + 32);
+        bm.rotation.y = Math.PI;
+        bm.traverse((n) => { if (n.isMesh) { n.receiveShadow = true; n.castShadow = false; } });
+        arenaGroup.add(bm);
+      }
     }
 
     function createLabelSprite(name, color) {
@@ -3281,6 +3329,23 @@
         loadedAssets.audioBuffers[k] = await audioCtx.decodeAudioData(await r.arrayBuffer());
       }));
 
+      if (ASSETS_CONFIG.models.stranskaRock) {
+        addTask('stranskaRock', ASSETS_CONFIG.models.stranskaRock, (url) => new Promise((res) => {
+          gltfLoader.load(url, (gltf) => {
+            loadedAssets.stranskaRock = gltf.scene;
+            res();
+          }, undefined, () => res());
+        }));
+      }
+      if (ASSETS_CONFIG.models.brutalistMap) {
+        addTask('brutalistMap', ASSETS_CONFIG.models.brutalistMap, (url) => new Promise((res) => {
+          gltfLoader.load(url, (gltf) => {
+            loadedAssets.brutalistMap = gltf.scene;
+            res();
+          }, undefined, () => res());
+        }));
+      }
+
       let done = 0;
       await Promise.all(tasks.map(async (task) => {
         if (state.loaded) return;
@@ -3494,7 +3559,7 @@
       const cols = ['#dc2626', '#d97706', '#334155'];
       names.forEach((bname, i) => {
         const id = 'bot-' + i;
-        const botChars = ['Orc_Male', 'Elf_Female', 'Elf_Male'];
+        const botChars = ['Orc_Male', 'Elf_Female', 'Elf_Male', 'Doom_Witch', 'Dr_Doom'];
         const r = ensureRemotePlayer(id, bname, cols[i], botChars[i % botChars.length]);
         const sp = SPAWN_POINTS[(i + 1) % SPAWN_POINTS.length];
         r.targetPos.set(sp.x, 0, sp.z);
