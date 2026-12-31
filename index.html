@@ -943,8 +943,9 @@
       left: 12px !important;
       right: auto !important;
       inset-inline-start: auto !important;
-      top: 56px !important;
-      max-height: calc(100dvh - 114px) !important;
+      top: 54px !important;
+      bottom: 62px !important;
+      max-height: calc(100dvh - 116px) !important;
       overflow-y: auto !important;
       -webkit-overflow-scrolling: touch;
       max-width: 172px !important;
@@ -2835,9 +2836,16 @@
         const tmp = new THREE.Box3();
         obj.traverse((n) => {
           if ((n.isMesh || n.isSkinnedMesh) && n.geometry) {
-            if (!n.geometry.boundingBox) n.geometry.computeBoundingBox();
-            if (n.geometry.boundingBox) {
-              tmp.copy(n.geometry.boundingBox).applyMatrix4(n.matrixWorld);
+            let bb = null;
+            if (n.isSkinnedMesh && typeof n.computeBoundingBox === 'function') {
+              try { n.computeBoundingBox(); bb = n.boundingBox; } catch (_) {}
+            }
+            if (!bb) {
+              if (!n.geometry.boundingBox) n.geometry.computeBoundingBox();
+              bb = n.geometry.boundingBox;
+            }
+            if (bb && !bb.isEmpty()) {
+              tmp.copy(bb).applyMatrix4(n.matrixWorld);
               total.union(tmp);
             }
           }
@@ -2889,7 +2897,7 @@
         normalizeCharacterScale(extModel, targetCharH);
         // Double-check visual height after scale to avoid giant capes blowing up the model
         extModel.updateMatrixWorld(true);
-        const _chkBox = new THREE.Box3().setFromObject(extModel);
+        const _chkBox = computeVisualBounds(extModel);
         const _chkSize = new THREE.Vector3();
         _chkBox.getSize(_chkSize);
         if (isFinite(_chkSize.y) && (_chkSize.y > 1.98 || _chkSize.y < 1.35)) {
@@ -3722,26 +3730,32 @@
        ===================================================================== */
     loadedAssets.weaponSkins = loadedAssets.weaponSkins || {};
     function normalizeWeaponMesh(rawScene, slotId) {
-      const wrap = rawScene.clone(true);
-      wrap.traverse(n => {
+      const inner = rawScene.clone(true);
+      inner.traverse(n => {
         if (n.isMesh) {
           n.castShadow = true;
           n.receiveShadow = false;
           n.frustumCulled = false;
         }
       });
-      const box = new THREE.Box3().setFromObject(wrap);
+      const pivot = new THREE.Group();
+      pivot.add(inner);
+      pivot.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(pivot);
       const size = new THREE.Vector3();
       box.getSize(size);
-      const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+      const maxDim = Math.max(size.x, size.y, size.z, 0.0001);
       const targetLen = slotId === 'pistol' ? 0.38 : (slotId === 'shotgun' ? 0.82 : 0.88);
-      const sc = Math.max(0.0001, Math.min(20, targetLen / maxDim));
-      wrap.scale.setScalar(sc);
-      const box2 = new THREE.Box3().setFromObject(wrap);
+      const sc = Math.max(0.00001, Math.min(50, targetLen / maxDim));
+      pivot.scale.setScalar(sc);
+      pivot.updateMatrixWorld(true);
+      const box2 = new THREE.Box3().setFromObject(pivot);
       const center = new THREE.Vector3();
       box2.getCenter(center);
-      wrap.position.sub(center);
-      return wrap;
+      pivot.position.sub(center);
+      const out = new THREE.Group();
+      out.add(pivot);
+      return out;
     }
 
     async function ensureWeaponSkinLoaded(fileName) {
@@ -3769,17 +3783,22 @@
       if ((!lobbyHero.root.userData.rightHandBone || !lobbyHero.root.userData.leftHandBone) && lobbyHero.root.userData.extModel) {
         let foundR = lobbyHero.root.userData.rightHandBone || null;
         let foundL = lobbyHero.root.userData.leftHandBone || null;
+        const candR = [], candL = [];
         lobbyHero.root.userData.extModel.traverse(n => {
+          if (n.isMesh || n.isSkinnedMesh) return;
           const nm = String(n.name || '').toLowerCase();
-          const isFinger = nm.includes('thumb') || nm.includes('index') || nm.includes('middle') || nm.includes('ring') || nm.includes('pinky');
-          if (isFinger || !nm.includes('hand')) return;
-          if (!foundR && (nm.includes('right') || nm.endsWith('_r') || nm.endsWith('.r') || nm.includes('hand_r') || nm.includes('r_hand') || nm.includes('handr'))) {
-            foundR = n;
-          }
-          if (!foundL && (nm.includes('left') || nm.endsWith('_l') || nm.endsWith('.l') || nm.includes('hand_l') || nm.includes('l_hand') || nm.includes('handl'))) {
-            foundL = n;
-          }
+          const isFinger = nm.includes('thumb') || nm.includes('index') || nm.includes('middle') || nm.includes('ring') || nm.includes('pinky') || nm.includes('metacarpal') || nm.includes('weapon') || nm.includes('socket');
+          if (isFinger) return;
+          const isHand = nm.includes('hand') || nm.includes('wrist');
+          if (!isHand) return;
+          const score = (n.isBone ? 10 : 0) + (nm.includes('hand') ? 4 : 0) + (nm.length < 22 ? 2 : 0);
+          if (/(right|_r|\.r|hand_r|r_hand|handr|wrist_r|r_wrist)/.test(nm)) candR.push({ n, score });
+          if (/(left|_l|\.l|hand_l|l_hand|handl|wrist_l|l_wrist)/.test(nm)) candL.push({ n, score });
         });
+        candR.sort((a, b) => b.score - a.score);
+        candL.sort((a, b) => b.score - a.score);
+        if (!foundR && candR.length) foundR = candR[0].n;
+        if (!foundL && candL.length) foundL = candL[0].n;
         lobbyHero.root.userData.rightHandBone = foundR;
         lobbyHero.root.userData.leftHandBone = foundL;
       }
@@ -3802,11 +3821,16 @@
         const wb = new THREE.Box3().setFromObject(mesh);
         const ws = new THREE.Vector3();
         wb.getSize(ws);
-        // Align longest axis strictly forward along +Z (barrel away from body, grip in palm)
-        if (ws.x > ws.z) mesh.rotation.y = -Math.PI / 2;
-        else mesh.rotation.y = Math.PI;
-        const maxLen = Math.max(ws.x, ws.z);
-        mesh.position.set(0, 0.02, -maxLen * 0.06);
+        // Align longest axis strictly forward along +Z (handles X-, Y-vertical, and Z-exported GLBs)
+        const maxLen = Math.max(ws.x, ws.y, ws.z, 0.001);
+        if (ws.y > ws.x && ws.y > ws.z) {
+          mesh.rotation.x = Math.PI / 2;
+        } else if (ws.x > ws.z) {
+          mesh.rotation.y = -Math.PI / 2;
+        } else {
+          mesh.rotation.y = Math.PI;
+        }
+        mesh.position.set(0, 0.02, maxLen * 0.12);
         mount.add(mesh);
       } else {
         // Guaranteed crisp 3D weapon silhouette so the hero is NEVER empty-handed
@@ -3828,10 +3852,13 @@
       if (prefs.attachment && prefs.attachment !== 'none') {
         const ag = await ensureWeaponSkinLoaded(prefs.attachment);
         if (ag && ag.scene) {
-          const am = ag.scene.clone(true);
+          const amInner = ag.scene.clone(true);
+          const am = new THREE.Group();
+          am.add(amInner);
+          am.updateMatrixWorld(true);
           const ab = new THREE.Box3().setFromObject(am);
           const asz = new THREE.Vector3(); ab.getSize(asz);
-          const maxA = Math.max(asz.x, asz.y, asz.z, 0.001);
+          const maxA = Math.max(asz.x, asz.y, asz.z, 0.0001);
           const targetA = prefs.attachment === 'Scope.glb' ? 0.24 : (prefs.attachment === 'Bayonet.glb' ? 0.28 : 0.26);
           am.scale.setScalar(targetA / maxA);
           if (prefs.attachment === 'Scope.glb') am.position.set(0, 0.10, -0.02);
@@ -3906,15 +3933,20 @@
       if (!fileName || fileName === 'none') return;
       const g = await ensureWeaponSkinLoaded(fileName);
       if (g && g.scene) {
-        const m = g.scene.clone(true);
-        const box = new THREE.Box3().setFromObject(m);
+        const mInner = g.scene.clone(true);
+        const mPivot = new THREE.Group();
+        mPivot.add(mInner);
+        mPivot.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(mPivot);
         const sz = new THREE.Vector3(); box.getSize(sz);
-        const maxD = Math.max(sz.x, sz.y, sz.z, 0.001);
-        m.scale.setScalar(1.02 / maxD);
-        const b2 = new THREE.Box3().setFromObject(m);
+        const maxD = Math.max(sz.x, sz.y, sz.z, 0.0001);
+        const sc = Math.max(0.00001, Math.min(50, 1.02 / maxD));
+        mPivot.scale.setScalar(sc);
+        mPivot.updateMatrixWorld(true);
+        const b2 = new THREE.Box3().setFromObject(mPivot);
         const c2 = new THREE.Vector3(); b2.getCenter(c2);
-        m.position.sub(c2);
-        _avGroup.add(m);
+        mPivot.position.sub(c2);
+        _avGroup.add(mPivot);
       } else {
         const fb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, slotId === 'pistol' ? 0.55 : 1.0), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.55 }));
         _avGroup.add(fb);
@@ -4021,12 +4053,17 @@
       if (actObj) previewWeaponInArmory(actObj.id, `${actObj.label} • ${isAr ? catMeta.ar : catMeta.en}`, realSlot);
       grid.innerHTML = list.map(item => {
         const active = item.id === activeId;
+        const sp = WEAPON_SPECS[item.id] || {};
+        const dmgTxt = sp.pellets > 1 ? `${sp.damage}×${sp.pellets}` : `${sp.damage || 20}`;
+        const magTxt = sp.mag ? `${sp.mag}` : '30';
+        const perkTxt = isAr ? (sp.perkAr || catMeta.ar) : (sp.perkEn || catMeta.en);
         const bg = active ? 'rgba(250,204,21,0.24)' : 'rgba(15,23,42,0.78)';
         const bd = active ? 'rgba(250,204,21,0.92)' : 'rgba(255,255,255,0.16)';
-        const badge = active ? (isAr ? '✓ مُجهّز' : '✓ Equipped') : (isAr ? catMeta.ar : catMeta.en);
-        return `<button type="button" data-skin-cat="${slotId}" data-skin-slot="${realSlot}" data-skin-id="${item.id}" style="text-align:center; padding:9px 8px; border-radius:12px; border:1px solid ${bd}; background:${bg}; color:#f8fafc; cursor:pointer; font-weight:800; font-size:0.78rem; transition:transform 0.1s;">
+        const badge = active ? (isAr ? '✓ مُجهّز' : '✓ Equipped') : perkTxt;
+        return `<button type="button" data-skin-cat="${slotId}" data-skin-slot="${realSlot}" data-skin-id="${item.id}" style="text-align:center; padding:8px 6px; border-radius:12px; border:1px solid ${bd}; background:${bg}; color:#f8fafc; cursor:pointer; font-weight:800; font-size:0.76rem; transition:transform 0.1s;">
           <div style="margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.label}</div>
-          <div style="font-size:0.65rem; color:${active ? '#fde047' : '#94a3b8'};">${badge}</div>
+          <div style="font-size:0.64rem; color:#fbbf24; margin-bottom:1px;">⚔ ${dmgTxt} • 🔋 ${magTxt}</div>
+          <div style="font-size:0.62rem; color:${active ? '#fde047' : '#94a3b8'};">${badge}</div>
         </button>`;
       }).join('');
       grid.querySelectorAll('[data-skin-id]').forEach(btn => {
@@ -4036,9 +4073,10 @@
           const sid = btn.dataset.skinId;
           if (!prefs.skins) prefs.skins = {};
           prefs.skins[sl] = sid;
+          const idx = sl === 'shotgun' ? 1 : (sl === 'pistol' ? 2 : 0);
+          state.ammo[idx] = getEffectiveWeaponStats(idx).mag;
           savePrefs();
           renderArsenalGrid(cat);
-          const idx = sl === 'shotgun' ? 1 : (sl === 'pistol' ? 2 : 0);
           state.weaponIdx = idx;
           document.querySelectorAll('.wp-chip').forEach(el => el.classList.toggle('active', Number(el.dataset.wp) === idx));
           await equipHeroWeaponVisual(idx);
@@ -4060,7 +4098,7 @@
     }
 
     function startReload() {
-      const w = WEAPONS[state.weaponIdx];
+      const w = getEffectiveWeaponStats(state.weaponIdx);
       if (state.reloading || state.ammo[state.weaponIdx] >= w.mag || !state.alive) return;
       state.reloading = true;
       state.reloadEnd = performance.now() + w.reloadMs;
@@ -4183,23 +4221,63 @@
       }
     }
 
+    const WEAPON_SPECS = {
+      // === AR (9) ===
+      'Assault Rifle.glb':            { damage: 20, mag: 30, fireRate: 110, reloadMs: 1550, spread: 0.018, range: 65, recoil: 0.024, color: 0xffd166, sndKey: 'rifleFire', perkAr: 'متوازن', perkEn: 'Balanced' },
+      'Assault Rifle-Bgvuu4CUMV.glb': { damage: 22, mag: 30, fireRate: 104, reloadMs: 1450, spread: 0.014, range: 70, recoil: 0.020, color: 0xfbbf24, sndKey: 'rifleFire', perkAr: 'تكتيكي دقيق', perkEn: 'Tactical' },
+      'Assault Rifle-fpLucho45C.glb': { damage: 27, mag: 24, fireRate: 132, reloadMs: 1750, spread: 0.020, range: 72, recoil: 0.032, color: 0xf59e0b, sndKey: 'rifleFire', perkAr: 'ضرر ثقيل', perkEn: 'Heavy Hit' },
+      'Bullpup.glb':                  { damage: 19, mag: 32, fireRate: 95,  reloadMs: 1400, spread: 0.016, range: 62, recoil: 0.021, color: 0xfacc15, sndKey: 'bullpupFire', perkAr: 'سرعة عالية', perkEn: 'Fast Fire' },
+      'low-poly_ak-74.glb':           { damage: 26, mag: 30, fireRate: 122, reloadMs: 1700, spread: 0.022, range: 68, recoil: 0.034, color: 0xf97316, sndKey: 'rifleFire', perkAr: 'قوة 7.62', perkEn: 'High DMG' },
+      'low-poly_aug_a3m1.glb':        { damage: 21, mag: 32, fireRate: 100, reloadMs: 1480, spread: 0.013, range: 72, recoil: 0.019, color: 0xa3e635, sndKey: 'bullpupFire', perkAr: 'ثبات عالٍ', perkEn: 'Low Recoil' },
+      'low-poly_fn_scar_h.glb':       { damage: 29, mag: 20, fireRate: 138, reloadMs: 1800, spread: 0.015, range: 78, recoil: 0.036, color: 0xeab308, sndKey: 'rifleFire', perkAr: 'مدى + ضرر', perkEn: 'Armor Break' },
+      'low-poly_hk416.glb':           { damage: 21, mag: 30, fireRate: 98,  reloadMs: 1380, spread: 0.012, range: 68, recoil: 0.017, color: 0x38bdf8, sndKey: 'rifleFire', perkAr: 'ليزر ثابت', perkEn: 'Laser Aim' },
+      'low-poly_sig_mcx.glb':         { damage: 23, mag: 30, fireRate: 102, reloadMs: 1420, spread: 0.015, range: 66, recoil: 0.021, color: 0x22d3ee, sndKey: 'rifleFire', perkAr: 'رشاقة قتال', perkEn: 'Agile AR' },
+      // === SMG (3) ===
+      'Submachine Gun.glb':            { damage: 14, mag: 32, fireRate: 76, reloadMs: 1300, spread: 0.028, range: 44, recoil: 0.016, color: 0x38bdf8, sndKey: 'smgFire', perkAr: 'إطلاق فوري', perkEn: 'Rapid Fire' },
+      'Submachine Gun-nsP3JukU73.glb': { damage: 13, mag: 28, fireRate: 68, reloadMs: 1150, spread: 0.032, range: 38, recoil: 0.015, color: 0x60a5fa, sndKey: 'smgFire', perkAr: 'مخزن خفيف', perkEn: 'Ultra Fast' },
+      'low-poly_fn_p90.glb':           { damage: 15, mag: 50, fireRate: 72, reloadMs: 1550, spread: 0.025, range: 48, recoil: 0.014, color: 0x06b6d4, sndKey: 'smgFire', perkAr: 'مخزن 50', perkEn: '50-Rd Mag' },
+      // === Sniper (5) ===
+      'Sniper Rifle.glb':            { damage: 72, mag: 5,  fireRate: 980,  reloadMs: 2050, spread: 0.002, range: 110, recoil: 0.088, color: 0xfde047, sndKey: 'sniperFire', perkAr: 'قنص كلاسيك', perkEn: 'Precision' },
+      'Sniper Rifle-ASOMZlErq3.glb': { damage: 82, mag: 5,  fireRate: 1120, reloadMs: 2200, spread: 0.001, range: 120, recoil: 0.095, color: 0xf59e0b, sndKey: 'sniperFire', perkAr: 'ضرر صحراوي', perkEn: 'High Caliber' },
+      'Sniper Rifle-TKaBJAfofL.glb': { damage: 60, mag: 7,  fireRate: 760,  reloadMs: 1750, spread: 0.003, range: 100, recoil: 0.068, color: 0x84cc16, sndKey: 'sniperFire', perkAr: 'سنايبر خفيف', perkEn: 'Fast Scout' },
+      'Sniper Rifle-i65hEldsw6.glb': { damage: 90, mag: 4,  fireRate: 1250, reloadMs: 2350, spread: 0.001, range: 130, recoil: 0.110, color: 0xef4444, sndKey: 'sniperFire', perkAr: 'طلقة قاتلة', perkEn: 'One-Shot' },
+      'low-poly_svd_dragunov.glb':   { damage: 54, mag: 10, fireRate: 480,  reloadMs: 1850, spread: 0.004, range: 105, recoil: 0.055, color: 0xfb923c, sndKey: 'sniperFire', perkAr: 'نصف أوتو', perkEn: 'Semi-Auto' },
+      // === Shotgun (4) ===
+      'Shotgun.glb':             { damage: 14, pellets: 6, mag: 8, fireRate: 640, reloadMs: 2000, spread: 0.085, range: 26, recoil: 0.075, color: 0xf97316, sndKey: 'shotgunFire', perkAr: '6 شظايا', perkEn: '6 Pellets' },
+      'Shotgun-ZmPTnh7njL.glb':  { damage: 13, pellets: 7, mag: 8, fireRate: 560, reloadMs: 1850, spread: 0.076, range: 28, recoil: 0.068, color: 0xfb923c, sndKey: 'shotgunFire', perkAr: 'تكتيكي سريع', perkEn: 'Fast Pump' },
+      'Shotgun Sawed Off.glb':   { damage: 18, pellets: 7, mag: 2, fireRate: 420, reloadMs: 1450, spread: 0.115, range: 18, recoil: 0.095, color: 0xef4444, sndKey: 'shotgunFire', perkAr: 'مدى قريب قاتل', perkEn: 'Close Nuke' },
+      'Shotgun Short Stock.glb': { damage: 16, pellets: 6, mag: 6, fireRate: 590, reloadMs: 1700, spread: 0.092, range: 23, recoil: 0.078, color: 0xea580c, sndKey: 'shotgunFire', perkAr: 'خفيف ورشيق', perkEn: 'Compact' },
+      // === Pistol / Revolver (7) ===
+      'Pistol.glb':              { damage: 28, mag: 12, fireRate: 260, reloadMs: 1050, spread: 0.008, range: 55, recoil: 0.032, color: 0xfef08a, sndKey: 'pistolFire', perkAr: 'متوازن', perkEn: 'Balanced' },
+      'Pistol-52kQzphmeF.glb':   { damage: 25, mag: 15, fireRate: 220, reloadMs: 980,  spread: 0.009, range: 52, recoil: 0.026, color: 0x93c5fd, sndKey: 'pistolFire', perkAr: 'مخزن 15', perkEn: 'Spec Ops' },
+      'Pistol-J3I9KDQ3kt.glb':   { damage: 36, mag: 9,  fireRate: 320, reloadMs: 1200, spread: 0.007, range: 58, recoil: 0.044, color: 0xfbbf24, sndKey: 'pistolFire', perkAr: 'ضرر ثقيل', perkEn: 'Heavy 9mm' },
+      'Pistol-Z7aOjJu583.glb':   { damage: 22, mag: 16, fireRate: 185, reloadMs: 900,  spread: 0.013, range: 44, recoil: 0.022, color: 0xa7f3d0, sndKey: 'pistolFire', perkAr: 'تعبئة فورية', perkEn: 'Quick Draw' },
+      'Revolver.glb':            { damage: 46, mag: 6,  fireRate: 430, reloadMs: 1350, spread: 0.005, range: 62, recoil: 0.056, color: 0xfbbf24, sndKey: 'revolverFire', perkAr: 'ضرر قوي', perkEn: 'Magnum' },
+      'Revolver-9C26wSpMS0.glb': { damage: 50, mag: 6,  fireRate: 460, reloadMs: 1400, spread: 0.004, range: 66, recoil: 0.062, color: 0xe2e8f0, sndKey: 'revolverFire', perkAr: 'دقة فضية', perkEn: 'Silver .44' },
+      'Revolver-XmLUZ6kQj.glb':  { damage: 58, mag: 5,  fireRate: 520, reloadMs: 1550, spread: 0.004, range: 70, recoil: 0.072, color: 0xf97316, sndKey: 'revolverFire', perkAr: 'مدفع يدوي', perkEn: 'Hand Cannon' },
+      // === Heavy (1) ===
+      'low-poly_rpg-7.glb':      { isRocket: true, splashRadius: 6.5, damage: 95, mag: 1, fireRate: 1350, reloadMs: 2200, pellets: 1, spread: 0.006, range: 78, recoil: 0.120, color: 0xff5a1f, sndKey: 'shotgunFire', perkAr: 'انفجار 6.5m', perkEn: 'Splash 6.5m' }
+    };
+
+    function getEffectiveWeaponStats(slotIdx) {
+      const base = WEAPONS[slotIdx] || WEAPONS[0];
+      const eqSkin = (prefs.skins && prefs.skins[base.id]) || '';
+      const spec = WEAPON_SPECS[eqSkin];
+      if (spec) return { ...base, ...spec };
+      return { ...base, sndKey: base.id + 'Fire' };
+    }
+
     function fireWeapon() {
       if (!state.inMatch || !state.alive || state.roundOver || state.reloading || state.settingsOpen) return;
       const now = performance.now();
-      const w = WEAPONS[state.weaponIdx];
+      const w = getEffectiveWeaponStats(state.weaponIdx);
       if (now - state.lastShot < w.fireRate) return;
       if (state.ammo[state.weaponIdx] <= 0) { startReload(); return; }
 
       state.lastShot = now;
       state.ammo[state.weaponIdx]--;
       state.animState = 'Shoot';
-      const eqSkin = String((prefs.skins && prefs.skins[w.id]) || '').toLowerCase();
-      const sndKey =
-        eqSkin.includes('sniper') ? 'sniperFire' :
-        eqSkin.includes('submachine') ? 'smgFire' :
-        eqSkin.includes('bullpup') ? 'bullpupFire' :
-        eqSkin.includes('revolver') ? 'revolverFire' :
-        (w.id + 'Fire');
+      const sndKey = w.sndKey;
       playSound(sndKey);
       fpWeaponGroup.position.z = -0.44;
       const att = prefs.attachment || 'none';
@@ -4234,10 +4312,41 @@
         const end = firstHit ? firstHit.point.clone() : origin.clone().addScaledVector(dir, w.range);
         const muzzleStart = state.pos.clone().add(new THREE.Vector3(0, 1.38, 0)).addScaledVector(dir, 0.75);
         spawnTracer(muzzleStart, end, w.color);
-        if (i === 0) spawnBurst(muzzleStart, 0xffd166, 3, 2.2, 0.8, 0.12, 0.12);
+        if (w.isRocket) {
+          spawnBurst(muzzleStart, 0xf97316, 6, 3.2, 1.2, 0.2, 0.22);
+          spawnBurst(end, 0xff4500, 18, 8.5, 4.8, 0.32, 0.65);
+          spawnBurst(end, 0xfef08a, 10, 5.5, 3.0, 0.22, 0.38);
+          state.shake = Math.max(state.shake, 0.32);
+          const splashR = w.splashRadius || 6.5;
+          state.remotes.forEach((rem, tid) => {
+            if (!rem || !rem.alive) return;
+            const dSplash = rem.avatar.root.position.distanceTo(end);
+            if (dSplash <= splashR) {
+              const dmgSplash = Math.max(18, Math.round(w.damage * (1 - (dSplash / splashR) * 0.65)));
+              showHitMarker();
+              spawnDamageNum(rem.avatar.root.position.clone().add(new THREE.Vector3(0, 1.4, 0)), dmgSplash, false);
+              if (state.soloMode) {
+                rem.hp -= dmgSplash;
+                if (rem.hp <= 0) {
+                  rem.hp = 0; rem.alive = false; rem.deaths++; rem.animState = 'Death';
+                  spawnBurst(rem.avatar.root.position.clone().add(new THREE.Vector3(0, 1.0, 0)), 0xef4444, 14, 5.5, 3.8, 0.18, 0.55);
+                  state.kills++; playSound('kill');
+                  addKillFeed(`${state.myName} 🚀 → ${rem.name}`);
+                  const bot = state.bots.find(b => b.id === tid);
+                  if (bot) bot.respawnAt = performance.now() + RESPAWN_SECONDS * 1000;
+                }
+                rem.avatar.label.update(rem.name, rem.hp, rem.color);
+              } else {
+                sendNet({ type: 'hit', targetId: tid, dmg: dmgSplash, attackerId: state.myId, attackerName: state.myName });
+              }
+            }
+          });
+        } else {
+          if (i === 0) spawnBurst(muzzleStart, 0xffd166, 3, 2.2, 0.8, 0.12, 0.12);
+        }
         sendNet({ type: 'shot', id: state.myId, sx: muzzleStart.x, sy: muzzleStart.y, sz: muzzleStart.z, ex: end.x, ey: end.y, ez: end.z, color: w.color });
 
-        if (firstHit) {
+        if (!w.isRocket && firstHit) {
           const targetId = firstHit.object.userData ? firstHit.object.userData.targetId : null;
           const remote = targetId ? state.remotes.get(targetId) : null;
           if (!remote) {
@@ -4832,8 +4941,9 @@
             const lz = Math.max(-0.15, Math.min(0.95, _leftHandWorldTmp.z + kickZ));
             const dx = lx - rx, dy = ly - ry, dz = lz - rz;
             const dist = Math.hypot(dx, dy, dz);
-            // Position weapon at the grip & blend gently toward left foregrip when both hands are held forward
-            if (dist > 0.14 && dist < 0.92) {
+            // Only blend between both hands when both are raised & forward (never across knees/hips in A-pose)
+            const handsReady = ry > 0.72 && ly > 0.72 && Math.max(rz, lz) > 0.06;
+            if (handsReady && dist > 0.14 && dist < 0.88) {
               wm.position.set(
                 rx * 0.72 + lx * 0.28,
                 ry * 0.72 + ly * 0.28,
