@@ -3193,12 +3193,14 @@
         root.userData.armsPosed = !!(fx.R && fx.L && !dead);
         if (root.userData.armsPosed) {
           const pitch = isLocal && state.inMatch ? -state.pitch * 0.65 : 0;
-          const drop = state0 === 'Reload' ? -0.45 : 0;
+          const drop = state0 === 'Reload' ? -0.42 : 0;
           const dir = (x, y, z) => new THREE.Vector3(x, y + drop, z).normalize().applyAxisAngle(new THREE.Vector3(1, 0, 0), pitch).applyQuaternion(rq);
-          aimBone(fx.R.parent.parent, fx.R.parent, dir(-0.3, -0.8, 0.25));
-          aimBone(fx.R.parent, fx.R, dir(0.25, 0.2, 1));
-          aimBone(fx.L.parent.parent, fx.L.parent, dir(0.05, -0.55, 0.8));
-          aimBone(fx.L.parent, fx.L, dir(-0.65, 0.2, 0.7));
+          // Right arm tucked in close (shoulder/elbow bend holding the grip)
+          aimBone(fx.R.parent.parent, fx.R.parent, dir(-0.18, -0.68, 0.42));
+          aimBone(fx.R.parent, fx.R, dir(0.08, 0.22, 0.96));
+          // Left arm reaching forward and slightly across to cradle the handguard
+          aimBone(fx.L.parent.parent, fx.L.parent, dir(-0.22, -0.48, 0.82));
+          aimBone(fx.L.parent, fx.L, dir(-0.55, 0.28, 0.78));
         }
 
         // plant the lowest point on the floor
@@ -5072,8 +5074,23 @@
         const hbL = root.userData.leftHandBone;
         if (hbR && root.userData.armsPosed) {
           root.updateMatrixWorld(true);
-          wm.position.copy(root.worldToLocal(hbR.getWorldPosition(_handWorldTmp)));
-          wm.position.z += 0.04 + kickZ;
+          const pR = root.worldToLocal(hbR.getWorldPosition(_handWorldTmp));
+          wm.position.copy(pR);
+          wm.position.y += 0.03;
+          wm.position.z += 0.06 + kickZ;
+          if (hbL) {
+            const pL = root.worldToLocal(hbL.getWorldPosition(_leftHandWorldTmp));
+            const dx = pL.x - pR.x;
+            const dy = pL.y - pR.y;
+            const dz = pL.z - pR.z;
+            const horiz = Math.hypot(dx, dz);
+            if (horiz > 0.06) {
+              const aimYaw = Math.max(-0.55, Math.min(0.55, Math.atan2(dx, Math.max(0.08, dz))));
+              const aimPitch = Math.max(-0.55, Math.min(0.55, -Math.atan2(dy, horiz)));
+              wm.rotation.set(aimPitch, aimYaw, 0);
+              return;
+            }
+          }
           wm.rotation.set(-pitchRad * 0.65, 0, 0);
           return;
         }
