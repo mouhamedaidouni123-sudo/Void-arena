@@ -5368,5 +5368,47 @@
       animate();
     });
   </script>
+
+  <!-- === DEBUG HUD (فحص الأبعاد والعظام وحجم السلاح) === -->
+  <div id="debug-hud" style="position:fixed;bottom:8px;left:8px;z-index:99999;background:rgba(0,0,0,0.85);color:#00ff88;font-family:monospace;font-size:11px;line-height:1.45;padding:8px 10px;border-radius:8px;border:1px solid #00ff88;pointer-events:none;white-space:pre;direction:ltr;text-align:left;max-width:92vw;">
+    Loading debug...
+  </div>
+  <script>
+    setInterval(() => {
+      const dbg = document.getElementById('debug-hud');
+      if (!dbg) return;
+      if (typeof lobbyHero === 'undefined' || !lobbyHero || !lobbyHero.root) {
+        dbg.textContent = 'Waiting for lobbyHero...';
+        return;
+      }
+      const r = lobbyHero.root;
+      const ext = r.userData.extModel;
+      const wm = r.userData.weaponMount;
+      const hbR = r.userData.rightHandBone;
+      const hbL = r.userData.leftHandBone;
+
+      const box = new THREE.Box3().setFromObject(r);
+      const sz = new THREE.Vector3();
+      box.getSize(sz);
+
+      let wInfo = 'none';
+      if (wm && wm.children[0]) {
+        const wb = new THREE.Box3().setFromObject(wm.children[0]);
+        const wsz = new THREE.Vector3();
+        wb.getSize(wsz);
+        wInfo = `len=${Math.max(wsz.x, wsz.y, wsz.z).toFixed(2)} | pos=(${wm.position.x.toFixed(2)}, ${wm.position.y.toFixed(2)}, ${wm.position.z.toFixed(2)})`;
+      }
+
+      const baseY = ext && typeof ext.userData.baseY === 'number' ? ext.userData.baseY.toFixed(2) : 'N/A';
+      const extY = ext ? ext.position.y.toFixed(2) : 'N/A';
+
+      dbg.textContent =
+        `Char: ${state.myChar} | Anim: ${state.animState} | baseY=${baseY} | extY=${extY}\n` +
+        `RootY=${r.position.y.toFixed(2)} | minY=${box.min.y.toFixed(2)} | H=${sz.y.toFixed(2)}\n` +
+        `BoneR: ${hbR ? hbR.name : 'MISSING'} | BoneL: ${hbL ? hbL.name : 'MISSING'}\n` +
+        `Weapon: ${wInfo}`;
+    }, 250);
+  </script>
+
 </body>
 </html>
