@@ -3347,11 +3347,11 @@
           } else if (want === 'slide') {
             const isTrueSlideClip = hasRealClip && (boundName.includes('slide') || boundName.includes('roll') || boundName.includes('dash'));
             ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, isTrueSlideClip ? -0.12 : -0.28, Math.min(1, dt * 14));
-            ext.position.y = THREE.MathUtils.lerp(ext.position.y, isTrueSlideClip ? -0.48 : -0.62, Math.min(1, dt * 14));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, isTrueSlideClip ? -0.06 : -0.10, Math.min(1, dt * 14));
           } else if (want === 'crouch') {
             const hasCrouchClip = hasRealClip && boundName.includes('crouch');
             ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, hasCrouchClip ? 0 : 0.22, Math.min(1, dt * 12));
-            ext.position.y = THREE.MathUtils.lerp(ext.position.y, hasCrouchClip ? 0 : -0.3, Math.min(1, dt * 12));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, hasCrouchClip ? 0 : -0.04, Math.min(1, dt * 12));
           } else if (want === 'run') {
             ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, hasRealClip ? 0.06 : 0.14, Math.min(1, dt * 10));
             ext.position.y = THREE.MathUtils.lerp(ext.position.y, hasRealClip ? 0 : Math.abs(Math.sin(t * 14 * Math.max(0.7, speedRatio))) * 0.08, Math.min(1, dt * 14));
@@ -3391,7 +3391,7 @@
             if (['run', 'walk', 'crouchwalk'].includes(effectiveWant)) nextAct.timeScale = Math.abs(nextAct.timeScale) * fx.dir;
             mixer.update(dt);
             const _baseY = (typeof ext.userData.baseY === 'number' && isFinite(ext.userData.baseY)) ? ext.userData.baseY : 0;
-            const _drop = (animState === 'Slide') ? -0.10 : 0;
+            const _drop = (animState === 'Slide') ? -0.05 : 0;
             ext.position.y = THREE.MathUtils.lerp(ext.position.y, _baseY + _drop, Math.min(1, dt * 14));
             ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, (animState === 'Slide') ? -0.06 : 0, Math.min(1, dt * 14));
             // Always override arms after empty-handed UAL clips so the hero holds the rifle forward like Free Fire / PUBG!
@@ -3452,7 +3452,7 @@
             setRot(b.spine, -0.18, -0.10, 0);
             holdWeaponArms(0, -0.04);
             ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, -0.24, Math.min(1, dt * 14));
-            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY - 0.54, Math.min(1, dt * 14));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY - 0.08, Math.min(1, dt * 14));
           } else if (animState === 'Crouch') {
             setRot(b.lLeg, -0.68, 0, 0);
             setRot(b.rLeg, -0.68, 0, 0);
@@ -3461,7 +3461,7 @@
             setRot(b.spine, 0.14, -0.12, 0);
             holdWeaponArms(Math.sin(t * 2.4) * 0.2, 0);
             ext.rotation.x = THREE.MathUtils.lerp(ext.rotation.x, 0, Math.min(1, dt * 12));
-            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY - 0.36, Math.min(1, dt * 12));
+            ext.position.y = THREE.MathUtils.lerp(ext.position.y, baseY - 0.04, Math.min(1, dt * 12));
           } else if (animState === 'Run') {
             const ph = t * 13 * Math.max(0.65, Math.min(1.6, speedRatio));
             const sw = Math.sin(ph) * 0.65;
@@ -5303,7 +5303,7 @@
           if (extL && pc) {
             const _baseYL = (typeof extL.userData.baseY === 'number') ? extL.userData.baseY : 0;
             const _safeBXL = Math.max(-0.18, Math.min(0.18, (typeof pc.bodyX === 'number') ? pc.bodyX * 0.85 : 0));
-            const _safeBYL = Math.max(-0.22, Math.min(0.10, (typeof pc.bodyY === 'number') ? pc.bodyY * 0.85 : 0));
+            const _safeBYL = Math.max(-0.08, Math.min(0.10, (typeof pc.bodyY === 'number') ? pc.bodyY * 0.85 : 0));
             extL.rotation.x = _safeBXL;
             extL.position.y = _baseYL + _safeBYL;
             if (typeof window._applyPoseStudioOverrides === 'function') window._applyPoseStudioOverrides(extL, pc, stName);
@@ -5450,7 +5450,7 @@
         if (_pc) {
           const _baseYG = (typeof _extG.userData.baseY === 'number') ? _extG.userData.baseY : 0;
           const _safeBX = Math.max(-0.18, Math.min(0.18, (typeof _pc.bodyX === 'number') ? _pc.bodyX : 0));
-          const _safeBY = Math.max(-0.24, Math.min(0.12, (typeof _pc.bodyY === 'number') ? _pc.bodyY : 0));
+          const _safeBY = Math.max(-0.08, Math.min(0.12, (typeof _pc.bodyY === 'number') ? _pc.bodyY : 0));
           _extG.rotation.x = THREE.MathUtils.lerp(_extG.rotation.x, _safeBX, Math.min(1, dt * 14));
           _extG.position.y = THREE.MathUtils.lerp(_extG.position.y, _baseYG + _safeBY, Math.min(1, dt * 14));
           if (typeof window._applyPoseStudioOverrides === 'function') window._applyPoseStudioOverrides(_extG, _pc, _gKey);
@@ -6646,7 +6646,7 @@
       <div id="cs-items" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px;"></div>
     </div>
   </div>
-  <button id="cs-reopen-btn" type="button" style="display:none; position:fixed; top:66px; left:50%; transform:translateX(-50%); z-index:900; background:linear-gradient(135deg,#facc15,#f59e0b); color:#0f172a; border:none; border-radius:999px; padding:6px 14px; font-size:0.78rem; font-weight:900; box-shadow:0 6px 18px rgba(0,0,0,0.45); cursor:pointer;">🛒 المتجر (<span id="cs-reopen-t">15</span>ث)</button>
+  <button id="cs-reopen-btn" type="button" style="display:none; position:fixed; top:86px; left:50%; transform:translateX(-50%); z-index:900; background:linear-gradient(135deg,#facc15,#f59e0b); color:#0f172a; border:none; border-radius:999px; padding:6px 14px; font-size:0.78rem; font-weight:900; box-shadow:0 6px 18px rgba(0,0,0,0.45); cursor:pointer;">🛒 المتجر (<span id="cs-reopen-t">15</span>ث)</button>
 
   <!-- Clash Squad Round Scoreboard (Best of 7 / First to 4) -->
   <div id="cs-scoreboard" style="display:none; position:fixed; top:10px; left:50%; transform:translateX(-50%); z-index:200; background:rgba(15,23,42,0.88); border:1.5px solid rgba(250,204,21,0.65); border-radius:999px; padding:5px 16px; color:#fff; font-weight:900; font-size:0.84rem; gap:10px; align-items:center; box-shadow:0 6px 20px rgba(0,0,0,0.45); pointer-events:none; direction:rtl;">
@@ -7278,6 +7278,18 @@
         el.style.position = 'fixed';
         el.style.left = Math.max(0, Math.min(92, c.x)) + '%';
         el.style.top = Math.max(0, Math.min(92, c.y)) + '%';
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+      } else if (id === 'ff-weapon-bar') {
+        el.style.position = 'fixed';
+        el.style.top = '10px';
+        el.style.right = '10px';
+        el.style.left = 'auto';
+        el.style.bottom = 'auto';
+      } else if (id === 'cs-med-bar') {
+        el.style.position = 'fixed';
+        el.style.left = '12px';
+        el.style.top = '38%';
         el.style.right = 'auto';
         el.style.bottom = 'auto';
       } else {
