@@ -1200,6 +1200,7 @@
         <span id="lobby-game-sub">شوتر أونلاين • منظور الشخص الثالث</span>
       </div>
       <button id="lobby-arsenal-btn" class="btn btn-primary" type="button" title="الأسلحة والسكنات" style="width:100%; padding:8px 10px; font-size:0.84rem; font-weight:900; border-radius:10px; background:linear-gradient(135deg,#facc15,#f59e0b); color:#0f172a; border:none;">🔫 الأسلحة (معرض 3D)</button>
+      <button id="lobby-tuner-btn" class="btn btn-dark" type="button" style="width:100%; padding:6px 8px; font-size:0.74rem; font-weight:800; border-radius:9px; background:rgba(15,23,42,0.82); border:1px solid rgba(250,204,21,0.55); color:#fde047;">🎯 معايرة المسكة</button>
       <div id="char-picker" class="char-strip" aria-label="اختر الشخصية">
         <button class="char-btn active" data-char="Elf_Male" type="button">Elf Male</button>
         <button class="char-btn" data-char="Elf_Female" type="button">Elf Female</button>
@@ -1217,6 +1218,20 @@
       <div class="start-cluster">
         <button id="solo-bots-btn" class="start-btn-big" type="button">ابدأ</button>
       </div>
+    </div>
+
+    <!-- Temporary Live Grip Calibration Tool -->
+    <div id="grip-tuner" style="display:none; position:fixed; top:60px; right:10px; bottom:74px; width:236px; max-width:48vw; overflow-y:auto; z-index:42; pointer-events:auto; background:rgba(15,23,42,0.86); border:1px solid rgba(250,204,21,0.55); border-radius:12px; padding:9px 10px; color:#f8fafc; font-size:0.72rem; backdrop-filter:blur(8px); direction:ltr; text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.14); padding-bottom:5px;">
+        <b style="color:#fde047; font-size:0.78rem;">🎯 Grip Tuner</b>
+        <button id="gt-close" type="button" style="background:rgba(255,255,255,0.14); color:#fff; border:none; border-radius:6px; padding:2px 7px; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div id="gt-sliders" style="display:flex; flex-direction:column; gap:5px;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:8px;">
+        <button id="gt-copy" type="button" style="padding:7px 4px; border-radius:8px; border:none; background:#16a34a; color:#fff; font-weight:900; font-size:0.74rem; cursor:pointer;">نسخ الأرقام</button>
+        <button id="gt-reset" type="button" style="padding:7px 4px; border-radius:8px; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.1); color:#fff; font-weight:800; font-size:0.74rem; cursor:pointer;">إعادة</button>
+      </div>
+      <textarea id="gt-out" readonly style="width:100%; height:44px; margin-top:6px; font-size:0.62rem; font-family:monospace; background:rgba(2,6,23,0.75); color:#86efac; border:1px solid rgba(255,255,255,0.18); border-radius:6px; padding:4px; display:none;"></textarea>
     </div>
   </div>
 
@@ -4038,13 +4053,18 @@
       const shoulder = fx.R.parent.parent;
       const k = (wPos(shoulder).distanceTo(wPos(fx.R.parent)) + wPos(fx.R.parent).distanceTo(wPos(fx.R))) / 0.6;
 
-      const off = aim ? (pistol ? V(0.06, -0.06, 0.52) : V(-0.02, -0.08, 0.46))
-                      : (pistol ? V(0.02, -0.22, 0.42) : V(-0.03, -0.18, 0.44));
+      const gt = window._gripTuner;
+      const off = (gt && gt.active && root === lobbyHero.root)
+        ? V(gt.ox, gt.oy, gt.oz)
+        : (aim ? (pistol ? V(0.06, -0.06, 0.52) : V(-0.02, -0.08, 0.46))
+               : (pistol ? V(0.02, -0.22, 0.42) : V(-0.03, -0.18, 0.44)));
       off.multiplyScalar(k).applyAxisAngle(V(1, 0, 0), pitch);
-      const rot = reload ? new THREE.Euler(-0.3, 0.35, -0.5, 'YXZ')
-        : aim ? new THREE.Euler(pitch, 0, 0, 'YXZ')
-        : anim === 'Run' ? new THREE.Euler(0.3, 0.42, 0, 'YXZ')
-        : new THREE.Euler(0.22, 0.22, 0, 'YXZ');
+      const rot = (gt && gt.active && root === lobbyHero.root)
+        ? new THREE.Euler(gt.rx, gt.ry, gt.rz, 'YXZ')
+        : (reload ? new THREE.Euler(-0.3, 0.35, -0.5, 'YXZ')
+          : aim ? new THREE.Euler(pitch, 0, 0, 'YXZ')
+          : anim === 'Run' ? new THREE.Euler(0.3, 0.42, 0, 'YXZ')
+          : new THREE.Euler(0.22, 0.22, 0, 'YXZ'));
       const q = new THREE.Quaternion().setFromEuler(rot);
       const t = Math.min(1, dt * 14);
       if (!u.off) { u.off = off.clone(); u.q = q.clone(); }
@@ -4055,7 +4075,7 @@
       mount.quaternion.copy(u.q);
       mount.updateWorldMatrix(true, false);
 
-      const g = GRIPS[u.file] || GRIPS[u.slot] || GRIPS.rifle;
+      const g = (gt && gt.active && root === lobbyHero.root) ? { r: [gt.rY, gt.rZ], l: [gt.lY, gt.lZ] } : (GRIPS[u.file] || GRIPS[u.slot] || GRIPS.rifle);
       const point = (p) => mount.localToWorld(V(0, p[0] * u.H, p[1] * u.L));
       const mq = wQuat(mount), rq = wQuat(root);
       const dir = (x, y, z) => V(x, y, z).normalize().applyQuaternion(mq);
@@ -5174,7 +5194,7 @@
 
       if (!state.inMatch) {
         // Free Fire / PUBG style live lobby character showcase!
-        lobbyHero.root.rotation.y = Math.sin(t * 0.55) * 0.35;
+        lobbyHero.root.rotation.y = (window._gripTuner && window._gripTuner.active) ? window._gripTuner.yaw : Math.sin(t * 0.55) * 0.35;
         lobbyHero.root.userData.aiming = false; lobbyHero.root.userData.recoil = false;
         lobbyHero.animate('Idle', dt, t);
         const wmL = lobbyHero.root.userData.weaponMount;
@@ -5416,5 +5436,97 @@
     });
   </script>
 
+
+  <script>
+    (function initGripTuner() {
+      const DEFAULTS = { ox: -0.03, oy: -0.18, oz: 0.44, rx: 0.22, ry: 0.22, rz: 0.0, rY: -0.22, rZ: -0.18, lY: -0.08, lZ: 0.15, yaw: 0.0 };
+      const stateT = Object.assign({ active: false }, DEFAULTS);
+      window._gripTuner = stateT;
+
+      const DEFS = [
+        ['ox', 'Pos X', -0.35, 0.35, 0.01],
+        ['oy', 'Pos Y', -0.45, 0.25, 0.01],
+        ['oz', 'Pos Z (fwd)', 0.10, 0.80, 0.01],
+        ['rx', 'Rot X', -1.2, 1.2, 0.02],
+        ['ry', 'Rot Y', -1.6, 1.6, 0.02],
+        ['rz', 'Rot Z', -1.2, 1.2, 0.02],
+        ['rY', 'RightHand Y', -0.6, 0.6, 0.02],
+        ['rZ', 'RightHand Z', -0.6, 0.6, 0.02],
+        ['lY', 'LeftHand Y', -0.6, 0.6, 0.02],
+        ['lZ', 'LeftHand Z', -0.6, 0.6, 0.02],
+        ['yaw', 'Hero Turn', -3.14, 3.14, 0.05]
+      ];
+
+      function build() {
+        const wrap = document.getElementById('gt-sliders');
+        if (!wrap || wrap.children.length) return;
+        DEFS.forEach(([k, label, min, max, step]) => {
+          const row = document.createElement('div');
+          row.innerHTML = `<div style="display:flex;justify-content:space-between;"><span>${label}</span><b id="gtv-${k}" style="color:#fde047;">${stateT[k].toFixed(2)}</b></div>` +
+            `<input id="gti-${k}" type="range" min="${min}" max="${max}" step="${step}" value="${stateT[k]}" style="width:100%;height:14px;accent-color:#f59e0b;">`;
+          wrap.appendChild(row);
+          row.querySelector('input').addEventListener('input', (e) => {
+            stateT[k] = Number(e.target.value);
+            document.getElementById('gtv-' + k).textContent = stateT[k].toFixed(2);
+          });
+        });
+      }
+
+      function syncInputs() {
+        DEFS.forEach(([k]) => {
+          const inp = document.getElementById('gti-' + k);
+          const val = document.getElementById('gtv-' + k);
+          if (inp) inp.value = stateT[k];
+          if (val) val.textContent = stateT[k].toFixed(2);
+        });
+      }
+
+      window.addEventListener('load', () => {
+        const panel = document.getElementById('grip-tuner');
+        const openBtn = document.getElementById('lobby-tuner-btn');
+        const closeBtn = document.getElementById('gt-close');
+        const copyBtn = document.getElementById('gt-copy');
+        const resetBtn = document.getElementById('gt-reset');
+        const outEl = document.getElementById('gt-out');
+        if (!panel || !openBtn) return;
+
+        openBtn.addEventListener('click', () => {
+          build();
+          stateT.active = !stateT.active;
+          panel.style.display = stateT.active ? 'block' : 'none';
+        });
+        closeBtn.addEventListener('click', () => {
+          stateT.active = false;
+          panel.style.display = 'none';
+        });
+        resetBtn.addEventListener('click', () => {
+          Object.assign(stateT, DEFAULTS);
+          syncInputs();
+        });
+        copyBtn.addEventListener('click', () => {
+          const slot = (typeof WEAPONS !== 'undefined' && WEAPONS[state.weaponIdx]) ? WEAPONS[state.weaponIdx].id : 'rifle';
+          const file = (typeof prefs !== 'undefined' && prefs.skins && prefs.skins[slot]) || '';
+          const payload = JSON.stringify({
+            char: typeof state !== 'undefined' ? state.myChar : '',
+            slot,
+            file,
+            off: [Number(stateT.ox.toFixed(2)), Number(stateT.oy.toFixed(2)), Number(stateT.oz.toFixed(2))],
+            rot: [Number(stateT.rx.toFixed(2)), Number(stateT.ry.toFixed(2)), Number(stateT.rz.toFixed(2))],
+            r: [Number(stateT.rY.toFixed(2)), Number(stateT.rZ.toFixed(2))],
+            l: [Number(stateT.lY.toFixed(2)), Number(stateT.lZ.toFixed(2))]
+          });
+          outEl.style.display = 'block';
+          outEl.value = payload;
+          outEl.select();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(payload).catch(() => {});
+          } else {
+            try { document.execCommand('copy'); } catch (e) {}
+          }
+          if (typeof showToast === 'function') showToast('تم نسخ أرقام المسكة! أرسلها لي');
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
