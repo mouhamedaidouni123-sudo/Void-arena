@@ -1207,7 +1207,6 @@
         <button class="char-btn" data-char="Doom_Witch" type="button">Doom Witch</button>
         <button class="char-btn" data-char="Dr_Doom" type="button">Dr. Doom</button>
       </div>
-      <button id="lobby-map-toggle" class="btn btn-dark" type="button" style="width:100%; padding:6px 8px; font-size:0.74rem; font-weight:800; border-radius:9px; background:rgba(15,23,42,0.72); border:1px solid rgba(255,255,255,0.22); color:#f8fafc;">🗺️ الماب: الكلاسيكية</button>
     </div>
 
     <div id="lobby-status" class="status-line"></div>
@@ -1261,7 +1260,7 @@
             <button class="seg-btn" data-slot="shotgun" type="button" id="ars-tab-shotgun">💥 شوتغن (4)</button>
             <button class="seg-btn" data-slot="pistol" type="button" id="ars-tab-pistol">🔫 مسدسات (7)</button>
             <button class="seg-btn" data-slot="heavy" type="button" id="ars-tab-heavy">🚀 قاذف صواريخ (1)</button>
-            <button class="seg-btn" data-slot="attach" type="button" id="ars-tab-attach">🔧 ملحقات (4)</button>
+            <button class="seg-btn" data-slot="attach" type="button" id="ars-tab-attach">🔧 ملحقات (2)</button>
           </div>
           <div id="arsenal-grid" class="arsenal-grid-ff"></div>
         </div>
@@ -1549,7 +1548,6 @@
         },
         playerFbx: 'assets/models/player.fbx',
         stranskaRock: 'assets/models/stranska_rock_1.glb',
-        brutalistMap: 'assets/models/brutalist_concrete_map_free_retro_prop.glb',
         animationsGlb1: 'assets/models/UAL1_Standard.glb',
         animationsGlb: 'assets/models/UAL2_Standard.glb',
         fbxAnimations: {
@@ -1735,9 +1733,7 @@
     const WEAPON_ATTACHMENTS = [
       { id: 'none', label: 'بدون ملحق', perk: 'الوضع القياسي' },
       { id: 'Scope.glb', label: 'Scope (منظار)', perk: 'زوم أعمق + دقة أعلى' },
-      { id: 'Bayonet.glb', label: 'Bayonet (حربة)', perk: '+18 ضرر من قريب' },
-      { id: 'Bipod.glb', label: 'Bipod (حامل ثنائي)', perk: 'ارتداد أقل 45%' },
-      { id: 'Tripod.glb', label: 'Tripod (حامل ثلاثي)', perk: 'ثبات أعلى 55%' }
+      { id: 'Bayonet.glb', label: 'Bayonet (حربة)', perk: '+18 ضرر من قريب' }
     ];
     const WEAPON_SKINS = {
       rifle: [
@@ -1802,7 +1798,7 @@
 
     try {
       const saved = JSON.parse(localStorage.getItem('arena3d_prefs') || 'null');
-      if (saved && typeof saved === 'object') { const sSkins = saved.skins; Object.assign(prefs, saved); prefs.skins = Object.assign({ rifle: 'Assault Rifle.glb', shotgun: 'Shotgun.glb', pistol: 'Pistol.glb' }, sSkins || {}); }
+      if (saved && typeof saved === 'object') { const sSkins = saved.skins; Object.assign(prefs, saved); prefs.skins = Object.assign({ rifle: 'Assault Rifle.glb', shotgun: 'Shotgun.glb', pistol: 'Pistol.glb' }, sSkins || {}); if (prefs.attachment === 'Tripod.glb' || prefs.attachment === 'Bipod.glb') prefs.attachment = 'none'; }
     } catch (e) {}
 
     function savePrefs() {
@@ -2168,8 +2164,7 @@
       if ($('ars-tab-smg')) $('ars-tab-smg').textContent = prefs.lang === 'en' ? '⚡ SMG (3)' : '⚡ SMG (3)';
       if ($('ars-tab-sniper')) $('ars-tab-sniper').textContent = prefs.lang === 'en' ? '🎯 Sniper (5)' : '🎯 سنايبر (5)';
       if ($('ars-tab-heavy')) $('ars-tab-heavy').textContent = prefs.lang === 'en' ? '🚀 RPG (1)' : '🚀 قاذف صواريخ (1)';
-      if ($('ars-tab-attach')) $('ars-tab-attach').textContent = prefs.lang === 'en' ? '🔧 Attach (4)' : '🔧 ملحقات (4)';
-      if ($('lobby-map-toggle')) $('lobby-map-toggle').textContent = state.activeMap === 'brutalist' ? (prefs.lang === 'en' ? '🗺️ Map: Concrete' : '🗺️ الماب: الخرسانية') : (prefs.lang === 'en' ? '🗺️ Map: Classic' : '🗺️ الماب: الكلاسيكية');
+      if ($('ars-tab-attach')) $('ars-tab-attach').textContent = prefs.lang === 'en' ? '🔧 Attach (2)' : '🔧 ملحقات (2)';
       if ($('ars-tab-shotgun')) $('ars-tab-shotgun').textContent = prefs.lang === 'en' ? '💥 Shotgun (4)' : '💥 شوتغن (4)';
       if ($('ars-tab-pistol')) $('ars-tab-pistol').textContent = prefs.lang === 'en' ? '🔫 Pistol (7)' : '🔫 مسدسات (7)';
       $('val-gfx').textContent = prefs.graphics === 'low' ? t.gfxLow : prefs.graphics === 'medium' ? t.gfxMed : t.gfxHigh;
@@ -2439,7 +2434,7 @@
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 4096;
     dirLight.shadow.mapSize.height = 4096;
-    dirLight.shadow.bias = -0.0005;
+    dirLight.shadow.bias = -0.00025;
 
     // Gentle rim/fill light so characters stay readable without blowing out the scene
     const fillLight = new THREE.DirectionalLight(0xc7ddff, 0.24);
@@ -2626,7 +2621,6 @@
       while (arenaGroup.children.length) arenaGroup.remove(arenaGroup.children[0]);
       solidMeshes.length = 0;
       mapFloorMeshes.length = 0;
-      const useBrutalist = (state.activeMap === 'brutalist' && !!loadedAssets.brutalistMap);
 
       if (loadedAssets.envMap) {
         // Use HDR strictly for crisp sky background (avoid blasting matte grass/walls with raw HDR irradiance!)
@@ -2776,7 +2770,7 @@
       const crateMat = new THREE.MeshStandardMaterial({ color: 0x9c6e3b, roughness: 0.9 });
       const crateTrimMat = new THREE.MeshStandardMaterial({ color: 0x5c3d1e, roughness: 0.92 });
       const bagMat = new THREE.MeshStandardMaterial({ color: 0xb9a176, roughness: 0.96 });
-      if (!useBrutalist) OBSTACLES.forEach(o => {
+      OBSTACLES.forEach(o => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, o.d), o.kind === 'platform' ? platMat : wallMat);
         mesh.position.set(o.x, o.y + o.h / 2, o.z);
         mesh.castShadow = true; mesh.receiveShadow = true;
@@ -2829,28 +2823,6 @@
         placeCliff(ARENA_HALF + 28, -4, -Math.PI / 2, 72);
       }
 
-      // Playable Brutalist Concrete Map (centered right inside the arena!)
-      if (useBrutalist && loadedAssets.brutalistMap) {
-        const bm = loadedAssets.brutalistMap.clone(true);
-        const box = new THREE.Box3().setFromObject(bm);
-        const size = box.getSize(new THREE.Vector3());
-        const center = box.getCenter(new THREE.Vector3());
-        const scale = 72 / Math.max(size.x, size.z, 0.001);
-        bm.scale.setScalar(scale);
-        bm.position.set(-center.x * scale, 0, -center.z * scale);
-        bm.updateMatrixWorld(true);
-        const b2 = new THREE.Box3().setFromObject(bm);
-        if (isFinite(b2.min.y)) bm.position.y -= b2.min.y;
-        bm.traverse((n) => {
-          if (n.isMesh) {
-            n.receiveShadow = true;
-            n.castShadow = true;
-            solidMeshes.push(n);
-            mapFloorMeshes.push(n);
-          }
-        });
-        arenaGroup.add(bm);
-      }
     }
 
     function createLabelSprite(name, color) {
@@ -2955,9 +2927,23 @@
             n.receiveShadow = true;
             n.frustumCulled = false; // Prevent invisible SkinnedMesh culling
             n.visible = true;
-            if (n.material && !Array.isArray(n.material)) {
-              n.material = n.material.clone();
-              if (n.material.side !== undefined) n.material.side = THREE.DoubleSide;
+            const maxAniso = (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+            const enhanceMat = (m) => {
+              if (!m) return m;
+              const cm = m.clone();
+              if (cm.side !== undefined) cm.side = THREE.DoubleSide;
+              ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'].forEach(k => {
+                if (cm[k]) { cm[k].anisotropy = maxAniso; cm[k].needsUpdate = true; }
+              });
+              if (cm.normalMap && cm.normalScale) cm.normalScale.set(1.15, 1.15);
+              if (loadedAssets.charEnvMap && cm.isMeshStandardMaterial) {
+                cm.envMap = loadedAssets.charEnvMap;
+                cm.envMapIntensity = 0.55;
+              }
+              return cm;
+            };
+            if (n.material) {
+              n.material = Array.isArray(n.material) ? n.material.map(enhanceMat) : enhanceMat(n.material);
             }
           }
         });
@@ -3607,14 +3593,18 @@
         loadedAssets.textures[k] = t;
       }));
       addTask('skybox', ASSETS_CONFIG.textures.skybox, async (u) => {
-        if (u.toLowerCase().endsWith('.hdr') && THREE.RGBELoader) {
-          const hdr = await new THREE.RGBELoader().loadAsync(u);
-          hdr.mapping = THREE.EquirectangularReflectionMapping;
-          loadedAssets.envMap = hdr;
-        } else {
-          const img = await texLoader.loadAsync(u);
-          img.mapping = THREE.EquirectangularReflectionMapping;
-          loadedAssets.envMap = img;
+        const tex = (u.toLowerCase().endsWith('.hdr') && THREE.RGBELoader)
+          ? await new THREE.RGBELoader().loadAsync(u)
+          : await texLoader.loadAsync(u);
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        loadedAssets.envMap = tex;
+        if (THREE.PMREMGenerator) {
+          try {
+            const pmrem = new THREE.PMREMGenerator(renderer);
+            pmrem.compileEquirectangularShader();
+            loadedAssets.charEnvMap = pmrem.fromEquirectangular(tex).texture;
+            pmrem.dispose();
+          } catch (e) {}
         }
       });
       Object.entries(ASSETS_CONFIG.audio).forEach(([k, u]) => addTask(k, u, async (url) => {
@@ -3629,14 +3619,6 @@
         addTask('stranskaRock', ASSETS_CONFIG.models.stranskaRock, (url) => new Promise((res) => {
           gltfLoader.load(url, (gltf) => {
             loadedAssets.stranskaRock = gltf.scene;
-            res();
-          }, undefined, () => res());
-        }));
-      }
-      if (ASSETS_CONFIG.models.brutalistMap) {
-        addTask('brutalistMap', ASSETS_CONFIG.models.brutalistMap, (url) => new Promise((res) => {
-          gltfLoader.load(url, (gltf) => {
-            loadedAssets.brutalistMap = gltf.scene;
             res();
           }, undefined, () => res());
         }));
@@ -3767,7 +3749,7 @@
         avatar.hitMesh.userData.targetId = id;
         r = { id, name: name || 'Player', color: color || '#dc2626', avatar, targetPos: new THREE.Vector3(), targetYaw: 0, hp: MAX_HP, alive: true, kills: 0, deaths: 0, animState: 'Idle' };
         state.remotes.set(id, r);
-        r.weapon = 0; equipWeapon(avatar.root, 0);
+        r.weapon = 0; r.skin = ''; r.att = 'none'; equipWeapon(avatar.root, 0);
         updatePlayersCount();
       } else if (name && r.name !== name) {
         r.name = name;
@@ -3796,13 +3778,14 @@
         r.targetYaw = msg.yaw;
         r.hp = msg.hp; r.alive = msg.alive; r.kills = msg.kills || 0; r.deaths = msg.deaths || 0; r.animState = msg.anim || 'Idle';
         r.pitch = msg.pitch || 0;
-        if (msg.wp !== undefined && msg.wp !== r.weapon) { r.weapon = msg.wp; equipWeapon(r.avatar.root, msg.wp); }
+        if (msg.wp !== undefined && (msg.wp !== r.weapon || (msg.skin || '') !== (r.skin || '') || (msg.att || 'none') !== (r.att || 'none'))) { r.weapon = msg.wp; r.skin = msg.skin || ''; r.att = msg.att || 'none'; equipWeapon(r.avatar.root, msg.wp, r.skin || null, r.att || 'none'); }
         r.avatar.label.update(r.name, r.hp, r.color);
       } else if (msg.type === 'shot' && msg.id !== state.myId) {
         const sr = state.remotes.get(msg.id); if (sr) sr.lastShotAt = performance.now();
         spawnTracer(new THREE.Vector3(msg.sx, msg.sy, msg.sz), new THREE.Vector3(msg.ex, msg.ey, msg.ez), msg.color || 0xf59e0b);
       } else if (msg.type === 'hit' && msg.targetId === state.myId && state.alive && !state.roundOver) {
-        takeDamage(msg.dmg, msg.attackerId, msg.attackerName);
+        const safeDmg = Number(msg.dmg);
+        if (Number.isFinite(safeDmg) && safeDmg > 0) takeDamage(Math.min(130, Math.round(safeDmg)), msg.attackerId, msg.attackerName);
       } else if (msg.type === 'kill') {
         addKillFeed(`${msg.killerName} → ${msg.victimName}`);
         if (msg.killerId === state.myId) { state.kills++; playSound('kill'); updateHudCounters(); }
@@ -4055,8 +4038,8 @@
       const shoulder = fx.R.parent.parent;
       const k = (wPos(shoulder).distanceTo(wPos(fx.R.parent)) + wPos(fx.R.parent).distanceTo(wPos(fx.R))) / 0.6;
 
-      const off = aim ? (pistol ? V(0.18, -0.06, 0.46) : V(0.10, -0.07, 0.34))
-                      : (pistol ? V(0.14, -0.24, 0.32) : V(0.13, -0.21, 0.30));
+      const off = aim ? (pistol ? V(0.06, -0.06, 0.52) : V(-0.02, -0.08, 0.46))
+                      : (pistol ? V(0.02, -0.22, 0.42) : V(-0.03, -0.18, 0.44));
       off.multiplyScalar(k).applyAxisAngle(V(1, 0, 0), pitch);
       const rot = reload ? new THREE.Euler(-0.3, 0.35, -0.5, 'YXZ')
         : aim ? new THREE.Euler(pitch, 0, 0, 'YXZ')
@@ -4078,10 +4061,12 @@
       const dir = (x, y, z) => V(x, y, z).normalize().applyQuaternion(mq);
       // إذا كانت اليد اليسرى لا تصل، اسحب السلاح نحوها
       const ls = wPos(fx.L.parent.parent), lp = point(g.l);
-      const over = lp.distanceTo(ls) - 0.62 * k;
+      const over = lp.distanceTo(ls) - 0.68 * k;
       if (over > 0) {
-        const p = wPos(mount).add(ls.sub(lp).setLength(over));
+        const p = wPos(mount).add(ls.sub(lp).setLength(Math.min(over, 0.14 * k)));
         mount.position.copy(root.worldToLocal(p));
+        const minZ = (pistol ? 0.38 : 0.36) * k;
+        if (mount.position.z < minZ) mount.position.z = minZ;
         mount.updateWorldMatrix(true, false);
       }
       solveArm(fx.R, point(g.r), dir(0.2, -0.15, 1), dir(0, 1, 0.15), true, V(-0.7, -1, -0.3).applyQuaternion(rq), k);
@@ -4096,7 +4081,7 @@
       fileName = fileName || (WEAPON_SKINS[slot] && WEAPON_SKINS[slot][0].id);
       const token = root.userData.equipToken = (root.userData.equipToken || 0) + 1;
       const g = (fileName && await ensureWeaponSkinLoaded(fileName)) || loadedAssets.weaponGltfs[slot];
-      const ag = attachment && attachment !== 'none' ? await ensureWeaponSkinLoaded(attachment) : null;
+      const ag = attachment && attachment !== 'none' && attachment !== 'Tripod.glb' && attachment !== 'Bipod.glb' ? await ensureWeaponSkinLoaded(attachment) : null;
       if (token !== root.userData.equipToken) return;
 
       let mount = root.userData.weaponMount;
@@ -4555,7 +4540,7 @@
       playSound(sndKey);
       fpWeaponGroup.position.z = -0.44;
       const att = prefs.attachment || 'none';
-      const recoilMul = att === 'Tripod.glb' ? 0.45 : (att === 'Bipod.glb' ? 0.55 : 1.0);
+      const recoilMul = 1.0;
       state.shake = Math.max(state.shake, w.recoil * 1.5 * recoilMul);
 
       const origin = camera.position.clone();
@@ -4712,7 +4697,7 @@
 
     function updateHudCounters() {
       const t = I18N[prefs.lang] || I18N.ar;
-      const w = WEAPONS[state.weaponIdx];
+      const w = getEffectiveWeaponStats(state.weaponIdx);
       $('hp-value').textContent = Math.ceil(state.hp);
       $('hp-fill').style.width = `${Math.max(0, (state.hp / MAX_HP) * 100)}%`;
       $('ammo-value').textContent = state.reloading ? t.reloading : `${state.ammo[state.weaponIdx]} / ${w.mag}`;
@@ -4755,7 +4740,7 @@
       state.roundOver = false;
       state.settingsOpen = false;
       state.kills = 0; state.deaths = 0; state.hp = MAX_HP; state.alive = true;
-      state.ammo = WEAPONS.map(w => w.mag); state.reloading = false;
+      state.ammo = WEAPONS.map((_, i) => getEffectiveWeaponStats(i).mag); state.reloading = false;
       state.pos.copy(randomSpawn()); state.vel.set(0, 0, 0);
       state.roundEndTime = performance.now() + ROUND_DURATION * 1000;
 
@@ -4778,7 +4763,7 @@
 
     function restartRound() {
       state.roundOver = false; state.kills = 0; state.deaths = 0; state.hp = MAX_HP; state.alive = true;
-      state.ammo = WEAPONS.map(w => w.mag); state.reloading = false;
+      state.ammo = WEAPONS.map((_, i) => getEffectiveWeaponStats(i).mag); state.reloading = false;
       state.pos.copy(randomSpawn()); state.vel.set(0, 0, 0);
       state.roundEndTime = performance.now() + ROUND_DURATION * 1000;
       state.remotes.forEach(r => {
@@ -4837,14 +4822,6 @@
       });
 
       $('player-name').addEventListener('input', syncPlayerConfig);
-      $('lobby-map-toggle')?.addEventListener('click', () => {
-        state.activeMap = state.activeMap === 'brutalist' ? 'classic' : 'brutalist';
-        const btn = $('lobby-map-toggle');
-        if (btn) btn.textContent = state.activeMap === 'brutalist'
-          ? (prefs.lang === 'en' ? '🗺️ Map: Concrete' : '🗺️ الماب: الخرسانية')
-          : (prefs.lang === 'en' ? '🗺️ Map: Classic' : '🗺️ الماب: الكلاسيكية');
-        if (state.loaded) buildArena();
-      });
       $('open-room-modal-btn')?.addEventListener('click', () => $('room-modal')?.classList.remove('hidden'));
       $('close-room-modal-btn')?.addEventListener('click', () => $('room-modal')?.classList.add('hidden'));
       $('room-modal')?.addEventListener('click', (e) => { if (e.target === $('room-modal')) $('room-modal').classList.add('hidden'); });
@@ -5224,7 +5201,7 @@
 
       if (state.reloading && now >= state.reloadEnd) {
         state.reloading = false;
-        state.ammo[state.weaponIdx] = WEAPONS[state.weaponIdx].mag;
+        state.ammo[state.weaponIdx] = getEffectiveWeaponStats(state.weaponIdx).mag;
         updateHudCounters();
       }
 
@@ -5233,7 +5210,7 @@
         $('respawn-timer').textContent = (I18N[prefs.lang] || I18N.ar).respawn(rSec);
         if (now >= state.respawnAt) {
           state.alive = true; state.hp = MAX_HP;
-          state.ammo = WEAPONS.map(w => w.mag); state.reloading = false;
+          state.ammo = WEAPONS.map((_, i) => getEffectiveWeaponStats(i).mag); state.reloading = false;
           state.pos.copy(randomSpawn()); state.vel.set(0, 0, 0);
           $('respawn-banner').classList.remove('show');
           updateHudCounters();
@@ -5390,7 +5367,7 @@
           type: 'state', id: state.myId, name: state.myName, color: state.myColor, charId: state.myChar,
           x: Number(state.pos.x.toFixed(2)), y: Number(state.pos.y.toFixed(2)), z: Number(state.pos.z.toFixed(2)),
           yaw: Number(state.yaw.toFixed(3)), hp: state.hp, alive: state.alive,
-          kills: state.kills, deaths: state.deaths, anim: state.animState, wp: state.weaponIdx, pitch: Number(state.pitch.toFixed(2))
+          kills: state.kills, deaths: state.deaths, anim: state.animState, wp: state.weaponIdx, skin: (prefs.skins && prefs.skins[(WEAPONS[state.weaponIdx] || WEAPONS[0]).id]) || '', att: prefs.attachment || 'none', pitch: Number(state.pitch.toFixed(2))
         });
       }
 
@@ -5437,47 +5414,6 @@
       loadExternalAssets();
       animate();
     });
-  </script>
-
-  <!-- === DEBUG HUD (فحص الأبعاد والعظام وحجم السلاح) === -->
-  <div id="debug-hud" style="position:fixed;bottom:8px;right:8px;z-index:99999;background:rgba(0,0,0,0.85);color:#00ff88;font-family:monospace;font-size:11px;line-height:1.45;padding:8px 10px;border-radius:8px;border:1px solid #00ff88;pointer-events:none;white-space:pre;direction:ltr;text-align:left;max-width:92vw;">
-    Loading debug...
-  </div>
-  <script>
-    setInterval(() => {
-      const dbg = document.getElementById('debug-hud');
-      if (!dbg) return;
-      if (typeof lobbyHero === 'undefined' || !lobbyHero || !lobbyHero.root) {
-        dbg.textContent = 'Waiting for lobbyHero...';
-        return;
-      }
-      const r = lobbyHero.root;
-      const ext = r.userData.extModel;
-      const wm = r.userData.weaponMount;
-      const hbR = r.userData.rightHandBone;
-      const hbL = r.userData.leftHandBone;
-
-      const box = new THREE.Box3().setFromObject(r);
-      const sz = new THREE.Vector3();
-      box.getSize(sz);
-
-      let wInfo = 'none';
-      if (wm && wm.children[0]) {
-        const wb = new THREE.Box3().setFromObject(wm.children[0]);
-        const wsz = new THREE.Vector3();
-        wb.getSize(wsz);
-        wInfo = `len=${Math.max(wsz.x, wsz.y, wsz.z).toFixed(2)} | pos=(${wm.position.x.toFixed(2)}, ${wm.position.y.toFixed(2)}, ${wm.position.z.toFixed(2)})`;
-      }
-
-      const baseY = ext && typeof ext.userData.baseY === 'number' ? ext.userData.baseY.toFixed(2) : 'N/A';
-      const extY = ext ? ext.position.y.toFixed(2) : 'N/A';
-
-      dbg.textContent =
-        `Char: ${state.myChar} | Anim: ${state.animState} | baseY=${baseY} | extY=${extY}\n` +
-        `RootY=${r.position.y.toFixed(2)} | minY=${box.min.y.toFixed(2)} | H=${sz.y.toFixed(2)}\n` +
-        `BoneR: ${hbR ? hbR.name : 'MISSING'} | BoneL: ${hbL ? hbL.name : 'MISSING'}\n` +
-        `Weapon: ${wInfo}`;
-    }, 250);
   </script>
 
 </body>
