@@ -1461,14 +1461,14 @@
 
   <!-- In-Game HUD -->
   <div id="hud">
-    <div class="hud-top">
-      <div class="hud-pill">
-        <span id="hud-room-lbl">الغرفة:</span>
-        <button id="room-code-copy" class="room-code-btn" type="button">SOLO</button>
-        <span id="players-count" style="color:#86efac;">1</span>
+    <div class="hud-top" style="direction:ltr; justify-content:flex-start; gap:8px;">
+      <div style="display:none !important;" aria-hidden="true">
+        <span id="hud-room-lbl"></span>
+        <button id="room-code-copy" type="button">SOLO</button>
+        <span id="players-count">1</span>
       </div>
 
-      <div class="hud-pill">
+      <div class="hud-pill" style="position:fixed; top:50px; left:50%; transform:translateX(-50%); padding:2px 10px; font-size:0.74rem;">
         <span id="round-timer" class="timer-box">03:00</span>
       </div>
 
@@ -1544,7 +1544,7 @@
         <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0012 4V1L7 6l5 5V7a5 5 0 11-5 5H5a7 7 0 1012.65-5.65z"/></svg>
       </button>
       <button id="t-fire" class="t-btn fire-btn" type="button" aria-label="Fire">
-        <svg viewBox="0 0 24 24"><path d="M7 14l-3 3 3 3v-2h8a4 4 0 004-4V9h-2v5a2 2 0 01-2 2H7zm6-11L6 10h2.5l1.5-1.5L13 11l3-3 2 2 1.5-1.5L13 3z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M19.5 4.5c-1.8-.3-4.6.4-6.9 2.7l-7.2 7.2 4.2 4.2 7.2-7.2c2.3-2.3 3-5.1 2.7-6.9zM4.3 15.5l-1.8 1.8 4.2 4.2 1.8-1.8-4.2-4.2z"/></svg>
       </button>
     </div>
   </div>
@@ -5291,8 +5291,11 @@
           lobbyHero.animate(_baseAnim, dt, t, stName === 'Sprint' ? 1.45 : (stName === 'Walk' ? 0.65 : (stName === 'Run' ? 1.15 : (stName.includes('Slide') ? 1.45 : 1.0))));
           const extL = lobbyHero.root.userData.extModel;
           if (extL && pc) {
-            if (typeof pc.bodyX === 'number') extL.rotation.x += pc.bodyX * 0.85;
-            if (typeof pc.bodyY === 'number') extL.position.y += pc.bodyY * 0.85;
+            const _baseYL = (typeof extL.userData.baseY === 'number') ? extL.userData.baseY : 0;
+            const _safeBXL = Math.max(-0.38, Math.min(0.38, (typeof pc.bodyX === 'number') ? pc.bodyX * 0.85 : 0));
+            const _safeBYL = Math.max(-0.42, Math.min(0.14, (typeof pc.bodyY === 'number') ? pc.bodyY * 0.85 : 0));
+            extL.rotation.x = _safeBXL;
+            extL.position.y = _baseYL + _safeBYL;
             if (typeof window._applyPoseStudioOverrides === 'function') window._applyPoseStudioOverrides(extL, pc, stName);
           }
           const wmL = lobbyHero.root.userData.weaponMount;
@@ -5435,8 +5438,11 @@
       if (state.alive && _psG && _extG && typeof _psG.sample === 'function') {
         const _pc = _psG.sample(_gKey, true);
         if (_pc) {
-          if (_pc.bodyX) _extG.rotation.x += _pc.bodyX;
-          if (_pc.bodyY) _extG.position.y += _pc.bodyY;
+          const _baseYG = (typeof _extG.userData.baseY === 'number') ? _extG.userData.baseY : 0;
+          const _safeBX = Math.max(-0.42, Math.min(0.42, (typeof _pc.bodyX === 'number') ? _pc.bodyX : 0));
+          const _safeBY = Math.max(-0.48, Math.min(0.16, (typeof _pc.bodyY === 'number') ? _pc.bodyY : 0));
+          _extG.rotation.x = THREE.MathUtils.lerp(_extG.rotation.x, _safeBX, Math.min(1, dt * 14));
+          _extG.position.y = THREE.MathUtils.lerp(_extG.position.y, _baseYG + _safeBY, Math.min(1, dt * 14));
           if (typeof window._applyPoseStudioOverrides === 'function') window._applyPoseStudioOverrides(_extG, _pc, _gKey);
         }
       }
@@ -6631,29 +6637,60 @@
   <!-- Medkit & Backpack HUD (In-Match) -->
 
   <!-- Free Fire Top-Right Weapon Bar (SVG Silhouettes, NOT text-only!) -->
-  <div id="ff-weapon-bar" style="display:none; position:fixed; top:10px; right:10px; z-index:265; flex-direction:column; gap:5px; align-items:flex-end; direction:ltr;">
-    <button type="button" class="ff-wp-slot" data-wp-idx="0" aria-label="Rifle" style="width:118px; height:42px; border-radius:9px; border:1.5px solid rgba(255,255,255,0.35); background:rgba(15,23,42,0.72); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 8px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4);">
-      <svg viewBox="0 0 80 28" width="68" height="22" fill="currentColor" style="pointer-events:none;">
-        <path d="M4 11h14l3-3h26l2 2h18v3h10v2H67v2H50l-3 2h-7l-2 7h-5l1-7h-6l-2 6h-5l1-6h-6l-2 4H6v-6l-2-1z"/>
+  <div id="ff-weapon-bar" style="display:none; position:fixed; top:10px; right:10px; z-index:280; flex-direction:column; gap:5px; align-items:flex-end; direction:ltr;">
+    <button type="button" class="ff-wp-slot" data-wp-idx="0" aria-label="Rifle" style="position:relative; width:152px; height:46px; border-radius:9px; border:1.5px solid rgba(255,255,255,0.4); background:linear-gradient(135deg,rgba(15,23,42,0.82),rgba(30,41,59,0.72)); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 9px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.45);">
+      <span style="position:absolute; top:2px; left:6px; font-size:0.58rem; font-weight:900; color:rgba(255,255,255,0.55); pointer-events:none;">1</span>
+      <svg viewBox="0 0 120 42" width="96" height="32" style="pointer-events:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,0.65));">
+        <!-- Tactical Rifle Silhouette (Free Fire style) -->
+        <polygon points="4,15 24,13 28,17 26,23 5,26" fill="#334155" stroke="#e2e8f0" stroke-width="0.9"/>
+        <rect x="26" y="13" width="44" height="10" rx="1.5" fill="#1e293b" stroke="#f8fafc" stroke-width="1"/>
+        <rect x="33" y="10" width="24" height="3" rx="0.8" fill="#64748b"/>
+        <rect x="40" y="6" width="12" height="4" rx="1" fill="#0f172a" stroke="#94a3b8" stroke-width="0.8"/>
+        <rect x="70" y="14" width="26" height="7" rx="1" fill="#475569" stroke="#e2e8f0" stroke-width="0.8"/>
+        <rect x="96" y="15.5" width="16" height="3.2" fill="#0f172a" stroke="#cbd5e1" stroke-width="0.7"/>
+        <rect x="112" y="14.5" width="5" height="5.2" rx="0.6" fill="#94a3b8"/>
+        <line x1="103" y1="15.5" x2="103" y2="11" stroke="#cbd5e1" stroke-width="1.3"/>
+        <path d="M51 23 L57 23 L60 36 L52 38 L48 27 Z" fill="#1e293b" stroke="#e2e8f0" stroke-width="0.9"/>
+        <path d="M36 23 L41 23 L36 35 L29 34 Z" fill="#334155" stroke="#e2e8f0" stroke-width="0.9"/>
+        <path d="M41 23 L49 23 L47 28 L42 28 Z" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+        <rect x="28" y="15" width="40" height="1.8" fill="rgba(255,255,255,0.28)"/>
       </svg>
-      <span class="ff-wp-ammo" style="font-size:0.74rem;font-weight:900;color:#fde047;">30</span>
+      <span class="ff-wp-ammo" style="font-size:0.74rem; font-weight:900; color:#fde047; white-space:nowrap;">30/30</span>
     </button>
     <div style="display:flex; gap:5px;">
-      <button type="button" class="ff-wp-slot" data-wp-idx="1" aria-label="Shotgun" style="width:80px; height:36px; border-radius:9px; border:1.5px solid rgba(255,255,255,0.28); background:rgba(15,23,42,0.68); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 6px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.35);">
-        <svg viewBox="0 0 80 26" width="50" height="18" fill="currentColor" style="pointer-events:none;">
-          <path d="M4 11h18l3-2h49v4H50l-2 3H30l-2-2h-5l-4 7h-6l2-6-11-1z"/>
+      <button type="button" class="ff-wp-slot" data-wp-idx="1" aria-label="Shotgun" style="position:relative; width:100px; height:40px; border-radius:9px; border:1.5px solid rgba(255,255,255,0.34); background:linear-gradient(135deg,rgba(15,23,42,0.80),rgba(30,41,59,0.68)); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 6px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+        <span style="position:absolute; top:2px; left:5px; font-size:0.54rem; font-weight:900; color:rgba(255,255,255,0.55); pointer-events:none;">2</span>
+        <svg viewBox="0 0 112 36" width="60" height="24" style="pointer-events:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,0.65));">
+          <!-- Pump Shotgun Silhouette -->
+          <polygon points="3,20 26,13 28,21 6,31" fill="#78350f" stroke="#f5d0a9" stroke-width="0.9"/>
+          <rect x="26" y="12" width="28" height="9" rx="1.5" fill="#1e293b" stroke="#f8fafc" stroke-width="1"/>
+          <rect x="54" y="13" width="54" height="3.8" fill="#334155" stroke="#e2e8f0" stroke-width="0.8"/>
+          <rect x="54" y="17.6" width="44" height="2.6" fill="#0f172a" stroke="#94a3b8" stroke-width="0.6"/>
+          <rect x="64" y="16.5" width="22" height="6.2" rx="1.5" fill="#92400e" stroke="#fde68a" stroke-width="0.8"/>
+          <path d="M35 21 L44 21 L42 26 L36 26 Z" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+          <rect x="28" y="14" width="24" height="1.5" fill="rgba(255,255,255,0.3)"/>
         </svg>
-        <span class="ff-wp-ammo" style="font-size:0.68rem;font-weight:900;color:#fb923c;">8</span>
+        <span class="ff-wp-ammo" style="font-size:0.66rem; font-weight:900; color:#fb923c; white-space:nowrap;">8/8</span>
       </button>
-      <button type="button" class="ff-wp-slot" data-wp-idx="2" aria-label="Pistol" style="width:72px; height:36px; border-radius:9px; border:1.5px solid rgba(255,255,255,0.28); background:rgba(15,23,42,0.68); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 6px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.35);">
-        <svg viewBox="0 0 56 30" width="38" height="20" fill="currentColor" style="pointer-events:none;">
-          <path d="M10 6h36v6h-5l-2 2H26l-2 12h-7l2-11h-6V12h-3z"/>
+      <button type="button" class="ff-wp-slot" data-wp-idx="2" aria-label="Pistol" style="position:relative; width:84px; height:40px; border-radius:9px; border:1.5px solid rgba(255,255,255,0.34); background:linear-gradient(135deg,rgba(15,23,42,0.80),rgba(30,41,59,0.68)); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 6px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+        <span style="position:absolute; top:2px; left:5px; font-size:0.54rem; font-weight:900; color:rgba(255,255,255,0.55); pointer-events:none;">3</span>
+        <svg viewBox="0 0 68 42" width="42" height="26" style="pointer-events:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,0.65));">
+          <!-- Heavy Pistol Silhouette -->
+          <rect x="10" y="7" width="48" height="10" rx="1.5" fill="#475569" stroke="#f8fafc" stroke-width="1.1"/>
+          <rect x="12" y="9" width="38" height="2" fill="rgba(255,255,255,0.35)"/>
+          <line x1="15" y1="8" x2="15" y2="16" stroke="#0f172a" stroke-width="1.2"/>
+          <line x1="19" y1="8" x2="19" y2="16" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="52" y="4.5" width="3" height="2.6" fill="#cbd5e1"/>
+          <rect x="12" y="17" width="40" height="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="0.8"/>
+          <path d="M14 21.5 L28 21.5 L24 38 L10 37 Z" fill="#0f172a" stroke="#e2e8f0" stroke-width="1"/>
+          <path d="M27 21.5 L39 21.5 L36 28 L26 28 Z" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+          <line x1="32" y1="22" x2="30" y2="26.5" stroke="#facc15" stroke-width="1.4"/>
         </svg>
-        <span class="ff-wp-ammo" style="font-size:0.68rem;font-weight:900;color:#fef08a;">12</span>
+        <span class="ff-wp-ammo" style="font-size:0.66rem; font-weight:900; color:#fef08a; white-space:nowrap;">12/12</span>
       </button>
     </div>
   </div>
-  <div id="cs-med-bar" style="display:none; position:fixed; left:12px; top:48%; z-index:260; gap:6px; flex-direction:column; align-items:flex-start; direction:rtl;">
+  <div id="cs-med-bar" style="display:none; position:fixed; left:12px; top:38%; z-index:260; gap:6px; flex-direction:column; align-items:flex-start; direction:rtl;">
     <button id="cs-use-med-btn" type="button" style="background:rgba(15,23,42,0.88); border:1.5px solid #22c55e; color:#86efac; border-radius:12px; padding:7px 11px; font-weight:900; font-size:0.78rem; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,0.4);">➕ إسعاف (<span id="cs-med-count">2</span>)</button>
     <button id="cs-bag-btn" type="button" style="background:rgba(15,23,42,0.88); border:1.5px solid #facc15; color:#fde047; border-radius:12px; padding:7px 10px; font-weight:900; font-size:0.78rem; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,0.4);">🎒</button>
   </div>
@@ -6682,7 +6719,7 @@
       <div style="margin-top:8px; font-size:0.68rem; color:#94a3b8; text-align:center;">اختصار: [H] علاج • [B] الحقيبة • عند إلقائها يلتقطها صديقك تلقائياً</div>
     </div>
   </div>
-  <div id="cs-hud-cash" style="display:none; position:fixed; top:112px; right:12px; z-index:260; background:rgba(15,23,42,0.82); border:1px solid rgba(34,197,94,0.55); color:#86efac; font-weight:900; font-size:0.84rem; padding:4px 10px; border-radius:10px; pointer-events:none;">$500</div>
+  <div id="cs-hud-cash" style="display:none; position:fixed; top:106px; right:10px; z-index:260; background:rgba(15,23,42,0.82); border:1px solid rgba(34,197,94,0.55); color:#86efac; font-weight:900; font-size:0.84rem; padding:4px 10px; border-radius:10px; pointer-events:none;">$500</div>
 
 </body>
 
@@ -7397,7 +7434,7 @@
       btn.style.opacity = (owned || editing) ? '1' : '0.45';
       btn.style.boxShadow = active ? '0 0 12px rgba(250,204,21,0.45)' : '0 4px 12px rgba(0,0,0,0.35)';
       if (ammoEl && typeof state !== 'undefined' && state.ammo) {
-        ammoEl.textContent = owned ? String(state.ammo[idx] ?? 0) : '🔒';
+        const _mag = (typeof getEffectiveWeaponStats === 'function' && getEffectiveWeaponStats(idx)) ? getEffectiveWeaponStats(idx).mag : (idx === 0 ? 30 : (idx === 1 ? 8 : 12)); ammoEl.textContent = owned ? ((state.ammo[idx] ?? 0) + '/' + _mag) : '🔒';
       }
     });
   }
