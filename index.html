@@ -1097,6 +1097,68 @@
       .arsenal-list-col { flex: 1.25; min-width: 0; }
       .arsenal-grid-ff { max-height: 58dvh; }
     }
+  
+    /* === Free Fire Style Top Weapon Bar (Icons Only) === */
+    .weapon-strip {
+      position: fixed !important;
+      top: 52px !important;
+      right: 12px !important;
+      left: auto !important;
+      bottom: auto !important;
+      display: flex !important;
+      gap: 6px !important;
+      z-index: 16 !important;
+      pointer-events: auto !important;
+      background: transparent !important;
+    }
+    .wp-chip {
+      width: 78px !important;
+      height: 38px !important;
+      padding: 4px 6px !important;
+      border-radius: 6px !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+      background: rgba(10, 9, 13, 0.72) !important;
+      color: #fff !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      position: relative !important;
+      cursor: pointer !important;
+      backdrop-filter: blur(6px) !important;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s !important;
+    }
+    .wp-chip.active {
+      border-color: #ffae00 !important;
+      background: rgba(255, 174, 0, 0.22) !important;
+      box-shadow: 0 0 10px rgba(255, 174, 0, 0.45) !important;
+    }
+    .wp-chip svg {
+      width: 60px;
+      height: 22px;
+      fill: #ffffff;
+      pointer-events: none;
+    }
+    .wp-chip .wp-slot-ammo {
+      position: absolute;
+      bottom: 1px;
+      right: 4px;
+      font-size: 9px;
+      font-weight: 900;
+      color: #fde68a;
+      line-height: 1;
+      direction: ltr;
+      pointer-events: none;
+    }
+    .hud-bottom {
+      padding: 5px 10px !important;
+      gap: 0 !important;
+    }
+    @media (max-height: 520px) {
+      .weapon-strip { top: 44px !important; right: 10px !important; gap: 5px !important; }
+      .wp-chip { width: 66px !important; height: 32px !important; }
+      .wp-chip svg { width: 50px; height: 18px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1387,10 +1449,19 @@
           <div id="weapon-name-hud" class="ammo-sub">رشاش آلي</div>
         </div>
       </div>
-      <div class="weapon-strip">
-        <button class="wp-chip active" data-wp="0" type="button" id="wp-chip-0">1 رشاش</button>
-        <button class="wp-chip" data-wp="1" type="button" id="wp-chip-1">2 شوتغن</button>
-        <button class="wp-chip" data-wp="2" type="button" id="wp-chip-2">3 مسدس</button>
+      <div class="weapon-strip" id="ff-weapon-strip">
+        <button class="wp-chip active" data-wp="0" type="button" id="wp-chip-0" aria-label="Primary Weapon">
+          <svg viewBox="0 0 100 32"><path d="M5,14 L18,14 L22,10 L62,10 L65,13 L95,13 L95,16 L68,16 L66,18 L52,18 L48,28 L42,28 L45,18 L34,18 L31,26 L26,26 L28,18 L18,18 L14,22 L5,22 Z"/></svg>
+          <span class="wp-slot-ammo" id="wp-ammo-0">30</span>
+        </button>
+        <button class="wp-chip" data-wp="1" type="button" id="wp-chip-1" aria-label="Shotgun">
+          <svg viewBox="0 0 100 32"><path d="M4,18 L18,14 L42,14 L44,12 L94,12 L94,15 L56,15 L55,18 L38,18 L24,20 L12,26 L4,24 Z"/></svg>
+          <span class="wp-slot-ammo" id="wp-ammo-1">8</span>
+        </button>
+        <button class="wp-chip" data-wp="2" type="button" id="wp-chip-2" aria-label="Pistol">
+          <svg viewBox="0 0 100 32"><path d="M28,10 L70,10 L70,16 L46,16 L43,27 L34,27 L37,16 L28,16 Z"/></svg>
+          <span class="wp-slot-ammo" id="wp-ammo-2">12</span>
+        </button>
       </div>
     </div>
   </div>
@@ -2089,7 +2160,7 @@
       $('th-deaths').textContent = t.thDeaths;
       $('rematch-btn').textContent = t.rematch;
       $('back-lobby-btn').textContent = t.backLobby;
-      for (let i = 0; i < 3; i++) $('wp-chip-' + i).textContent = t.wp[i];
+      for (let i = 0; i < 3; i++) { const ae = $('wp-ammo-' + i); if (ae && state.ammo) ae.textContent = state.ammo[i]; }
 
       if ($('lobby-arsenal-btn')) $('lobby-arsenal-btn').textContent = prefs.lang === 'en' ? '🔫 Weapons' : '🔫 الأسلحة';
       if ($('arsenal-title')) $('arsenal-title').textContent = prefs.lang === 'en' ? '🔫 Weapons & Skins (29)' : '🔫 الأسلحة والسكنات (29)';
@@ -3190,19 +3261,6 @@
           fx.spine.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(up, -fx.twist));
         }
 
-        root.userData.armsPosed = !!(fx.R && fx.L && !dead);
-        if (root.userData.armsPosed) {
-          const pitch = isLocal && state.inMatch ? -state.pitch * 0.65 : 0;
-          const drop = state0 === 'Reload' ? -0.42 : 0;
-          const dir = (x, y, z) => new THREE.Vector3(x, y + drop, z).normalize().applyAxisAngle(new THREE.Vector3(1, 0, 0), pitch).applyQuaternion(rq);
-          // Right arm tucked in close (shoulder/elbow bend holding the grip)
-          aimBone(fx.R.parent.parent, fx.R.parent, dir(-0.18, -0.68, 0.42));
-          aimBone(fx.R.parent, fx.R, dir(0.08, 0.22, 0.96));
-          // Left arm reaching forward and slightly across to cradle the handguard
-          aimBone(fx.L.parent.parent, fx.L.parent, dir(-0.22, -0.48, 0.82));
-          aimBone(fx.L.parent, fx.L, dir(-0.55, 0.28, 0.78));
-        }
-
         // plant the lowest point on the floor
         if (fx.feet.length && base !== 'Jump') {
           root.updateMatrixWorld(true);
@@ -3212,6 +3270,7 @@
           const floor = root.getWorldPosition(v).y;
           model.position.y -= low - floor - (fx.toe ? 0.035 : 0.1);
         }
+        holdWeapon(root, fx, dt, state0);
       }
 
       function animateBase(animState, dt, t, speedRatio = 1.0) {
@@ -3708,6 +3767,7 @@
         avatar.hitMesh.userData.targetId = id;
         r = { id, name: name || 'Player', color: color || '#dc2626', avatar, targetPos: new THREE.Vector3(), targetYaw: 0, hp: MAX_HP, alive: true, kills: 0, deaths: 0, animState: 'Idle' };
         state.remotes.set(id, r);
+        r.weapon = 0; equipWeapon(avatar.root, 0);
         updatePlayersCount();
       } else if (name && r.name !== name) {
         r.name = name;
@@ -3735,6 +3795,8 @@
         r.targetPos.set(msg.x, msg.y, msg.z);
         r.targetYaw = msg.yaw;
         r.hp = msg.hp; r.alive = msg.alive; r.kills = msg.kills || 0; r.deaths = msg.deaths || 0; r.animState = msg.anim || 'Idle';
+        r.pitch = msg.pitch || 0;
+        if (msg.wp !== undefined && msg.wp !== r.weapon) { r.weapon = msg.wp; equipWeapon(r.avatar.root, msg.wp); }
         r.avatar.label.update(r.name, r.hp, r.color);
       } else if (msg.type === 'shot' && msg.id !== state.myId) {
         const sr = state.remotes.get(msg.id); if (sr) sr.lastShotAt = performance.now();
@@ -3919,100 +3981,166 @@
       }
     }
 
-    async function equipHeroWeaponVisual(slotIdx) {
-      if (!lobbyHero || !lobbyHero.root) return;
-      const w = WEAPONS[slotIdx] || WEAPONS[0];
-      const slotId = w.id;
-      const fileName = (prefs.skins && prefs.skins[slotId]) || (WEAPON_SKINS[slotId] && WEAPON_SKINS[slotId][0].id);
-      const g = (fileName && await ensureWeaponSkinLoaded(fileName)) || loadedAssets.weaponGltfs[slotId];
+    /* ===== حمل السلاح: السلاح عند الكتف، واليدان تصلان إليه (IK) =====
+       r = اليد اليمنى ، l = اليسرى : [الارتفاع, الطول] كنسبة من حجم السلاح (0 = المنتصف، + = نحو الفوهة) */
+    const GRIPS = {
+      rifle:   { r: [-0.22, -0.18], l: [-0.08, 0.15] },
+      shotgun: { r: [-0.18, -0.22], l: [-0.10, 0.16] },
+      pistol:  { r: [-0.20, -0.28], l: [-0.32, -0.24] },
+      'Bullpup.glb': { r: [-0.25, 0.0], l: [-0.15, 0.28] },
+      'low-poly_aug_a3m1.glb': { r: [-0.22, 0.0], l: [-0.12, 0.25] },
+      'low-poly_fn_p90.glb': { r: [-0.15, 0.0], l: [-0.15, 0.22] }
+    };
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const wPos = (o) => o.getWorldPosition(V(0, 0, 0));
+    const wQuat = (o) => o.getWorldQuaternion(new THREE.Quaternion());
+    function turnBone(bone, delta) {
+      bone.quaternion.copy(wQuat(bone.parent).invert().multiply(delta.multiply(wQuat(bone))));
+      bone.updateWorldMatrix(false, true);
+    }
+    const aimAt = (bone, child, target) => turnBone(bone, new THREE.Quaternion().setFromUnitVectors(
+      wPos(child).sub(wPos(bone)).normalize(), target.clone().sub(wPos(bone)).normalize()));
+    function basis(f, side) {
+      const x = f.clone().normalize();
+      const y = side.clone().addScaledVector(x, -side.dot(x)).normalize();
+      return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
+    }
 
-      if ((!lobbyHero.root.userData.rightHandBone || !lobbyHero.root.userData.leftHandBone) && lobbyHero.root.userData.extModel) {
-        let foundR = lobbyHero.root.userData.rightHandBone || null;
-        let foundL = lobbyHero.root.userData.leftHandBone || null;
-        const candR = [], candL = [];
-        lobbyHero.root.userData.extModel.traverse(n => {
-          if (n.isMesh || n.isSkinnedMesh) return;
-          const nm = String(n.name || '').toLowerCase();
-          const isFinger = nm.includes('thumb') || nm.includes('index') || nm.includes('middle') || nm.includes('ring') || nm.includes('pinky') || nm.includes('metacarpal') || nm.includes('weapon') || nm.includes('socket');
-          if (isFinger) return;
-          const isHand = nm.includes('hand') || nm.includes('wrist');
-          if (!isHand) return;
-          const score = (n.isBone ? 10 : 0) + (nm.includes('hand') ? 4 : 0) + (nm.length < 22 ? 2 : 0);
-          if (/(right|_r|\.r|hand_r|r_hand|handr|wrist_r|r_wrist)/.test(nm)) candR.push({ n, score });
-          if (/(left|_l|\.l|hand_l|l_hand|handl|wrist_l|l_wrist)/.test(nm)) candL.push({ n, score });
-        });
-        candR.sort((a, b) => b.score - a.score);
-        candL.sort((a, b) => b.score - a.score);
-        if (!foundR && candR.length) foundR = candR[0].n;
-        if (!foundL && candL.length) foundL = candL[0].n;
-        lobbyHero.root.userData.rightHandBone = foundR;
-        lobbyHero.root.userData.leftHandBone = foundL;
-      }
-      if (!lobbyHero.root.userData.weaponMount || lobbyHero.root.userData.weaponMount.parent !== lobbyHero.root) {
-        if (lobbyHero.root.userData.weaponMount && lobbyHero.root.userData.weaponMount.parent) {
-          lobbyHero.root.userData.weaponMount.parent.remove(lobbyHero.root.userData.weaponMount);
-        }
-        const mount = new THREE.Group();
-        mount.name = 'HeroWeaponMount';
-        lobbyHero.root.add(mount);
-        mount.position.set(0.24, 1.14, 0.32);
-        mount.rotation.set(0, 0, 0);
-        lobbyHero.root.userData.weaponMount = mount;
-      }
+    function solveArm(hand, grip, f, side, isRight, pole, k) {
+      const fore = hand.parent, upper = fore.parent;
+      const fingers = [];
+      hand.traverse(n => {
+        if (n === hand || !/index|middle|ring|pinky|little/i.test(n.name)) return;
+        n.userData.rest = n.userData.rest || n.quaternion.clone();
+        n.quaternion.copy(n.userData.rest);
+        fingers.push(n);
+      });
+      const palm = (isRight ? side.clone().cross(f) : f.clone().cross(side)).normalize();
+      const target = grip.clone().addScaledVector(f.clone().normalize(), -0.07 * k).addScaledVector(palm, -0.025 * k);
 
-      const mount = lobbyHero.root.userData.weaponMount;
-      while (mount.children.length > 0) mount.remove(mount.children[0]);
+      const S = wPos(upper), a = S.distanceTo(wPos(fore)), b = wPos(fore).distanceTo(wPos(hand));
+      const to = target.clone().sub(S);
+      const d = Math.max(Math.abs(a - b) + 0.001, Math.min(a + b - 0.001, to.length()));
+      to.normalize();
+      const cos = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d)));
+      const bend = pole.clone().addScaledVector(to, -pole.dot(to)).normalize();
+      aimAt(upper, fore, S.clone().addScaledVector(to, a * cos).addScaledVector(bend, a * Math.sqrt(1 - cos * cos)));
+      aimAt(fore, hand, target);
+
+      const find = (re) => fingers.find(n => re.test(n.name));
+      const mid = find(/middle/i) || find(/index/i), idx = find(/index/i), pk = find(/pinky|little/i) || find(/ring/i);
+      if (!mid) return;
+      hand.updateWorldMatrix(true, true);
+      const curF = wPos(mid).sub(wPos(hand));
+      if (idx && pk) turnBone(hand, basis(f, side).multiply(basis(curF, wPos(idx).sub(wPos(pk))).invert()));
+      else turnBone(hand, new THREE.Quaternion().setFromUnitVectors(curF.normalize(), f.clone().normalize()));
+      const axis = f.clone().cross(palm).normalize();
+      fingers.forEach(n => {
+        const angle = isRight && /index/i.test(n.name) ? 0.3 : 0.75;
+        turnBone(n, new THREE.Quaternion().setFromAxisAngle(axis, angle));
+      });
+    }
+
+    function holdWeapon(root, fx, dt, anim) {
+      const mount = root.userData.weaponMount;
+      if (!mount) return;
+      mount.visible = anim !== 'Death';
+      if (anim === 'Death') return;
+      if (!fx.R || !fx.L) { mount.position.set(-0.2, 1.15, 0.35); return; }
+      root.updateMatrixWorld(true);
+      const u = mount.userData, ud = root.userData;
+      const pistol = u.slot === 'pistol', reload = anim === 'Reload';
+      const aim = !reload && !!ud.aiming;
+      const pitch = aim ? (ud.aimPitch || 0) : 0;
+      const shoulder = fx.R.parent.parent;
+      const k = (wPos(shoulder).distanceTo(wPos(fx.R.parent)) + wPos(fx.R.parent).distanceTo(wPos(fx.R))) / 0.6;
+
+      const off = aim ? (pistol ? V(0.18, -0.06, 0.46) : V(0.10, -0.07, 0.34))
+                      : (pistol ? V(0.14, -0.24, 0.32) : V(0.13, -0.21, 0.30));
+      off.multiplyScalar(k).applyAxisAngle(V(1, 0, 0), pitch);
+      const rot = reload ? new THREE.Euler(-0.3, 0.35, -0.5, 'YXZ')
+        : aim ? new THREE.Euler(pitch, 0, 0, 'YXZ')
+        : anim === 'Run' ? new THREE.Euler(0.3, 0.42, 0, 'YXZ')
+        : new THREE.Euler(0.22, 0.22, 0, 'YXZ');
+      const q = new THREE.Quaternion().setFromEuler(rot);
+      const t = Math.min(1, dt * 14);
+      if (!u.off) { u.off = off.clone(); u.q = q.clone(); }
+      u.off.lerp(off, t); u.q.slerp(q, t);
+
+      mount.position.copy(root.worldToLocal(wPos(shoulder))).add(u.off);
+      if (ud.recoil) mount.position.z -= 0.05;
+      mount.quaternion.copy(u.q);
+      mount.updateWorldMatrix(true, false);
+
+      const g = GRIPS[u.file] || GRIPS[u.slot] || GRIPS.rifle;
+      const point = (p) => mount.localToWorld(V(0, p[0] * u.H, p[1] * u.L));
+      const mq = wQuat(mount), rq = wQuat(root);
+      const dir = (x, y, z) => V(x, y, z).normalize().applyQuaternion(mq);
+      // إذا كانت اليد اليسرى لا تصل، اسحب السلاح نحوها
+      const ls = wPos(fx.L.parent.parent), lp = point(g.l);
+      const over = lp.distanceTo(ls) - 0.62 * k;
+      if (over > 0) {
+        const p = wPos(mount).add(ls.sub(lp).setLength(over));
+        mount.position.copy(root.worldToLocal(p));
+        mount.updateWorldMatrix(true, false);
+      }
+      solveArm(fx.R, point(g.r), dir(0.2, -0.15, 1), dir(0, 1, 0.15), true, V(-0.7, -1, -0.3).applyQuaternion(rq), k);
+      solveArm(fx.L, point(g.l),
+        pistol ? dir(-0.5, -0.1, 0.85) : dir(-1, 0.15, 0.4),
+        pistol ? dir(0, 1, 0.1) : dir(0, 0.1, 1), false, V(0.5, -1, 0.1).applyQuaternion(rq), k);
+    }
+
+    async function equipWeapon(root, slotIdx, fileName, attachment) {
+      if (!root.userData.extModel) return;
+      const w = WEAPONS[slotIdx] || WEAPONS[0], slot = w.id;
+      fileName = fileName || (WEAPON_SKINS[slot] && WEAPON_SKINS[slot][0].id);
+      const token = root.userData.equipToken = (root.userData.equipToken || 0) + 1;
+      const g = (fileName && await ensureWeaponSkinLoaded(fileName)) || loadedAssets.weaponGltfs[slot];
+      const ag = attachment && attachment !== 'none' ? await ensureWeaponSkinLoaded(attachment) : null;
+      if (token !== root.userData.equipToken) return;
+
+      let mount = root.userData.weaponMount;
+      if (!mount || mount.parent !== root) {
+        mount = new THREE.Group(); mount.name = 'HeroWeaponMount';
+        root.add(mount); root.userData.weaponMount = mount;
+      }
+      while (mount.children.length) mount.remove(mount.children[0]);
+
+      let mesh;
       if (g && g.scene) {
-        const mesh = normalizeWeaponMesh(g.scene, slotId);
-        const wb = new THREE.Box3().setFromObject(mesh);
-        const ws = new THREE.Vector3();
-        wb.getSize(ws);
-        // Align longest axis strictly forward along +Z (handles X-, Y-vertical, and Z-exported GLBs)
-        const maxLen = Math.max(ws.x, ws.y, ws.z, 0.001);
-        if (ws.y > ws.x && ws.y > ws.z) {
-          mesh.rotation.x = Math.PI / 2;
-        } else if (ws.x > ws.z) {
-          mesh.rotation.y = -Math.PI / 2;
-        } else {
-          mesh.rotation.y = Math.PI;
-        }
-        mesh.position.set(0, 0.02, maxLen * 0.12);
-        mount.add(mesh);
+        mesh = normalizeWeaponMesh(g.scene, slot);
+        const s = new THREE.Box3().setFromObject(mesh).getSize(V(0, 0, 0));
+        if (s.y > s.x && s.y > s.z) mesh.rotation.x = Math.PI / 2;
+        else if (s.x > s.z) mesh.rotation.y = -Math.PI / 2;
+        else mesh.rotation.y = Math.PI;
       } else {
-        // Guaranteed crisp 3D weapon silhouette so the hero is NEVER empty-handed
-        const fb = new THREE.Group();
-        const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.55 });
-        const accMat = new THREE.MeshStandardMaterial({ color: w.color || 0xf59e0b, roughness: 0.4, metalness: 0.35 });
-        const len = slotId === 'pistol' ? 0.38 : (slotId === 'shotgun' ? 0.78 : 0.88);
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, len), darkMat);
-        body.position.set(0, 0, len * 0.25);
-        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len * 0.55, 8), accMat);
-        barrel.rotation.x = Math.PI / 2;
-        barrel.position.set(0, 0.03, len * 0.65);
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.07), darkMat);
-        grip.position.set(0, -0.10, -0.02);
-        grip.rotation.x = 0.22;
-        fb.add(body, barrel, grip);
-        mount.add(fb);
+        const len = slot === 'pistol' ? 0.38 : 0.85;
+        const mat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.55 });
+        mesh = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, len), mat);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.07), mat);
+        grip.position.set(0, -0.1, -len * 0.2);
+        mesh.add(body, grip);
       }
-      if (prefs.attachment && prefs.attachment !== 'none') {
-        const ag = await ensureWeaponSkinLoaded(prefs.attachment);
-        if (ag && ag.scene) {
-          const amInner = ag.scene.clone(true);
-          const am = new THREE.Group();
-          am.add(amInner);
-          am.updateMatrixWorld(true);
-          const ab = new THREE.Box3().setFromObject(am);
-          const asz = new THREE.Vector3(); ab.getSize(asz);
-          const maxA = Math.max(asz.x, asz.y, asz.z, 0.0001);
-          const targetA = prefs.attachment === 'Scope.glb' ? 0.24 : (prefs.attachment === 'Bayonet.glb' ? 0.28 : 0.26);
-          am.scale.setScalar(targetA / maxA);
-          if (prefs.attachment === 'Scope.glb') am.position.set(0, 0.10, -0.02);
-          else if (prefs.attachment === 'Bayonet.glb') am.position.set(0, -0.01, 0.36);
-          else am.position.set(0, -0.08, 0.18);
-          mount.add(am);
-        }
+      const size = new THREE.Box3().setFromObject(mesh).getSize(V(0, 0, 0));
+      Object.assign(mount.userData, { slot, file: fileName, L: size.z, H: size.y });
+      mount.add(mesh);
+
+      if (ag && ag.scene) {
+        const am = new THREE.Group(); am.add(ag.scene.clone(true));
+        const a = new THREE.Box3().setFromObject(am).getSize(V(0, 0, 0));
+        am.scale.setScalar((attachment === 'Scope.glb' ? 0.24 : 0.27) / Math.max(a.x, a.y, a.z, 0.0001));
+        if (attachment === 'Scope.glb') am.position.set(0, 0.08, -0.12);
+        else if (attachment === 'Bayonet.glb') am.position.set(0, -0.03, 0.25);
+        else am.position.set(0, -0.1, 0.07);
+        mount.add(am);
       }
+    }
+
+    function equipHeroWeaponVisual(slotIdx) {
+      if (!lobbyHero || !lobbyHero.root) return;
+      const slot = (WEAPONS[slotIdx] || WEAPONS[0]).id;
+      return equipWeapon(lobbyHero.root, slotIdx, prefs.skins && prefs.skins[slot], prefs.attachment);
     }
 
     /* === Interactive 360° 3D Weapon Armory Viewer === */
@@ -4591,6 +4719,7 @@
       $('weapon-name-hud').textContent = t.wpNames[state.weaponIdx];
       $('kd-kills').textContent = state.kills;
       $('kd-deaths').textContent = state.deaths;
+      for (let i = 0; i < 3; i++) { const ae = $('wp-ammo-' + i); if (ae) ae.textContent = state.ammo[i]; }
     }
 
     function toggleFullscreen() {
@@ -5066,96 +5195,15 @@
         }
       }
 
-      const _handWorldTmp = new THREE.Vector3();
-      const _leftHandWorldTmp = new THREE.Vector3();
-      const syncWeaponToHand = (wm, root, pitchRad, kickZ, isSliding, isCrouching) => {
-        if (!wm || !root) return;
-        const hbR = root.userData.rightHandBone;
-        const hbL = root.userData.leftHandBone;
-        if (hbR && root.userData.armsPosed) {
-          root.updateMatrixWorld(true);
-          const pR = root.worldToLocal(hbR.getWorldPosition(_handWorldTmp));
-          wm.position.copy(pR);
-          wm.position.y += 0.03;
-          wm.position.z += 0.06 + kickZ;
-          if (hbL) {
-            const pL = root.worldToLocal(hbL.getWorldPosition(_leftHandWorldTmp));
-            const dx = pL.x - pR.x;
-            const dy = pL.y - pR.y;
-            const dz = pL.z - pR.z;
-            const horiz = Math.hypot(dx, dz);
-            if (horiz > 0.06) {
-              const aimYaw = Math.max(-0.55, Math.min(0.55, Math.atan2(dx, Math.max(0.08, dz))));
-              const aimPitch = Math.max(-0.55, Math.min(0.55, -Math.atan2(dy, horiz)));
-              wm.rotation.set(aimPitch, aimYaw, 0);
-              return;
-            }
-          }
-          wm.rotation.set(-pitchRad * 0.65, 0, 0);
-          return;
-        }
-        if (hbR) {
-          root.updateMatrixWorld(true);
-          hbR.getWorldPosition(_handWorldTmp);
-          root.worldToLocal(_handWorldTmp);
-          const rx = Math.max(-0.62, Math.min(0.62, _handWorldTmp.x));
-          const ry = Math.max(0.35, Math.min(1.80, _handWorldTmp.y));
-          const rz = Math.max(-0.15, Math.min(0.85, _handWorldTmp.z + kickZ));
-          if (hbL) {
-            hbL.getWorldPosition(_leftHandWorldTmp);
-            root.worldToLocal(_leftHandWorldTmp);
-            const lx = Math.max(-0.62, Math.min(0.62, _leftHandWorldTmp.x));
-            const ly = Math.max(0.35, Math.min(1.80, _leftHandWorldTmp.y));
-            const lz = Math.max(-0.15, Math.min(0.95, _leftHandWorldTmp.z + kickZ));
-            const dx = lx - rx, dy = ly - ry, dz = lz - rz;
-            const dist = Math.hypot(dx, dy, dz);
-            // Only blend between both hands when both are raised & forward (never across knees/hips in A-pose)
-            const handsReady = ry > 0.72 && ly > 0.72 && Math.max(rz, lz) > 0.06;
-            if (handsReady && dist > 0.14 && dist < 0.88) {
-              wm.position.set(
-                rx * 0.72 + lx * 0.28,
-                ry * 0.72 + ly * 0.28,
-                rz * 0.72 + lz * 0.28
-              );
-              const horiz = Math.hypot(dx, dz);
-              // Point barrel from right hand straight through left hand (clamped so it never flips backward)
-              const yaw = Math.max(-0.65, Math.min(0.65, Math.atan2(dx, Math.max(0.08, dz))));
-              const pitch = Math.max(-0.55, Math.min(0.55, -Math.atan2(dy, Math.max(0.08, horiz))));
-              wm.rotation.set(pitch, yaw, 0);
-            } else {
-              const _minY = isSliding ? 0.56 : (isCrouching ? 0.84 : 1.05);
-              if (ry >= _minY) {
-                wm.position.set(rx, ry, rz + 0.08);
-              } else {
-                const _readyY = isSliding ? 0.62 : (isCrouching ? 0.94 : 1.24);
-                wm.position.set(0.24, _readyY, 0.36 + kickZ);
-              }
-              wm.rotation.set(Math.max(-0.55, Math.min(0.55, -pitchRad * 0.65)), 0, 0);
-            }
-          } else {
-            const _minY = isSliding ? 0.56 : (isCrouching ? 0.84 : 1.05);
-            if (ry >= _minY) {
-              wm.position.set(rx, ry, rz + 0.08);
-            } else {
-              const _readyY = isSliding ? 0.62 : (isCrouching ? 0.94 : 1.24);
-              wm.position.set(0.24, _readyY, 0.36 + kickZ);
-            }
-            wm.rotation.set(Math.max(-0.55, Math.min(0.55, -pitchRad * 0.65)), 0, 0);
-          }
-        } else {
-          const baseY = isSliding ? 0.54 : (isCrouching ? 0.88 : 1.24);
-          wm.position.set(0.22, baseY, 0.38 + kickZ);
-        }
-        if (!hbR || !hbL) wm.rotation.set(Math.max(-0.55, Math.min(0.55, -pitchRad * 0.65)), 0, 0);
-      };
       if (!state.inMatch) {
         // Free Fire / PUBG style live lobby character showcase!
         lobbyHero.root.rotation.y = Math.sin(t * 0.55) * 0.35;
+        lobbyHero.root.userData.aiming = false; lobbyHero.root.userData.recoil = false;
         lobbyHero.animate('Idle', dt, t);
         const wmL = lobbyHero.root.userData.weaponMount;
-        if (wmL) { wmL.visible = true; syncWeaponToHand(wmL, lobbyHero.root, 0, 0, false, false); }
-        camera.position.set(0.32, 1.32, 18.25);
-        camera.lookAt(0.0, 0.96, 14.5);
+        if (wmL) wmL.visible = true;
+        camera.position.set(0.32, 1.38, 16.0);
+        camera.lookAt(0.0, 1.0, 14.5);
         renderer.render(scene, camera);
         return;
       }
@@ -5263,20 +5311,23 @@
       const targetEye = state.sliding ? 0.95 : (state.crouching ? 1.25 : 1.72);
       state._eyeH = THREE.MathUtils.lerp(state._eyeH, targetEye, Math.min(1, dt * 14));
 
-      // Place your visible 3D character at your position, facing where you aim
+      // Place your visible 3D character at your position; only rotate body when moving, firing, or aiming (free-look while idle)
       lobbyHero.root.visible = true;
       lobbyHero.root.position.set(state.pos.x, state.pos.y, state.pos.z);
-      lobbyHero.root.rotation.y = state.yaw + Math.PI;
       const moveMagLocal = Math.min(1.2, Math.hypot((state.keys.KeyD||state.keys.ArrowRight?1:0)-(state.keys.KeyA||state.keys.ArrowLeft?1:0)+state.moveJoy.x, (state.keys.KeyS||state.keys.ArrowDown?1:0)-(state.keys.KeyW||state.keys.ArrowUp?1:0)+state.moveJoy.y));
+      if (state.alive && (moveMagLocal > 0.1 || state.firing || state.aiming || state.sliding)) {
+        const targetRotY = state.yaw + Math.PI;
+        const dRot = Math.atan2(Math.sin(targetRotY - lobbyHero.root.rotation.y), Math.cos(targetRotY - lobbyHero.root.rotation.y));
+        lobbyHero.root.rotation.y += dRot * Math.min(1, dt * 16);
+      }
       const localSpeedRatio = state.sliding ? 1.55 : (state.crouching ? 0.62 : Math.max(0.35, moveMagLocal));
       if (state.alive && state.animState === 'Death') state.animState = 'Idle';
+      Object.assign(lobbyHero.root.userData, { aiming: state.aiming || state.firing || now - state.lastShot < 600, aimPitch: -state.pitch, recoil: now - state.lastShot < 110 });
       lobbyHero.animate(state.alive ? state.animState : 'Death', dt, t, localSpeedRatio);
       // Keep hero weapon firmly anchored in right-hand pose (never floating into the sky)
       const wm = lobbyHero.root.userData.weaponMount;
       if (wm) {
         wm.visible = state.alive;
-        const kick = (now - state.lastShot < 110) ? -0.06 : 0;
-        syncWeaponToHand(wm, lobbyHero.root, state.pitch, kick, state.sliding, state.crouching);
       }
 
       // Camera trails behind right shoulder so your character & crosshair are both crystal clear
@@ -5328,6 +5379,8 @@
           r.avatar.hitMesh.scale.y = hmScale;
           r.avatar.hitMesh.position.y = 1.05 * hmScale;
         }
+        const shotAgo = r.lastShotAt ? now - r.lastShotAt : 1e9;
+        Object.assign(r.avatar.root.userData, { aiming: r.animState === 'Shoot' || shotAgo < 600, aimPitch: -(r.pitch || 0), recoil: shotAgo < 110 });
         r.avatar.animate(r.alive ? r.animState : 'Death', dt, t, r.alive && r.animState === 'Run' ? 1.1 : 1.0);
       });
 
@@ -5337,7 +5390,7 @@
           type: 'state', id: state.myId, name: state.myName, color: state.myColor, charId: state.myChar,
           x: Number(state.pos.x.toFixed(2)), y: Number(state.pos.y.toFixed(2)), z: Number(state.pos.z.toFixed(2)),
           yaw: Number(state.yaw.toFixed(3)), hp: state.hp, alive: state.alive,
-          kills: state.kills, deaths: state.deaths, anim: state.animState
+          kills: state.kills, deaths: state.deaths, anim: state.animState, wp: state.weaponIdx, pitch: Number(state.pitch.toFixed(2))
         });
       }
 
@@ -5387,7 +5440,7 @@
   </script>
 
   <!-- === DEBUG HUD (فحص الأبعاد والعظام وحجم السلاح) === -->
-  <div id="debug-hud" style="position:fixed;bottom:8px;left:8px;z-index:99999;background:rgba(0,0,0,0.85);color:#00ff88;font-family:monospace;font-size:11px;line-height:1.45;padding:8px 10px;border-radius:8px;border:1px solid #00ff88;pointer-events:none;white-space:pre;direction:ltr;text-align:left;max-width:92vw;">
+  <div id="debug-hud" style="position:fixed;bottom:8px;right:8px;z-index:99999;background:rgba(0,0,0,0.85);color:#00ff88;font-family:monospace;font-size:11px;line-height:1.45;padding:8px 10px;border-radius:8px;border:1px solid #00ff88;pointer-events:none;white-space:pre;direction:ltr;text-align:left;max-width:92vw;">
     Loading debug...
   </div>
   <script>
