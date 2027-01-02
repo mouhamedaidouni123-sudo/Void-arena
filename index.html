@@ -1227,7 +1227,7 @@
         <b style="color:#7dd3fc; font-size:0.78rem;">🎬 Pose &amp; Grip Studio</b>
         <button id="ps-close" type="button" style="background:rgba(255,255,255,0.14); color:#fff; border:none; border-radius:6px; padding:2px 7px; font-weight:900; cursor:pointer;">✕</button>
       </div>
-      <div id="ps-state-tabs" style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-bottom:6px;"></div>
+      <div id="ps-state-tabs" style="display:grid; grid-template-columns:repeat(3,1fr); gap:3px; margin-bottom:6px; max-height:92px; overflow-y:auto; padding-right:2px;"></div>
       <div style="background:rgba(2,6,23,0.55); border:1px solid rgba(56,189,248,0.28); border-radius:8px; padding:5px; margin-bottom:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:4px;">
           <button id="ps-play-btn" type="button" style="padding:3px 7px; border-radius:6px; border:none; background:#16a34a; color:#fff; font-weight:900; font-size:0.62rem; cursor:pointer;">▶ تشغيل</button>
@@ -4095,7 +4095,9 @@
       const k = (wPos(shoulder).distanceTo(wPos(fx.R.parent)) + wPos(fx.R.parent).distanceTo(wPos(fx.R))) / 0.6;
 
       const ps = window._poseStudio;
-      const pKey = (ps && ps.active && root === lobbyHero.root) ? ps.curState : (reload ? 'Reload' : (aim ? 'Aim' : anim));
+      const pKey = (ps && root === lobbyHero.root && typeof ps.resolveKey === 'function')
+        ? ps.resolveKey(anim, reload, aim)
+        : ((ps && ps.active && root === lobbyHero.root) ? ps.curState : (reload ? 'Reload' : (aim ? 'Aim' : anim)));
       const pCfg = (ps && typeof ps.sample === 'function')
         ? ps.sample(pKey, root === lobbyHero.root)
         : ((ps && ps.poses && ps.poses[pKey]) ? ps.poses[pKey] : null);
@@ -4417,6 +4419,7 @@
       if (idx < 0 || idx >= WEAPONS.length || idx === state.weaponIdx) return;
       state.weaponIdx = idx;
       state.reloading = false;
+      state.lastSwitchAt = performance.now();
       fpGunAccent.material.color.setHex(WEAPONS[idx].color);
       equipHeroWeaponVisual(idx);
       document.querySelectorAll('.wp-chip').forEach(el => el.classList.toggle('active', Number(el.dataset.wp) === idx));
@@ -4715,6 +4718,7 @@
     function takeDamage(dmg, attackerId, attackerName) {
       if (!state.alive || state.roundOver) return;
       state.hp = Math.max(0, state.hp - dmg);
+      state.lastHitAt = performance.now();
       state.shake = Math.max(state.shake, 0.25);
       const df = $('damage-flash');
       df.style.opacity = '0.85';
@@ -5249,7 +5253,15 @@
           lobbyHero.root.rotation.y = ps.yaw;
           lobbyHero.root.userData.aiming = (stName === 'Aim' || stName === 'Shoot');
           lobbyHero.root.userData.recoil = (stName === 'Shoot');
-          lobbyHero.animate(stName === 'Aim' ? 'Idle' : stName, dt, t, stName === 'Run' ? 1.15 : (stName === 'Slide' ? 1.45 : 1.0));
+          const _baseAnim = stName.includes('Slide') ? 'Slide'
+            : stName.includes('Crouch') ? 'Crouch'
+            : (stName === 'Sprint' || stName === 'Run') ? 'Run'
+            : stName === 'Walk' ? 'Run'
+            : (stName === 'Jump' || stName === 'Land') ? 'Jump'
+            : stName === 'Reload' ? 'Reload'
+            : (stName === 'AimShoot' || stName === 'Shoot') ? 'Shoot'
+            : 'Idle';
+          lobbyHero.animate(_baseAnim, dt, t, stName === 'Sprint' ? 1.45 : (stName === 'Walk' ? 0.65 : (stName === 'Run' ? 1.15 : (stName.includes('Slide') ? 1.45 : 1.0))));
           const extL = lobbyHero.root.userData.extModel;
           if (extL && pc) {
             if (typeof pc.bodyX === 'number') extL.rotation.x += pc.bodyX;
@@ -5339,8 +5351,9 @@
 
         state.vel.y -= GRAVITY * dt;
         state.pos.y += state.vel.y * dt;
+        const _wasOnGround = state.onGround;
         const floorY = resolveCollisions(state.pos);
-        if (state.pos.y <= floorY) { state.pos.y = floorY; state.vel.y = 0; state.onGround = true; }
+        if (state.pos.y <= floorY) { state.pos.y = floorY; state.vel.y = 0; state.onGround = true; if (!_wasOnGround && state.vel.y === 0) state.lastLandAt = now; }
         else state.onGround = false;
 
         if (state.sliding) {
@@ -5391,7 +5404,7 @@
       lobbyHero.animate(state.alive ? state.animState : 'Death', dt, t, localSpeedRatio);
       const _psG = window._poseStudio;
       const _extG = lobbyHero.root.userData.extModel;
-      const _gKey = state.reloading ? 'Reload' : (state.aiming ? 'Aim' : state.animState);
+      const _gKey = (_psG && typeof _psG.resolveKey === 'function') ? _psG.resolveKey(state.animState, state.reloading, state.aiming) : (state.reloading ? 'Reload' : (state.aiming ? 'Aim' : state.animState));
       if (state.alive && _psG && _extG && typeof _psG.sample === 'function') {
         const _pc = _psG.sample(_gKey, true);
         if (_pc) {
@@ -5519,8 +5532,8 @@
 
   <script>
     (function initPoseStudio() {
-      const STATES = ['Idle', 'Run', 'Aim', 'Shoot', 'Reload', 'Crouch', 'Slide', 'Jump'];
-      const STORAGE_KEY = 'void_arena_pose_studio_v3';
+      const STATES = ["Idle", "Walk", "Run", "Sprint", "Aim", "AimShoot", "Shoot", "Reload", "Crouch", "CrouchWalk", "CrouchShoot", "Slide", "SlideShoot", "Jump", "Land", "Switch", "Hit", "Inspect", "Melee", "Victory"];
+      const STORAGE_KEY = 'void_arena_pose_studio_v6';
       const BASE_FRAME = {
         ox: 0.13, oy: -0.21, oz: 0.20,
         rx: 0.40, ry: 1.06, rz: 0.16,
@@ -5541,30 +5554,7 @@
         morphs: JSON.parse(JSON.stringify(f.morphs || {}))
       });
 
-      const DEFAULT_ANIMS = {
-        Idle:   { dur: 1.4, frames: [mkFrame(), mkFrame({ oy: -0.20, bodyX: 0.02 })] },
-        Run:    { dur: 0.65, frames: [mkFrame({ rx: 0.44, oz: 0.21 }), mkFrame({ rx: 0.36, oy: -0.19, oz: 0.19 })] },
-        Aim:    { dur: 0.5, frames: [mkFrame({ ox: -0.02, oy: -0.08, oz: 0.46, rx: 0.0, ry: 0.0, rz: 0.0 })] },
-        Shoot:  { dur: 0.18, frames: [mkFrame({ rx: 0.32, oz: 0.17, rIdx: 1.15 }), mkFrame({ rx: 0.42, oz: 0.21, rIdx: 0.30 })] },
-        Reload: {
-          dur: 1.55,
-          frames: [
-            mkFrame({ ox: 0.13, oy: -0.21, oz: 0.20, rx: 0.40, ry: 1.06, rz: 0.16, rY: 0.0, rZ: -0.20, lY: 0.24, lZ: 0.20 }),
-            mkFrame({ ox: 0.11, oy: -0.26, oz: 0.22, rx: -0.22, ry: 0.55, rz: -0.45, lY: -0.12, lZ: 0.05, lFing: 0.15 }),
-            mkFrame({ ox: 0.11, oy: -0.24, oz: 0.25, rx: -0.30, ry: 0.45, rz: -0.38, lY: 0.12, lZ: 0.14, lFing: 0.90 }),
-            mkFrame({ ox: 0.13, oy: -0.19, oz: 0.22, rx: 0.18, ry: 0.85, rz: 0.05, lY: 0.22, lZ: 0.20, lFing: 0.75 })
-          ]
-        },
-        Crouch: { dur: 1.0, frames: [mkFrame({ oy: -0.24, oz: 0.22 })] },
-        Slide:  {
-          dur: 0.65,
-          frames: [
-            mkFrame({ ox: 0.12, oy: -0.26, oz: 0.24, rx: 0.22, ry: 0.85, rz: 0.08, bodyX: -0.18, bodyY: -0.10 }),
-            mkFrame({ ox: 0.13, oy: -0.28, oz: 0.26, rx: 0.14, ry: 0.78, rz: 0.02, bodyX: -0.26, bodyY: -0.14 })
-          ]
-        },
-        Jump:   { dur: 0.7, frames: [mkFrame({ oy: -0.15, oz: 0.22 }), mkFrame({ oy: -0.20, oz: 0.20 })] }
-      };
+      const DEFAULT_ANIMS = {"Idle":{"dur":1.4,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.2,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.02,"bodyY":0,"bones":{},"morphs":{}}]},"Walk":{"dur":0.9,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.19,"oz":0.2,"rx":0.36,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Run":{"dur":0.65,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.21,"rx":0.44,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.19,"oz":0.19,"rx":0.36,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Sprint":{"dur":0.55,"frames":[{"ox":0.06,"oy":-0.21,"oz":0.24,"rx":0.15,"ry":1.4,"rz":-0.35,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.12,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.16,"oz":0.2,"rx":0.05,"ry":1.3,"rz":-0.2,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.14,"bodyY":0,"bones":{},"morphs":{}}]},"Aim":{"dur":0.5,"frames":[{"ox":-0.02,"oy":-0.08,"oz":0.46,"rx":0,"ry":0,"rz":0,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"AimShoot":{"dur":0.18,"frames":[{"ox":-0.02,"oy":-0.06,"oz":0.4,"rx":-0.11,"ry":0,"rz":0,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":1.15,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":-0.02,"oy":-0.08,"oz":0.44,"rx":-0.04,"ry":0,"rz":0,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.7,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":-0.02,"oy":-0.08,"oz":0.46,"rx":0,"ry":0,"rz":0,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Shoot":{"dur":0.18,"frames":[{"ox":0.08,"oy":-0.15,"oz":0.32,"rx":-0.11,"ry":0.04,"rz":0.05,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":1.15,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.08,"oy":-0.17,"oz":0.36,"rx":-0.04,"ry":0.04,"rz":0.05,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.7,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.08,"oy":-0.17,"oz":0.38,"rx":0,"ry":0.04,"rz":0.05,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Reload":{"dur":1.55,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.24,"oz":0.24,"rx":-0.25,"ry":0.55,"rz":-0.45,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.24,"oz":0.24,"rx":-0.25,"ry":0.55,"rz":-0.45,"rY":0,"rZ":-0.2,"lY":-0.3,"lZ":0.04,"rIdx":0.3,"rFing":0.75,"lFing":0.15,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.24,"oz":0.24,"rx":-0.25,"ry":0.55,"rz":-0.45,"rY":0,"rZ":-0.2,"lY":-0.6,"lZ":0.02,"rIdx":0.3,"rFing":0.75,"lFing":1,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.24,"oz":0.24,"rx":-0.25,"ry":0.55,"rz":-0.45,"rY":0,"rZ":-0.2,"lY":-0.55,"lZ":0.1,"rIdx":0.3,"rFing":0.75,"lFing":1,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.24,"oz":0.24,"rx":-0.32,"ry":0.55,"rz":-0.45,"rY":0,"rZ":-0.2,"lY":-0.2,"lZ":0.06,"rIdx":0.3,"rFing":0.75,"lFing":0.9,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.1,"oy":-0.2,"oz":0.27,"rx":-0.08,"ry":0.4,"rz":0.35,"rY":0,"rZ":-0.2,"lY":0.35,"lZ":-0.05,"rIdx":0.3,"rFing":0.75,"lFing":1.2,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.1,"oy":-0.2,"oz":0.25,"rx":-0.08,"ry":0.4,"rz":0.35,"rY":0,"rZ":-0.2,"lY":0.35,"lZ":-0.3,"rIdx":0.3,"rFing":0.75,"lFing":1.2,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.18,"ry":0.85,"rz":0.05,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Crouch":{"dur":1,"frames":[{"ox":0.13,"oy":-0.24,"oz":0.22,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"CrouchWalk":{"dur":0.8,"frames":[{"ox":0.13,"oy":-0.24,"oz":0.24,"rx":0.3,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.24,"rx":0.26,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"CrouchShoot":{"dur":0.18,"frames":[{"ox":-0.02,"oy":-0.09,"oz":0.4,"rx":-0.11,"ry":0,"rz":0,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":1.15,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":-0.02,"oy":-0.11,"oz":0.44,"rx":-0.04,"ry":0,"rz":0,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.7,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":-0.02,"oy":-0.11,"oz":0.46,"rx":0,"ry":0,"rz":0,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Slide":{"dur":0.54,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.1,"oy":-0.22,"oz":0.3,"rx":0.1,"ry":0.5,"rz":0.3,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":-0.12,"bodyY":-0.06,"bones":{},"morphs":{}},{"ox":0.1,"oy":-0.22,"oz":0.3,"rx":0.1,"ry":0.5,"rz":0.4,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":-0.26,"bodyY":-0.14,"bones":{},"morphs":{}},{"ox":0.1,"oy":-0.22,"oz":0.3,"rx":0.1,"ry":0.5,"rz":0.3,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":-0.22,"bodyY":-0.14,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.3,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":-0.05,"bodyY":0,"bones":{},"morphs":{}}]},"SlideShoot":{"dur":0.18,"frames":[{"ox":0.04,"oy":-0.06,"oz":0.4,"rx":-0.11,"ry":0,"rz":0.4,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":1.15,"rFing":0.75,"lFing":0.75,"bodyX":-0.22,"bodyY":-0.12,"bones":{},"morphs":{}},{"ox":0.04,"oy":-0.08,"oz":0.44,"rx":-0.04,"ry":0,"rz":0.4,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.7,"rFing":0.75,"lFing":0.75,"bodyX":-0.22,"bodyY":-0.12,"bones":{},"morphs":{}},{"ox":0.04,"oy":-0.08,"oz":0.46,"rx":0,"ry":0,"rz":0.4,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":-0.22,"bodyY":-0.12,"bones":{},"morphs":{}}]},"Jump":{"dur":0.7,"frames":[{"ox":0.13,"oy":-0.15,"oz":0.22,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.2,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Land":{"dur":0.26,"frames":[{"ox":0.13,"oy":-0.3,"oz":0.2,"rx":0.55,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.1,"bodyY":-0.16,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.25,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":-0.08,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Switch":{"dur":0.45,"frames":[{"ox":0.13,"oy":-0.45,"oz":0.1,"rx":1.2,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.2,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.3,"oz":0.2,"rx":0.8,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.18,"oz":0.2,"rx":0.25,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Hit":{"dur":0.26,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.14,"rx":0.1,"ry":1.06,"rz":0.4,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":-0.14,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.18,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":-0.05,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Inspect":{"dur":2.4,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.02,"oy":-0.1,"oz":0.34,"rx":-0.15,"ry":1.4,"rz":0.7,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.02,"oy":-0.1,"oz":0.34,"rx":-0.15,"ry":1.4,"rz":0.9,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.05,"oy":-0.12,"oz":0.34,"rx":-0.35,"ry":0.4,"rz":-0.8,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Melee":{"dur":0.6,"frames":[{"ox":0.12,"oy":-0.21,"oz":0.12,"rx":0.4,"ry":0.9,"rz":-0.4,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.02,"oy":-0.12,"oz":0.58,"rx":-0.4,"ry":-0.7,"rz":-0.9,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.16,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.4,"ry":1.06,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"Victory":{"dur":1,"frames":[{"ox":0.16,"oy":0.02,"oz":0.22,"rx":-1.3,"ry":0.2,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}},{"ox":0.16,"oy":0.12,"oz":0.2,"rx":-1.45,"ry":0.2,"rz":0.16,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0.08,"bones":{},"morphs":{}}]}};
 
       const cloneAllDefaults = () => {
         const out = {};
@@ -5625,6 +5615,31 @@
         camY: 1.38,
         anims,
         poses: {},
+        resolveKey(anim, reload, aim) {
+          if (this.active && (typeof state === 'undefined' || !state.inMatch)) return this.curState;
+          if (typeof state === 'undefined') return reload ? 'Reload' : (aim ? 'Aim' : anim);
+          const now = performance.now();
+          if (state.roundOver && this.anims.Victory) return 'Victory';
+          if (reload) return 'Reload';
+          if (state.lastSwitchAt && now - state.lastSwitchAt < 450 && this.anims.Switch) return 'Switch';
+          if (state.lastHitAt && now - state.lastHitAt < 260 && this.anims.Hit) return 'Hit';
+          const shooting = (now - state.lastShot) < 180;
+          if (state.sliding) return (shooting && this.anims.SlideShoot) ? 'SlideShoot' : 'Slide';
+          if (state.crouching) {
+            if (shooting && this.anims.CrouchShoot) return 'CrouchShoot';
+            const mv = Math.hypot((state.keys.KeyD||state.keys.ArrowRight?1:0)-(state.keys.KeyA||state.keys.ArrowLeft?1:0)+state.moveJoy.x, (state.keys.KeyS||state.keys.ArrowDown?1:0)-(state.keys.KeyW||state.keys.ArrowUp?1:0)+state.moveJoy.y);
+            return (mv > 0.15 && this.anims.CrouchWalk) ? 'CrouchWalk' : 'Crouch';
+          }
+          if (shooting) return (aim && this.anims.AimShoot) ? 'AimShoot' : 'Shoot';
+          if (aim) return 'Aim';
+          if (!state.onGround) return 'Jump';
+          if (state.lastLandAt && now - state.lastLandAt < 260 && this.anims.Land) return 'Land';
+          const mv = Math.hypot((state.keys.KeyD||state.keys.ArrowRight?1:0)-(state.keys.KeyA||state.keys.ArrowLeft?1:0)+state.moveJoy.x, (state.keys.KeyS||state.keys.ArrowDown?1:0)-(state.keys.KeyW||state.keys.ArrowUp?1:0)+state.moveJoy.y);
+          if (mv >= 0.92 && this.anims.Sprint) return 'Sprint';
+          if (mv >= 0.65) return 'Run';
+          if (mv > 0.15 && this.anims.Walk) return 'Walk';
+          return 'Idle';
+        },
         getActiveFrame() {
           const st = this.anims[this.curState];
           if (!st || !st.frames.length) return BASE_FRAME;
@@ -5658,13 +5673,19 @@
             const i1 = Math.min(st.frames.length - 1, i0 + 1);
             return blendFrames(st.frames[i0], st.frames[i1], scaled - i0);
           }
-          if (stateKey === 'Slide' && typeof state !== 'undefined' && state.sliding) {
-            const prog = Math.max(0, Math.min(0.999, 1 - (state.slideEnd - performance.now()) / 540));
-            const scaled = prog * (st.frames.length - 1);
+          const _now = performance.now();
+          const sampleProg = (prog) => {
+            const pClamped = Math.max(0, Math.min(0.999, prog));
+            const scaled = pClamped * (st.frames.length - 1);
             const i0 = Math.floor(scaled);
             const i1 = Math.min(st.frames.length - 1, i0 + 1);
             return blendFrames(st.frames[i0], st.frames[i1], scaled - i0);
-          }
+          };
+          if (stateKey === 'Slide' && typeof state !== 'undefined' && state.sliding) return sampleProg(1 - (state.slideEnd - _now) / 540);
+          if ((stateKey === 'Shoot' || stateKey === 'AimShoot' || stateKey === 'CrouchShoot' || stateKey === 'SlideShoot') && typeof state !== 'undefined') return sampleProg((_now - state.lastShot) / 180);
+          if (stateKey === 'Switch' && typeof state !== 'undefined' && state.lastSwitchAt) return sampleProg((_now - state.lastSwitchAt) / 450);
+          if (stateKey === 'Hit' && typeof state !== 'undefined' && state.lastHitAt) return sampleProg((_now - state.lastHitAt) / 260);
+          if (stateKey === 'Land' && typeof state !== 'undefined' && state.lastLandAt) return sampleProg((_now - state.lastLandAt) / 260);
           const tNow = (performance.now() / 1000) % Math.max(0.15, st.dur);
           const p = (tNow / Math.max(0.15, st.dur)) * st.frames.length;
           const i0 = Math.floor(p) % st.frames.length;
