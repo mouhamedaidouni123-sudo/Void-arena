@@ -1200,7 +1200,7 @@
         <span id="lobby-game-sub">شوتر أونلاين • منظور الشخص الثالث</span>
       </div>
       <button id="lobby-arsenal-btn" class="btn btn-primary" type="button" title="الأسلحة والسكنات" style="width:100%; padding:8px 10px; font-size:0.84rem; font-weight:900; border-radius:10px; background:linear-gradient(135deg,#facc15,#f59e0b); color:#0f172a; border:none;">🔫 الأسلحة (معرض 3D)</button>
-      <button id="lobby-tuner-btn" class="btn btn-dark" type="button" style="width:100%; padding:6px 8px; font-size:0.74rem; font-weight:800; border-radius:9px; background:rgba(15,23,42,0.82); border:1px solid rgba(250,204,21,0.55); color:#fde047;">🎯 معايرة المسكة</button>
+      <button id="lobby-studio-btn" class="btn btn-dark" type="button" style="width:100%; padding:6px 8px; font-size:0.74rem; font-weight:800; border-radius:9px; background:rgba(15,23,42,0.86); border:1px solid rgba(56,189,248,0.6); color:#7dd3fc;">🎬 استوديو الوضعيات</button>
       <div id="char-picker" class="char-strip" aria-label="اختر الشخصية">
         <button class="char-btn active" data-char="Elf_Male" type="button">Elf Male</button>
         <button class="char-btn" data-char="Elf_Female" type="button">Elf Female</button>
@@ -1220,18 +1220,40 @@
       </div>
     </div>
 
-    <!-- Temporary Live Grip Calibration Tool -->
-    <div id="grip-tuner" style="display:none; position:fixed; top:60px; right:10px; bottom:74px; width:236px; max-width:48vw; overflow-y:auto; z-index:42; pointer-events:auto; background:rgba(15,23,42,0.86); border:1px solid rgba(250,204,21,0.55); border-radius:12px; padding:9px 10px; color:#f8fafc; font-size:0.72rem; backdrop-filter:blur(8px); direction:ltr; text-align:left;">
+
+    <!-- Pose & Grip Studio Panel (All States incl. Slide) -->
+    <div id="pose-studio" style="display:none; position:fixed; top:56px; right:10px; bottom:70px; width:256px; max-width:54vw; overflow-y:auto; z-index:44; pointer-events:auto; background:rgba(15,23,42,0.90); border:1px solid rgba(56,189,248,0.6); border-radius:12px; padding:9px 10px; color:#f8fafc; font-size:0.71rem; backdrop-filter:blur(10px); direction:ltr; text-align:left;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.14); padding-bottom:5px;">
-        <b style="color:#fde047; font-size:0.78rem;">🎯 Grip Tuner</b>
-        <button id="gt-close" type="button" style="background:rgba(255,255,255,0.14); color:#fff; border:none; border-radius:6px; padding:2px 7px; font-weight:900; cursor:pointer;">✕</button>
+        <b style="color:#7dd3fc; font-size:0.78rem;">🎬 Pose &amp; Grip Studio</b>
+        <button id="ps-close" type="button" style="background:rgba(255,255,255,0.14); color:#fff; border:none; border-radius:6px; padding:2px 7px; font-weight:900; cursor:pointer;">✕</button>
       </div>
-      <div id="gt-sliders" style="display:flex; flex-direction:column; gap:5px;"></div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:8px;">
-        <button id="gt-copy" type="button" style="padding:7px 4px; border-radius:8px; border:none; background:#16a34a; color:#fff; font-weight:900; font-size:0.74rem; cursor:pointer;">نسخ الأرقام</button>
-        <button id="gt-reset" type="button" style="padding:7px 4px; border-radius:8px; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.1); color:#fff; font-weight:800; font-size:0.74rem; cursor:pointer;">إعادة</button>
+      <div id="ps-state-tabs" style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-bottom:6px;"></div>
+      <div id="ps-mode-tabs" style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:7px;">
+        <button type="button" data-ps-mode="weapon" style="padding:4px 2px; border-radius:6px; border:none; background:#f59e0b; color:#0f172a; font-weight:900; font-size:0.64rem; cursor:pointer;">السلاح</button>
+        <button type="button" data-ps-mode="fingers" style="padding:4px 2px; border-radius:6px; border:none; background:rgba(255,255,255,0.1); color:#f8fafc; font-weight:900; font-size:0.64rem; cursor:pointer;">اليد والأصابع</button>
+        <button type="button" data-ps-mode="bones" style="padding:4px 2px; border-radius:6px; border:none; background:rgba(255,255,255,0.1); color:#f8fafc; font-weight:900; font-size:0.64rem; cursor:pointer;">كل العظام</button>
       </div>
-      <textarea id="gt-out" readonly style="width:100%; height:44px; margin-top:6px; font-size:0.62rem; font-family:monospace; background:rgba(2,6,23,0.75); color:#86efac; border:1px solid rgba(255,255,255,0.18); border-radius:6px; padding:4px; display:none;"></textarea>
+      <div id="ps-sliders" style="display:flex; flex-direction:column; gap:4px;"></div>
+      <div id="ps-fingers-pane" style="display:none; flex-direction:column; gap:4px;"></div>
+      <div id="ps-bones-pane" style="display:none; flex-direction:column; gap:5px;">
+        <select id="ps-bone-filter" style="width:100%; padding:4px; border-radius:6px; background:#0f172a; color:#fff; border:1px solid rgba(255,255,255,0.25); font-size:0.66rem;">
+          <option value="all">الكل (All Bones)</option>
+          <option value="hand">اليد والأصابع (Hands &amp; Fingers)</option>
+          <option value="face">الرأس والوجه والفم (Head / Jaw / Face)</option>
+          <option value="body">الجسم والأكتاف (Spine / Arms)</option>
+          <option value="leg">الأرجل (Legs &amp; Feet)</option>
+        </select>
+        <select id="ps-bone-select" style="width:100%; padding:4px; border-radius:6px; background:#0f172a; color:#fde047; border:1px solid rgba(250,204,21,0.45); font-size:0.66rem;"></select>
+        <div id="ps-bone-sliders" style="display:flex; flex-direction:column; gap:4px;"></div>
+        <button id="ps-bone-reset" type="button" style="padding:4px; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#fca5a5; font-size:0.64rem; font-weight:800; cursor:pointer;">تصفير هذه العظمة</button>
+        <div id="ps-morphs-wrap" style="margin-top:4px; border-top:1px solid rgba(255,255,255,0.12); padding-top:5px;"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; margin-top:8px;">
+        <button id="ps-save" type="button" style="padding:6px 2px; border-radius:7px; border:none; background:#0284c7; color:#fff; font-weight:900; font-size:0.68rem; cursor:pointer;">حفظ</button>
+        <button id="ps-copy" type="button" style="padding:6px 2px; border-radius:7px; border:none; background:#16a34a; color:#fff; font-weight:900; font-size:0.68rem; cursor:pointer;">نسخ الكل</button>
+        <button id="ps-reset" type="button" style="padding:6px 2px; border-radius:7px; border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.08); color:#fff; font-weight:800; font-size:0.68rem; cursor:pointer;">إعادة</button>
+      </div>
+      <textarea id="ps-out" readonly style="width:100%; height:56px; margin-top:6px; font-size:0.6rem; font-family:monospace; background:rgba(2,6,23,0.8); color:#86efac; border:1px solid rgba(255,255,255,0.18); border-radius:6px; padding:4px; display:none;"></textarea>
     </div>
   </div>
 
@@ -3982,7 +4004,8 @@
     /* ===== حمل السلاح: السلاح عند الكتف، واليدان تصلان إليه (IK) =====
        r = اليد اليمنى ، l = اليسرى : [الارتفاع, الطول] كنسبة من حجم السلاح (0 = المنتصف، + = نحو الفوهة) */
     const GRIPS = {
-      rifle:   { r: [-0.22, -0.18], l: [-0.08, 0.15] },
+      rifle:   { r: [0, -0.2], l: [0.24, 0.2] },
+      'Assault Rifle.glb': { r: [0, -0.2], l: [0.24, 0.2] },
       shotgun: { r: [-0.18, -0.22], l: [-0.10, 0.16] },
       pistol:  { r: [-0.20, -0.28], l: [-0.32, -0.24] },
       'Bullpup.glb': { r: [-0.25, 0.0], l: [-0.15, 0.28] },
@@ -4004,7 +4027,7 @@
       return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
     }
 
-    function solveArm(hand, grip, f, side, isRight, pole, k) {
+    function solveArm(hand, grip, f, side, isRight, pole, k, curlOpts) {
       const fore = hand.parent, upper = fore.parent;
       const fingers = [];
       hand.traverse(n => {
@@ -4034,7 +4057,11 @@
       else turnBone(hand, new THREE.Quaternion().setFromUnitVectors(curF.normalize(), f.clone().normalize()));
       const axis = f.clone().cross(palm).normalize();
       fingers.forEach(n => {
-        const angle = isRight && /index/i.test(n.name) ? 0.3 : 0.75;
+        let angle = isRight && /index/i.test(n.name) ? 0.3 : 0.75;
+        if (curlOpts) {
+          if (isRight) angle = /index/i.test(n.name) ? curlOpts.rIdx : curlOpts.rFing;
+          else angle = curlOpts.lFing;
+        }
         turnBone(n, new THREE.Quaternion().setFromAxisAngle(axis, angle));
       });
     }
@@ -4053,18 +4080,19 @@
       const shoulder = fx.R.parent.parent;
       const k = (wPos(shoulder).distanceTo(wPos(fx.R.parent)) + wPos(fx.R.parent).distanceTo(wPos(fx.R))) / 0.6;
 
-      const gt = window._gripTuner;
-      const off = (gt && gt.active && root === lobbyHero.root)
-        ? V(gt.ox, gt.oy, gt.oz)
+      const ps = window._poseStudio;
+      const pKey = (ps && ps.active && root === lobbyHero.root) ? ps.curState : (reload ? 'Reload' : (aim ? 'Aim' : anim));
+      const pCfg = (ps && ps.poses && ps.poses[pKey]) ? ps.poses[pKey] : null;
+      const off = (pCfg && !pistol)
+        ? V(pCfg.ox, pCfg.oy, pCfg.oz)
         : (aim ? (pistol ? V(0.06, -0.06, 0.52) : V(-0.02, -0.08, 0.46))
-               : (pistol ? V(0.02, -0.22, 0.42) : V(-0.03, -0.18, 0.44)));
+               : (pistol ? V(0.02, -0.22, 0.42) : V(0.13, -0.21, 0.2)));
       off.multiplyScalar(k).applyAxisAngle(V(1, 0, 0), pitch);
-      const rot = (gt && gt.active && root === lobbyHero.root)
-        ? new THREE.Euler(gt.rx, gt.ry, gt.rz, 'YXZ')
+      const rot = (pCfg && !pistol)
+        ? new THREE.Euler(pCfg.rx + (aim ? pitch : 0), pCfg.ry, pCfg.rz, 'YXZ')
         : (reload ? new THREE.Euler(-0.3, 0.35, -0.5, 'YXZ')
           : aim ? new THREE.Euler(pitch, 0, 0, 'YXZ')
-          : anim === 'Run' ? new THREE.Euler(0.3, 0.42, 0, 'YXZ')
-          : new THREE.Euler(0.22, 0.22, 0, 'YXZ'));
+          : new THREE.Euler(0.4, 1.06, 0.16, 'YXZ'));
       const q = new THREE.Quaternion().setFromEuler(rot);
       const t = Math.min(1, dt * 14);
       if (!u.off) { u.off = off.clone(); u.q = q.clone(); }
@@ -4075,7 +4103,7 @@
       mount.quaternion.copy(u.q);
       mount.updateWorldMatrix(true, false);
 
-      const g = (gt && gt.active && root === lobbyHero.root) ? { r: [gt.rY, gt.rZ], l: [gt.lY, gt.lZ] } : (GRIPS[u.file] || GRIPS[u.slot] || GRIPS.rifle);
+      const g = (pCfg && !pistol) ? { r: [pCfg.rY, pCfg.rZ], l: [pCfg.lY, pCfg.lZ] } : (GRIPS[u.file] || GRIPS[u.slot] || GRIPS.rifle);
       const point = (p) => mount.localToWorld(V(0, p[0] * u.H, p[1] * u.L));
       const mq = wQuat(mount), rq = wQuat(root);
       const dir = (x, y, z) => V(x, y, z).normalize().applyQuaternion(mq);
@@ -4085,14 +4113,17 @@
       if (over > 0) {
         const p = wPos(mount).add(ls.sub(lp).setLength(Math.min(over, 0.14 * k)));
         mount.position.copy(root.worldToLocal(p));
-        const minZ = (pistol ? 0.38 : 0.36) * k;
+        const minZ = (aim ? (pistol ? 0.38 : 0.36) : 0.18) * k;
         if (mount.position.z < minZ) mount.position.z = minZ;
         mount.updateWorldMatrix(true, false);
       }
-      solveArm(fx.R, point(g.r), dir(0.2, -0.15, 1), dir(0, 1, 0.15), true, V(-0.7, -1, -0.3).applyQuaternion(rq), k);
+      const _curl = (pCfg && (typeof pCfg.rIdx === 'number' || typeof pCfg.rFing === 'number' || typeof pCfg.lFing === 'number'))
+        ? { rIdx: typeof pCfg.rIdx === 'number' ? pCfg.rIdx : 0.3, rFing: typeof pCfg.rFing === 'number' ? pCfg.rFing : 0.75, lFing: typeof pCfg.lFing === 'number' ? pCfg.lFing : 0.75 }
+        : null;
+      solveArm(fx.R, point(g.r), dir(0.2, -0.15, 1), dir(0, 1, 0.15), true, V(-0.7, -1, -0.3).applyQuaternion(rq), k, _curl);
       solveArm(fx.L, point(g.l),
         pistol ? dir(-0.5, -0.1, 0.85) : dir(-1, 0.15, 0.4),
-        pistol ? dir(0, 1, 0.1) : dir(0, 0.1, 1), false, V(0.5, -1, 0.1).applyQuaternion(rq), k);
+        pistol ? dir(0, 1, 0.1) : dir(0, 0.1, 1), false, V(0.5, -1, 0.1).applyQuaternion(rq), k, _curl);
     }
 
     async function equipWeapon(root, slotIdx, fileName, attachment) {
@@ -5193,14 +5224,34 @@
       }
 
       if (!state.inMatch) {
-        // Free Fire / PUBG style live lobby character showcase!
-        lobbyHero.root.rotation.y = (window._gripTuner && window._gripTuner.active) ? window._gripTuner.yaw : Math.sin(t * 0.55) * 0.35;
-        lobbyHero.root.userData.aiming = false; lobbyHero.root.userData.recoil = false;
-        lobbyHero.animate('Idle', dt, t);
-        const wmL = lobbyHero.root.userData.weaponMount;
-        if (wmL) wmL.visible = true;
-        camera.position.set(0.32, 1.38, 16.0);
-        camera.lookAt(0.0, 1.0, 14.5);
+        // Free Fire / PUBG style live lobby character showcase + Pose Studio!
+        const ps = window._poseStudio;
+        if (ps && ps.active) {
+          const stName = ps.curState;
+          const pc = ps.poses[stName];
+          lobbyHero.root.rotation.y = ps.yaw;
+          lobbyHero.root.userData.aiming = (stName === 'Aim' || stName === 'Shoot');
+          lobbyHero.root.userData.recoil = (stName === 'Shoot');
+          lobbyHero.animate(stName === 'Aim' ? 'Idle' : stName, dt, t, stName === 'Run' ? 1.15 : (stName === 'Slide' ? 1.45 : 1.0));
+          const extL = lobbyHero.root.userData.extModel;
+          if (extL && pc) {
+            if (typeof pc.bodyX === 'number') extL.rotation.x += pc.bodyX;
+            if (typeof pc.bodyY === 'number') extL.position.y += pc.bodyY;
+            if (typeof window._applyPoseStudioOverrides === 'function') window._applyPoseStudioOverrides(extL, pc);
+          }
+          const wmL = lobbyHero.root.userData.weaponMount;
+          if (wmL) wmL.visible = true;
+          camera.position.set(0.18, ps.camY, 14.5 + ps.camDist);
+          camera.lookAt(0.0, Math.max(0.4, ps.camY - 0.35), 14.5);
+        } else {
+          lobbyHero.root.rotation.y = Math.sin(t * 0.55) * 0.35;
+          lobbyHero.root.userData.aiming = false; lobbyHero.root.userData.recoil = false;
+          lobbyHero.animate('Idle', dt, t);
+          const wmL = lobbyHero.root.userData.weaponMount;
+          if (wmL) wmL.visible = true;
+          camera.position.set(0.32, 1.38, 16.0);
+          camera.lookAt(0.0, 1.0, 14.5);
+        }
         renderer.render(scene, camera);
         return;
       }
@@ -5321,6 +5372,15 @@
       if (state.alive && state.animState === 'Death') state.animState = 'Idle';
       Object.assign(lobbyHero.root.userData, { aiming: state.aiming || state.firing || now - state.lastShot < 600, aimPitch: -state.pitch, recoil: now - state.lastShot < 110 });
       lobbyHero.animate(state.alive ? state.animState : 'Death', dt, t, localSpeedRatio);
+      const _psG = window._poseStudio;
+      const _extG = lobbyHero.root.userData.extModel;
+      const _gKey = state.reloading ? 'Reload' : (state.aiming ? 'Aim' : state.animState);
+      if (state.alive && _psG && _extG && _psG.poses && _psG.poses[_gKey]) {
+        const _pc = _psG.poses[_gKey];
+        if (_pc.bodyX) _extG.rotation.x += _pc.bodyX;
+        if (_pc.bodyY) _extG.position.y += _pc.bodyY;
+        if (typeof window._applyPoseStudioOverrides === 'function') window._applyPoseStudioOverrides(_extG, _pc);
+      }
       // Keep hero weapon firmly anchored in right-hand pose (never floating into the sky)
       const wm = lobbyHero.root.userData.weaponMount;
       if (wm) {
@@ -5437,93 +5497,354 @@
   </script>
 
 
-  <script>
-    (function initGripTuner() {
-      const DEFAULTS = { ox: -0.03, oy: -0.18, oz: 0.44, rx: 0.22, ry: 0.22, rz: 0.0, rY: -0.22, rZ: -0.18, lY: -0.08, lZ: 0.15, yaw: 0.0 };
-      const stateT = Object.assign({ active: false }, DEFAULTS);
-      window._gripTuner = stateT;
 
-      const DEFS = [
-        ['ox', 'Pos X', -0.35, 0.35, 0.01],
-        ['oy', 'Pos Y', -0.45, 0.25, 0.01],
-        ['oz', 'Pos Z (fwd)', 0.10, 0.80, 0.01],
-        ['rx', 'Rot X', -1.2, 1.2, 0.02],
-        ['ry', 'Rot Y', -1.6, 1.6, 0.02],
-        ['rz', 'Rot Z', -1.2, 1.2, 0.02],
-        ['rY', 'RightHand Y', -0.6, 0.6, 0.02],
-        ['rZ', 'RightHand Z', -0.6, 0.6, 0.02],
-        ['lY', 'LeftHand Y', -0.6, 0.6, 0.02],
-        ['lZ', 'LeftHand Z', -0.6, 0.6, 0.02],
-        ['yaw', 'Hero Turn', -3.14, 3.14, 0.05]
+  <script>
+    (function initPoseStudio() {
+      const STATES = ['Idle', 'Run', 'Aim', 'Shoot', 'Reload', 'Crouch', 'Slide', 'Jump'];
+      const STORAGE_KEY = 'void_arena_pose_studio_v2';
+      const BASE_POSE = {
+        ox: 0.13, oy: -0.21, oz: 0.20,
+        rx: 0.40, ry: 1.06, rz: 0.16,
+        rY: 0.0, rZ: -0.20, lY: 0.24, lZ: 0.20,
+        rIdx: 0.30, rFing: 0.75, lFing: 0.75,
+        bodyX: 0.0, bodyY: 0.0,
+        bones: {},
+        morphs: {}
+      };
+      const DEFAULT_POSES = {
+        Idle:   Object.assign({}, BASE_POSE, { bones: {}, morphs: {} }),
+        Run:    Object.assign({}, BASE_POSE, { bones: {}, morphs: {} }),
+        Aim:    Object.assign({}, BASE_POSE, { ox: -0.02, oy: -0.08, oz: 0.46, rx: 0.0, ry: 0.0, rz: 0.0, bones: {}, morphs: {} }),
+        Shoot:  Object.assign({}, BASE_POSE, { rx: 0.34, oz: 0.18, rIdx: 0.95, bones: {}, morphs: {} }),
+        Reload: Object.assign({}, BASE_POSE, { rx: -0.30, ry: 0.35, rz: -0.50, bones: {}, morphs: {} }),
+        Crouch: Object.assign({}, BASE_POSE, { oy: -0.24, oz: 0.22, bones: {}, morphs: {} }),
+        Slide:  Object.assign({}, BASE_POSE, { ox: 0.12, oy: -0.26, oz: 0.24, rx: 0.22, ry: 0.85, rz: 0.08, bodyX: -0.18, bodyY: -0.10, bones: {}, morphs: {} }),
+        Jump:   Object.assign({}, BASE_POSE, { oy: -0.16, oz: 0.22, bones: {}, morphs: {} })
+      };
+
+      const cloneDefaults = () => {
+        const out = {};
+        STATES.forEach(s => {
+          out[s] = Object.assign({}, DEFAULT_POSES[s], { bones: {}, morphs: {} });
+        });
+        return out;
+      };
+
+      let loadedPoses = cloneDefaults();
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('void_arena_pose_studio_v1') || 'null');
+        if (raw && typeof raw === 'object') {
+          STATES.forEach(s => {
+            if (raw[s] && typeof raw[s] === 'object') {
+              Object.assign(loadedPoses[s], raw[s]);
+              if (!loadedPoses[s].bones || typeof loadedPoses[s].bones !== 'object') loadedPoses[s].bones = {};
+              if (!loadedPoses[s].morphs || typeof loadedPoses[s].morphs !== 'object') loadedPoses[s].morphs = {};
+            }
+          });
+        }
+      } catch (e) {}
+
+      const studio = {
+        active: false,
+        curState: 'Idle',
+        curMode: 'weapon',
+        yaw: 0.0,
+        camDist: 1.55,
+        camY: 1.38,
+        poses: loadedPoses
+      };
+      window._poseStudio = studio;
+
+      const _tmpE = new THREE.Euler();
+      const _tmpQ = new THREE.Quaternion();
+      window._applyPoseStudioOverrides = function(ext, pc) {
+        if (!ext || !pc) return;
+        const bMap = pc.bones;
+        const hasBones = bMap && Object.keys(bMap).length > 0;
+        const mMap = pc.morphs;
+        const hasMorphs = mMap && Object.keys(mMap).length > 0;
+        if (!hasBones && !hasMorphs) return;
+        ext.traverse((n) => {
+          if (hasBones && n.name && bMap[n.name]) {
+            const arr = bMap[n.name];
+            if (arr[0] || arr[1] || arr[2]) {
+              _tmpE.set(arr[0] || 0, arr[1] || 0, arr[2] || 0, 'XYZ');
+              _tmpQ.setFromEuler(_tmpE);
+              n.quaternion.multiply(_tmpQ);
+            }
+          }
+          if (hasMorphs && n.morphTargetDictionary && n.morphTargetInfluences) {
+            for (const mk in mMap) {
+              const idx = n.morphTargetDictionary[mk];
+              if (idx !== undefined) n.morphTargetInfluences[idx] = mMap[mk];
+            }
+          }
+        });
+      };
+
+      const WEAPON_SLIDERS = [
+        ['ox', 'Weapon X', -0.40, 0.40, 0.01, false],
+        ['oy', 'Weapon Y', -0.50, 0.30, 0.01, false],
+        ['oz', 'Weapon Z', -0.10, 0.80, 0.01, false],
+        ['rx', 'Rot X', -1.80, 1.80, 0.02, false],
+        ['ry', 'Rot Y', -1.80, 1.80, 0.02, false],
+        ['rz', 'Rot Z', -1.80, 1.80, 0.02, false],
+        ['rY', 'RightHand Y', -0.60, 0.60, 0.02, false],
+        ['rZ', 'RightHand Z', -0.60, 0.60, 0.02, false],
+        ['lY', 'LeftHand Y', -0.60, 0.60, 0.02, false],
+        ['lZ', 'LeftHand Z', -0.60, 0.60, 0.02, false],
+        ['bodyX', 'Body Tilt', -0.90, 0.90, 0.02, false],
+        ['bodyY', 'Body Drop', -0.80, 0.40, 0.02, false],
+        ['yaw', 'Turn 360°', -3.14, 3.14, 0.05, true],
+        ['camDist', 'Cam Zoom', 0.45, 3.40, 0.05, true],
+        ['camY', 'Cam Height', 0.45, 2.20, 0.03, true]
       ];
 
-      function build() {
-        const wrap = document.getElementById('gt-sliders');
-        if (!wrap || wrap.children.length) return;
-        DEFS.forEach(([k, label, min, max, step]) => {
-          const row = document.createElement('div');
-          row.innerHTML = `<div style="display:flex;justify-content:space-between;"><span>${label}</span><b id="gtv-${k}" style="color:#fde047;">${stateT[k].toFixed(2)}</b></div>` +
-            `<input id="gti-${k}" type="range" min="${min}" max="${max}" step="${step}" value="${stateT[k]}" style="width:100%;height:14px;accent-color:#f59e0b;">`;
-          wrap.appendChild(row);
-          row.querySelector('input').addEventListener('input', (e) => {
-            stateT[k] = Number(e.target.value);
-            document.getElementById('gtv-' + k).textContent = stateT[k].toFixed(2);
+      const FINGER_SLIDERS = [
+        ['rIdx', 'R Index (السبابة)', -0.20, 1.60, 0.03, false],
+        ['rFing', 'R Fingers (بقية اليد)', -0.20, 1.60, 0.03, false],
+        ['lFing', 'L Fingers (اليد اليسرى)', -0.20, 1.60, 0.03, false],
+        ['yaw', 'Turn 360°', -3.14, 3.14, 0.05, true],
+        ['camDist', 'Cam Zoom (قرّب)', 0.40, 3.00, 0.04, true],
+        ['camY', 'Cam Height', 0.45, 2.20, 0.03, true]
+      ];
+
+      function classifyBone(name) {
+        const n = String(name || '').toLowerCase();
+        if (/hand|wrist|finger|thumb|index|middle|ring|pinky|little|metacarp/i.test(n)) return 'hand';
+        if (/head|neck|jaw|mouth|lip|tongue|eye|brow|cheek|nose|ear|chin|face|teeth/i.test(n)) return 'face';
+        if (/leg|thigh|shin|calf|foot|toe|ball|ankle|knee|hip|pelvis/i.test(n)) return 'leg';
+        return 'body';
+      }
+
+      function getHeroBones() {
+        const ext = (typeof lobbyHero !== 'undefined' && lobbyHero && lobbyHero.root) ? lobbyHero.root.userData.extModel : null;
+        if (!ext) return [];
+        const names = [];
+        const seen = new Set();
+        ext.traverse((n) => {
+          if (!n.isMesh && n.name && !seen.has(n.name) && (n.isBone || n.children.length > 0)) {
+            seen.add(n.name);
+            names.push(n.name);
+          }
+        });
+        return names;
+      }
+
+      function getHeroMorphs() {
+        const ext = (typeof lobbyHero !== 'undefined' && lobbyHero && lobbyHero.root) ? lobbyHero.root.userData.extModel : null;
+        if (!ext) return [];
+        const found = new Set();
+        ext.traverse((n) => {
+          if (n.morphTargetDictionary) {
+            Object.keys(n.morphTargetDictionary).forEach(k => found.add(k));
+          }
+        });
+        return Array.from(found);
+      }
+
+      function renderStateTabs() {
+        const tabs = document.getElementById('ps-state-tabs');
+        if (!tabs) return;
+        tabs.innerHTML = STATES.map(s => {
+          const act = s === studio.curState;
+          const bg = act ? '#38bdf8' : 'rgba(255,255,255,0.1)';
+          const col = act ? '#0f172a' : '#f8fafc';
+          return `<button type="button" data-ps-st="${s}" style="padding:4px 2px; border-radius:6px; border:none; background:${bg}; color:${col}; font-weight:900; font-size:0.62rem; cursor:pointer;">${s}</button>`;
+        }).join('');
+        tabs.querySelectorAll('[data-ps-st]').forEach(b => {
+          b.addEventListener('click', () => {
+            studio.curState = b.dataset.psSt;
+            renderStateTabs();
+            syncAll();
           });
         });
       }
 
-      function syncInputs() {
-        DEFS.forEach(([k]) => {
-          const inp = document.getElementById('gti-' + k);
-          const val = document.getElementById('gtv-' + k);
-          if (inp) inp.value = stateT[k];
-          if (val) val.textContent = stateT[k].toFixed(2);
+      function renderModeTabs() {
+        document.querySelectorAll('[data-ps-mode]').forEach(b => {
+          const act = b.dataset.psMode === studio.curMode;
+          b.style.background = act ? '#f59e0b' : 'rgba(255,255,255,0.1)';
+          b.style.color = act ? '#0f172a' : '#f8fafc';
         });
+        const wPane = document.getElementById('ps-sliders');
+        const fPane = document.getElementById('ps-fingers-pane');
+        const bPane = document.getElementById('ps-bones-pane');
+        if (wPane) wPane.style.display = studio.curMode === 'weapon' ? 'flex' : 'none';
+        if (fPane) fPane.style.display = studio.curMode === 'fingers' ? 'flex' : 'none';
+        if (bPane) bPane.style.display = studio.curMode === 'bones' ? 'flex' : 'none';
+        if (studio.curMode === 'bones') {
+          populateBoneList();
+          renderMorphSliders();
+        }
+      }
+
+      function buildSliderGroup(containerId, list, prefix) {
+        const wrap = document.getElementById(containerId);
+        if (!wrap || wrap.children.length) return;
+        list.forEach(([k, label, min, max, step, isGlobal]) => {
+          const val = isGlobal ? studio[k] : studio.poses[studio.curState][k];
+          const row = document.createElement('div');
+          row.innerHTML = `<div style="display:flex;justify-content:space-between;"><span>${label}</span><b id="${prefix}v-${k}" style="color:#7dd3fc;">${Number(val).toFixed(2)}</b></div>` +
+            `<input id="${prefix}i-${k}" type="range" min="${min}" max="${max}" step="${step}" value="${val}" style="width:100%;height:13px;accent-color:#38bdf8;">`;
+          wrap.appendChild(row);
+          row.querySelector('input').addEventListener('input', (e) => {
+            const num = Number(e.target.value);
+            if (isGlobal) studio[k] = num;
+            else studio.poses[studio.curState][k] = num;
+            document.getElementById(prefix + 'v-' + k).textContent = num.toFixed(2);
+          });
+        });
+      }
+
+      function populateBoneList() {
+        const filterEl = document.getElementById('ps-bone-filter');
+        const sel = document.getElementById('ps-bone-select');
+        if (!sel) return;
+        const cat = filterEl ? filterEl.value : 'all';
+        const prev = sel.value;
+        const all = getHeroBones();
+        const filtered = cat === 'all' ? all : all.filter(name => classifyBone(name) === cat);
+        sel.innerHTML = filtered.length
+          ? filtered.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('')
+          : '<option value="">لا توجد عظام في هذا القسم</option>';
+        if (prev && filtered.includes(prev)) sel.value = prev;
+        renderBoneSliders();
+      }
+
+      function renderBoneSliders() {
+        const sel = document.getElementById('ps-bone-select');
+        const wrap = document.getElementById('ps-bone-sliders');
+        if (!sel || !wrap) return;
+        const bName = sel.value;
+        wrap.innerHTML = '';
+        if (!bName) return;
+        const pc = studio.poses[studio.curState];
+        if (!pc.bones) pc.bones = {};
+        const cur = pc.bones[bName] || [0, 0, 0];
+        ['X', 'Y', 'Z'].forEach((axis, idx) => {
+          const val = Number(cur[idx] || 0);
+          const row = document.createElement('div');
+          row.innerHTML = `<div style="display:flex;justify-content:space-between;"><span>Bone Rot ${axis}</span><b id="psbv-${idx}" style="color:#fde047;">${val.toFixed(2)}</b></div>` +
+            `<input type="range" min="-2.2" max="2.2" step="0.03" value="${val}" style="width:100%;height:13px;accent-color:#f59e0b;">`;
+          wrap.appendChild(row);
+          row.querySelector('input').addEventListener('input', (e) => {
+            const num = Number(e.target.value);
+            if (!pc.bones[bName]) pc.bones[bName] = [0, 0, 0];
+            pc.bones[bName][idx] = num;
+            document.getElementById('psbv-' + idx).textContent = num.toFixed(2);
+          });
+        });
+      }
+
+      function renderMorphSliders() {
+        const wrap = document.getElementById('ps-morphs-wrap');
+        if (!wrap) return;
+        const morphs = getHeroMorphs();
+        if (!morphs.length) {
+          wrap.innerHTML = '<div style="font-size:0.62rem;color:#94a3b8;">هذه الشخصية لا تحتوي على BlendShapes/Morph للفم (استخدم قسم الرأس والوجه لعظمة الفك إن وُجدت).</div>';
+          return;
+        }
+        const pc = studio.poses[studio.curState];
+        if (!pc.morphs) pc.morphs = {};
+        wrap.innerHTML = '<div style="font-weight:800;color:#fde047;font-size:0.66rem;margin-bottom:3px;">الوجه والفم (Morph Targets)</div>';
+        morphs.slice(0, 14).forEach(mk => {
+          const val = Number(pc.morphs[mk] || 0);
+          const row = document.createElement('div');
+          row.innerHTML = `<div style="display:flex;justify-content:space-between;"><span>${mk}</span><b style="color:#86efac;">${val.toFixed(2)}</b></div>` +
+            `<input type="range" min="0" max="1" step="0.02" value="${val}" style="width:100%;height:12px;accent-color:#22c55e;">`;
+          const lbl = row.querySelector('b');
+          row.querySelector('input').addEventListener('input', (e) => {
+            const num = Number(e.target.value);
+            pc.morphs[mk] = num;
+            lbl.textContent = num.toFixed(2);
+          });
+          wrap.appendChild(row);
+        });
+      }
+
+      function syncAll() {
+        WEAPON_SLIDERS.forEach(([k, , , , , isGlobal]) => {
+          const num = isGlobal ? studio[k] : studio.poses[studio.curState][k];
+          const inp = document.getElementById('psi-' + k);
+          const lbl = document.getElementById('psv-' + k);
+          if (inp) inp.value = num;
+          if (lbl) lbl.textContent = Number(num).toFixed(2);
+        });
+        FINGER_SLIDERS.forEach(([k, , , , , isGlobal]) => {
+          const num = isGlobal ? studio[k] : studio.poses[studio.curState][k];
+          const inp = document.getElementById('psfi-' + k);
+          const lbl = document.getElementById('psfv-' + k);
+          if (inp) inp.value = num;
+          if (lbl) lbl.textContent = Number(num).toFixed(2);
+        });
+        if (studio.curMode === 'bones') {
+          renderBoneSliders();
+          renderMorphSliders();
+        }
       }
 
       window.addEventListener('load', () => {
-        const panel = document.getElementById('grip-tuner');
-        const openBtn = document.getElementById('lobby-tuner-btn');
-        const closeBtn = document.getElementById('gt-close');
-        const copyBtn = document.getElementById('gt-copy');
-        const resetBtn = document.getElementById('gt-reset');
-        const outEl = document.getElementById('gt-out');
+        const panel = document.getElementById('pose-studio');
+        const openBtn = document.getElementById('lobby-studio-btn');
+        const closeBtn = document.getElementById('ps-close');
+        const saveBtn = document.getElementById('ps-save');
+        const copyBtn = document.getElementById('ps-copy');
+        const resetBtn = document.getElementById('ps-reset');
+        const outEl = document.getElementById('ps-out');
+        const filterEl = document.getElementById('ps-bone-filter');
+        const boneSel = document.getElementById('ps-bone-select');
+        const boneReset = document.getElementById('ps-bone-reset');
         if (!panel || !openBtn) return;
 
+        document.querySelectorAll('[data-ps-mode]').forEach(b => {
+          b.addEventListener('click', () => {
+            studio.curMode = b.dataset.psMode;
+            renderModeTabs();
+          });
+        });
+        if (filterEl) filterEl.addEventListener('change', populateBoneList);
+        if (boneSel) boneSel.addEventListener('change', renderBoneSliders);
+        if (boneReset) boneReset.addEventListener('click', () => {
+          const bn = boneSel ? boneSel.value : '';
+          if (bn && studio.poses[studio.curState].bones) {
+            delete studio.poses[studio.curState].bones[bn];
+            renderBoneSliders();
+          }
+        });
+
         openBtn.addEventListener('click', () => {
-          build();
-          stateT.active = !stateT.active;
-          panel.style.display = stateT.active ? 'block' : 'none';
+          buildSliderGroup('ps-sliders', WEAPON_SLIDERS, 'ps');
+          buildSliderGroup('ps-fingers-pane', FINGER_SLIDERS, 'psf');
+          renderStateTabs();
+          renderModeTabs();
+          syncAll();
+          studio.active = !studio.active;
+          panel.style.display = studio.active ? 'block' : 'none';
         });
         closeBtn.addEventListener('click', () => {
-          stateT.active = false;
+          studio.active = false;
           panel.style.display = 'none';
         });
+        saveBtn.addEventListener('click', () => {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(studio.poses)); } catch (e) {}
+          if (typeof showToast === 'function') showToast('تم حفظ الوضعيات والعظام في المتصفح!');
+        });
         resetBtn.addEventListener('click', () => {
-          Object.assign(stateT, DEFAULTS);
-          syncInputs();
+          studio.poses[studio.curState] = Object.assign({}, DEFAULT_POSES[studio.curState], { bones: {}, morphs: {} });
+          syncAll();
         });
         copyBtn.addEventListener('click', () => {
-          const slot = (typeof WEAPONS !== 'undefined' && WEAPONS[state.weaponIdx]) ? WEAPONS[state.weaponIdx].id : 'rifle';
-          const file = (typeof prefs !== 'undefined' && prefs.skins && prefs.skins[slot]) || '';
-          const payload = JSON.stringify({
-            char: typeof state !== 'undefined' ? state.myChar : '',
-            slot,
-            file,
-            off: [Number(stateT.ox.toFixed(2)), Number(stateT.oy.toFixed(2)), Number(stateT.oz.toFixed(2))],
-            rot: [Number(stateT.rx.toFixed(2)), Number(stateT.ry.toFixed(2)), Number(stateT.rz.toFixed(2))],
-            r: [Number(stateT.rY.toFixed(2)), Number(stateT.rZ.toFixed(2))],
-            l: [Number(stateT.lY.toFixed(2)), Number(stateT.lZ.toFixed(2))]
-          });
+          const txt = JSON.stringify(studio.poses);
           outEl.style.display = 'block';
-          outEl.value = payload;
+          outEl.value = txt;
           outEl.select();
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(payload).catch(() => {});
+            navigator.clipboard.writeText(txt).catch(() => {});
           } else {
             try { document.execCommand('copy'); } catch (e) {}
           }
-          if (typeof showToast === 'function') showToast('تم نسخ أرقام المسكة! أرسلها لي');
+          if (typeof showToast === 'function') showToast('تم نسخ كل الوضعيات والعظام!');
         });
       });
     })();
