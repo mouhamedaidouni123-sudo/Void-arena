@@ -783,48 +783,56 @@
 
     .touch-actions {
       position: absolute;
-      right: 12px;
-      bottom: 16px;
-      width: 215px;
-      height: 215px;
+      right: 10px;
+      bottom: 10px;
+      width: 280px;
+      height: 280px;
       pointer-events: none;
     }
     .t-btn {
       position: absolute;
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.58);
-      background: rgba(15, 23, 42, 0.42);
-      backdrop-filter: blur(4px);
-      color: #fff;
+      border: 2px solid rgba(248, 250, 252, 0.72);
+      background: radial-gradient(circle at 30% 30%, rgba(30, 41, 59, 0.78), rgba(2, 6, 23, 0.68));
+      backdrop-filter: blur(6px);
+      color: #f8fafc;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       pointer-events: auto;
       touch-action: none;
-      transition: transform 0.08s ease, background 0.1s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255,255,255,0.18);
+      transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease;
     }
-    .t-btn svg { width: 24px; height: 24px; fill: currentColor; pointer-events: none; }
+    .t-btn svg { width: 25px; height: 25px; fill: currentColor; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }
     .t-btn:active, .t-btn.active, .br-left-fire:active, .br-left-fire.active {
-      transform: scale(0.92);
-      background: rgba(245, 158, 11, 0.62);
+      transform: scale(0.91);
+      background: radial-gradient(circle at 30% 30%, rgba(251, 146, 60, 0.92), rgba(234, 88, 12, 0.85));
       border-color: #fde68a;
+      box-shadow: 0 0 18px rgba(249, 115, 22, 0.72);
     }
     .t-btn.fire-btn {
-      right: 32px;
-      bottom: 32px;
-      width: 84px;
-      height: 84px;
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+      right: 24px;
+      bottom: 24px;
+      width: 86px;
+      height: 86px;
+      border: 2.5px solid #fde047;
+      background: radial-gradient(circle at 35% 35%, rgba(249, 115, 22, 0.88), rgba(185, 28, 28, 0.78));
+      box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.22), 0 8px 24px rgba(0, 0, 0, 0.55);
     }
-    .t-btn.fire-btn svg { width: 34px; height: 34px; }
-    #t-jump   { right: 4px;   bottom: 132px; }
-    #t-crouch { right: 56px;  bottom: 152px; }
-    #t-scope  { right: 128px; bottom: 114px; }
-    #t-reload { right: 140px; bottom: 36px; }
+    .t-btn.fire-btn svg { width: 38px; height: 38px; }
+    /* Spacious Free Fire arc around the Fire button — ZERO overlap! */
+    #t-jump   { right: 10px;  bottom: 138px; }
+    #t-crouch { right: 92px;  bottom: 160px; }
+    #t-scope  { right: 164px; bottom: 112px; }
+    #t-reload { right: 152px; bottom: 28px; }
+    /* HUD Editor live highlight styles */
+    body.hud-editing #touch-controls { display: block !important; visibility: visible !important; opacity: 1 !important; z-index: 980 !important; background: rgba(2, 6, 23, 0.55); }
+    body.hud-editing .hud-draggable { outline: 2px dashed rgba(56, 189, 248, 0.85) !important; outline-offset: 3px; cursor: grab !important; z-index: 985 !important; }
+    body.hud-editing .hud-draggable.hud-selected { outline: 2.5px solid #facc15 !important; box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35) !important; }
 
     /* Scoreboard */
     table.score-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.88rem; }
@@ -1199,14 +1207,12 @@
         <h1 id="lobby-game-title">أرينا 3D</h1>
         <span id="lobby-game-sub">شوتر أونلاين • منظور الشخص الثالث</span>
       </div>
-      <button id="lobby-arsenal-btn" class="btn btn-primary" type="button" title="الأسلحة والسكنات" style="width:100%; padding:8px 10px; font-size:0.84rem; font-weight:900; border-radius:10px; background:linear-gradient(135deg,#facc15,#f59e0b); color:#0f172a; border:none;">🔫 الأسلحة (معرض 3D)</button>
-      <button id="lobby-studio-btn" class="btn btn-dark" type="button" style="width:100%; padding:6px 8px; font-size:0.74rem; font-weight:800; border-radius:9px; background:rgba(15,23,42,0.86); border:1px solid rgba(56,189,248,0.6); color:#7dd3fc;">🎬 استوديو الوضعيات</button>
-      <div id="char-picker" class="char-strip" aria-label="اختر الشخصية">
+      <button id="lobby-chars-btn" class="btn btn-dark" type="button" style="width:100%; padding:9px 12px; font-size:0.86rem; font-weight:900; border-radius:10px; background:linear-gradient(135deg,#0f172a,#1e293b); border:1.5px solid rgba(56,189,248,0.75); color:#e0f2fe; box-shadow:0 6px 18px rgba(0,0,0,0.4);">👤 شخصيات</button>
+      <button id="lobby-arsenal-btn" class="btn btn-primary" type="button" title="الأسلحة والسكنات" style="width:100%; padding:9px 12px; font-size:0.86rem; font-weight:900; border-radius:10px; background:linear-gradient(135deg,#facc15,#f59e0b); color:#0f172a; border:none; box-shadow:0 6px 18px rgba(245,158,11,0.35);">🔫 الأسلحة</button>
+      <div id="char-picker" class="char-strip" aria-label="اختر الشخصية" style="display:none;">
         <button class="char-btn active" data-char="Elf_Male" type="button">Elf Male</button>
         <button class="char-btn" data-char="Elf_Female" type="button">Elf Female</button>
         <button class="char-btn" data-char="Orc_Male" type="button">Orc Male</button>
-        <button class="char-btn" data-char="Doom_Witch" type="button">Doom Witch</button>
-        <button class="char-btn" data-char="Dr_Doom" type="button">Dr. Doom</button>
       </div>
     </div>
 
@@ -1222,7 +1228,7 @@
 
 
     <!-- Pose & Grip Studio Panel (All States incl. Slide) -->
-    <div id="pose-studio" style="display:none; position:fixed; top:56px; right:10px; bottom:70px; width:256px; max-width:54vw; overflow-y:auto; z-index:44; pointer-events:auto; background:rgba(15,23,42,0.90); border:1px solid rgba(56,189,248,0.6); border-radius:12px; padding:9px 10px; color:#f8fafc; font-size:0.71rem; backdrop-filter:blur(10px); direction:ltr; text-align:left;">
+    <div id="pose-studio" data-removed="1" style="display:none !important; visibility:hidden; pointer-events:none; position:fixed; top:56px; right:10px; bottom:70px; width:256px; max-width:54vw; overflow-y:auto; z-index:44; pointer-events:auto; background:rgba(15,23,42,0.90); border:1px solid rgba(56,189,248,0.6); border-radius:12px; padding:9px 10px; color:#f8fafc; font-size:0.71rem; backdrop-filter:blur(10px); direction:ltr; text-align:left;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.14); padding-bottom:5px;">
         <b style="color:#7dd3fc; font-size:0.78rem;">🎬 Pose &amp; Grip Studio</b>
         <button id="ps-close" type="button" style="background:rgba(255,255,255,0.14); color:#fff; border:none; border-radius:6px; padding:2px 7px; font-weight:900; cursor:pointer;">✕</button>
@@ -1594,9 +1600,7 @@
         characters: {
           Elf_Male: 'assets/models/Elf_Male.glb',
           Elf_Female: 'assets/models/Elf_Female.glb',
-          Orc_Male: 'assets/models/Orc_Male.glb',
-          Doom_Witch: 'assets/textures/doom_witch.glb',
-          Dr_Doom: 'assets/textures/dr.doom_marvel_rivals.glb'
+          Orc_Male: 'assets/models/Orc_Male.glb'
         },
         playerFbx: 'assets/models/player.fbx',
         stranskaRock: 'assets/models/stranska_rock_1.glb',
@@ -3001,7 +3005,7 @@
         });
         // Custom Sketchfab rigs (Dr. Doom / Doom Witch) have wide capes/tall rigs — normalize tighter!
         const effectiveChar = charId || state.myChar;
-        const isCustomRig = (effectiveChar === 'Doom_Witch' || effectiveChar === 'Dr_Doom');
+        const isCustomRig = false;
         const targetCharH = isCustomRig ? 1.72 : 1.95;
         normalizeCharacterScale(extModel, targetCharH);
         // Double-check visual height after scale to avoid giant capes blowing up the model
@@ -3830,14 +3834,26 @@
         r.targetYaw = msg.yaw;
         r.hp = msg.hp; r.alive = msg.alive; r.kills = msg.kills || 0; r.deaths = msg.deaths || 0; r.animState = msg.anim || 'Idle';
         r.pitch = msg.pitch || 0;
+        r.hasWeapon = (msg.hw !== false);
+        if (r.avatar && r.avatar.root && r.avatar.root.userData && r.avatar.root.userData.weaponMount) {
+          r.avatar.root.userData.weaponMount.visible = r.hasWeapon;
+        }
         if (msg.wp !== undefined && (msg.wp !== r.weapon || (msg.skin || '') !== (r.skin || '') || (msg.att || 'none') !== (r.att || 'none'))) { r.weapon = msg.wp; r.skin = msg.skin || ''; r.att = msg.att || 'none'; equipWeapon(r.avatar.root, msg.wp, r.skin || null, r.att || 'none'); }
         r.avatar.label.update(r.name, r.hp, r.color);
       } else if (msg.type === 'shot' && msg.id !== state.myId) {
         const sr = state.remotes.get(msg.id); if (sr) sr.lastShotAt = performance.now();
         spawnTracer(new THREE.Vector3(msg.sx, msg.sy, msg.sz), new THREE.Vector3(msg.ex, msg.ey, msg.ez), msg.color || 0xf59e0b);
-      } else if (msg.type === 'hit' && msg.targetId === state.myId && state.alive && !state.roundOver) {
+      } else if (msg.type === 'hit' && msg.targetId === state.myId && state.alive && !state.roundOver && !state.buyPhase && !state.csTransitioning) {
         const safeDmg = Number(msg.dmg);
         if (Number.isFinite(safeDmg) && safeDmg > 0) takeDamage(Math.min(130, Math.round(safeDmg)), msg.attackerId, msg.attackerName);
+      } else if (msg.type === 'cs_round_start' && !state.soloMode && !state.isHost) {
+        if (typeof window._csStartRound === 'function') window._csStartRound(!!msg.first, true, msg);
+      } else if (msg.type === 'cs_round_end' && !state.soloMode && !state.isHost) {
+        if (typeof window._csEndCurrentRound === 'function') window._csEndCurrentRound(!msg.hostWon, true, msg);
+      } else if (msg.type === 'med_drop' && !state.soloMode) {
+        if (typeof window._csSpawnDroppedMed === 'function') window._csSpawnDroppedMed(msg.id, msg.x, msg.y, msg.z, msg.owner, true);
+      } else if (msg.type === 'med_pick' && !state.soloMode) {
+        if (typeof window._csRemoveDroppedMed === 'function') window._csRemoveDroppedMed(msg.id, true);
       } else if (msg.type === 'kill') {
         addKillFeed(`${msg.killerName} → ${msg.victimName}`);
         if (msg.killerId === state.myId) { state.kills++; playSound('kill'); updateHudCounters(); }
@@ -3902,7 +3918,7 @@
       const cols = ['#dc2626', '#d97706', '#334155'];
       names.forEach((bname, i) => {
         const id = 'bot-' + i;
-        const botChars = ['Orc_Male', 'Elf_Female', 'Elf_Male', 'Doom_Witch', 'Dr_Doom'];
+        const botChars = ['Orc_Male', 'Elf_Female', 'Elf_Male'];
         const r = ensureRemotePlayer(id, bname, cols[i], botChars[i % botChars.length]);
         const sp = SPAWN_POINTS[(i + 1) % SPAWN_POINTS.length];
         r.targetPos.set(sp.x, 0, sp.z);
@@ -3918,11 +3934,12 @@
     }
 
     function updateBots(dt, now) {
-      if (!state.soloMode || !state.inMatch || state.roundOver || state.settingsOpen) return;
+      if (!state.soloMode || !state.inMatch || state.roundOver || state.settingsOpen || state.buyPhase || state.csTransitioning) return;
       state.bots.forEach(b => {
         const r = state.remotes.get(b.id);
         if (!r) return;
         if (!r.alive) {
+          if (state.csRoundsEnabled) return; // Clash Squad: eliminated enemies stay dead until next round!
           if (now >= b.respawnAt) {
             r.alive = true; r.hp = MAX_HP;
             const sp = randomSpawn();
@@ -4598,7 +4615,7 @@
     }
 
     function fireWeapon() {
-      if (!state.inMatch || !state.alive || state.roundOver || state.reloading || state.settingsOpen) return;
+      if (!state.inMatch || !state.alive || state.roundOver || state.reloading || state.settingsOpen || state.buyPhase || state.hasWeapon === false) return;
       const now = performance.now();
       const w = getEffectiveWeaponStats(state.weaponIdx);
       if (now - state.lastShot < w.fireRate) return;
@@ -4727,8 +4744,12 @@
       takeDamage._t = setTimeout(() => { df.style.opacity = '0'; }, 140);
       if (state.hp <= 0) {
         state.alive = false; state.deaths++; state.animState = 'Death'; playSound('death'); spawnBurst(state.pos.clone().add(new THREE.Vector3(0, 1.0, 0)), 0xef4444, 16, 5.8, 4.0, 0.18, 0.6);
-        state.respawnAt = performance.now() + RESPAWN_SECONDS * 1000;
-        $('respawn-banner').classList.add('show');
+        if (state.csRoundsEnabled && typeof window._csEndCurrentRound === 'function') {
+          window._csEndCurrentRound(false);
+        } else {
+          state.respawnAt = performance.now() + RESPAWN_SECONDS * 1000;
+          $('respawn-banner').classList.add('show');
+        }
         if (state.soloMode && attackerId) {
           const killerBot = state.remotes.get(attackerId);
           if (killerBot) killerBot.kills = (killerBot.kills || 0) + 1;
@@ -4813,6 +4834,7 @@
       state.settingsOpen = false;
       state.kills = 0; state.deaths = 0; state.hp = MAX_HP; state.alive = true;
       state.ammo = WEAPONS.map((_, i) => getEffectiveWeaponStats(i).mag); state.reloading = false;
+      if (typeof window._csStartRound === 'function') window._csStartRound(true);
       state.pos.copy(randomSpawn()); state.vel.set(0, 0, 0);
       state.roundEndTime = performance.now() + ROUND_DURATION * 1000;
 
@@ -4836,6 +4858,7 @@
     function restartRound() {
       state.roundOver = false; state.kills = 0; state.deaths = 0; state.hp = MAX_HP; state.alive = true;
       state.ammo = WEAPONS.map((_, i) => getEffectiveWeaponStats(i).mag); state.reloading = false;
+      if (typeof window._csStartRound === 'function') window._csStartRound(false);
       state.pos.copy(randomSpawn()); state.vel.set(0, 0, 0);
       state.roundEndTime = performance.now() + ROUND_DURATION * 1000;
       state.remotes.forEach(r => {
@@ -5270,14 +5293,14 @@
           if (extL && pc) {
             if (typeof pc.bodyX === 'number') extL.rotation.x += pc.bodyX * 0.85;
             if (typeof pc.bodyY === 'number') extL.position.y += pc.bodyY * 0.85;
-            if (typeof window._applyPoseStudioOverrides === 'function') window._applyPoseStudioOverrides(extL, pc);
+            if (typeof window._applyPoseStudioOverrides === 'function') window._applyPoseStudioOverrides(extL, pc, stName);
           }
           const wmL = lobbyHero.root.userData.weaponMount;
           if (wmL) wmL.visible = true;
           camera.position.set(0.18, ps.camY, 14.5 + ps.camDist);
           camera.lookAt(0.0, Math.max(0.4, ps.camY - 0.35), 14.5);
         } else {
-          lobbyHero.root.rotation.y = Math.sin(t * 0.55) * 0.35;
+          lobbyHero.root.rotation.y = (ps && typeof ps.yaw === 'number') ? ps.yaw : Math.sin(t * 0.55) * 0.35;
           lobbyHero.root.userData.aiming = false; lobbyHero.root.userData.recoil = false;
           lobbyHero.animate('Idle', dt, t);
           const wmL = lobbyHero.root.userData.weaponMount;
@@ -5414,7 +5437,7 @@
         if (_pc) {
           if (_pc.bodyX) _extG.rotation.x += _pc.bodyX;
           if (_pc.bodyY) _extG.position.y += _pc.bodyY;
-          if (typeof window._applyPoseStudioOverrides === 'function') window._applyPoseStudioOverrides(_extG, _pc);
+          if (typeof window._applyPoseStudioOverrides === 'function') window._applyPoseStudioOverrides(_extG, _pc, _gKey);
         }
       }
       // Keep hero weapon firmly anchored in right-hand pose (never floating into the sky)
@@ -5483,7 +5506,7 @@
           type: 'state', id: state.myId, name: state.myName, color: state.myColor, charId: state.myChar,
           x: Number(state.pos.x.toFixed(2)), y: Number(state.pos.y.toFixed(2)), z: Number(state.pos.z.toFixed(2)),
           yaw: Number(state.yaw.toFixed(3)), hp: state.hp, alive: state.alive,
-          kills: state.kills, deaths: state.deaths, anim: state.animState, wp: state.weaponIdx, skin: (prefs.skins && prefs.skins[(WEAPONS[state.weaponIdx] || WEAPONS[0]).id]) || '', att: prefs.attachment || 'none', pitch: Number(state.pitch.toFixed(2))
+          kills: state.kills, deaths: state.deaths, anim: state.animState, hw: state.hasWeapon !== false, wp: state.weaponIdx, skin: (prefs.skins && prefs.skins[(WEAPONS[state.weaponIdx] || WEAPONS[0]).id]) || '', att: prefs.attachment || 'none', pitch: Number(state.pitch.toFixed(2))
         });
       }
 
@@ -5537,7 +5560,7 @@
   <script>
     (function initPoseStudio() {
       const STATES = ["Idle", "Walk", "Run", "Sprint", "Aim", "AimShoot", "Shoot", "Reload", "Crouch", "CrouchWalk", "CrouchShoot", "Slide", "SlideShoot", "Jump", "Land", "Switch", "Hit", "Inspect", "Melee", "Victory"];
-      const STORAGE_KEY = 'void_arena_pose_studio_v10';
+      const STORAGE_KEY = 'void_arena_pose_studio_v11';
       const BASE_FRAME = {
         ox: 0.13, oy: -0.21, oz: 0.20,
         rx: 0.40, ry: 1.06, rz: 0.16,
@@ -5558,7 +5581,7 @@
         morphs: JSON.parse(JSON.stringify(f.morphs || {}))
       });
 
-      const DEFAULT_ANIMS = {"Idle":{"dur":3.2,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.202,"oz":0.203,"rx":0.365,"ry":1.035,"rz":0.145,"rY":0.0,"rZ":-0.195,"lY":0.24,"lZ":0.2,"rIdx":0.29,"rFing":0.73,"lFing":0.73,"bodyX":0.01,"bodyY":0.006,"bones":{},"morphs":{}},{"ox":0.134,"oy":-0.194,"oz":0.206,"rx":0.355,"ry":1.04,"rz":0.15,"rY":-0.005,"rZ":-0.19,"lY":0.235,"lZ":0.195,"rIdx":0.28,"rFing":0.72,"lFing":0.72,"bodyX":0.018,"bodyY":0.011,"bones":{},"morphs":{}},{"ox":0.131,"oy":-0.198,"oz":0.204,"rx":0.365,"ry":1.045,"rz":0.142,"rY":0.0,"rZ":-0.195,"lY":0.24,"lZ":0.2,"rIdx":0.29,"rFing":0.74,"lFing":0.74,"bodyX":0.014,"bodyY":0.007,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.208,"oz":0.2,"rx":0.382,"ry":1.042,"rz":0.136,"rY":0.005,"rZ":-0.205,"lY":0.245,"lZ":0.205,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.002,"bodyY":-0.002,"bones":{},"morphs":{}},{"ox":0.129,"oy":-0.212,"oz":0.199,"rx":0.385,"ry":1.038,"rz":0.138,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":-0.002,"bodyY":-0.003,"bones":{},"morphs":{}}]},"Walk":{"dur":0.96,"frames":[{"ox":0.122,"oy":-0.205,"oz":0.21,"rx":0.37,"ry":1.02,"rz":0.12,"rY":0.01,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.022,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.118,"oy":-0.216,"oz":0.206,"rx":0.39,"ry":1.0,"rz":0.1,"rY":0.02,"rZ":-0.21,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.028,"bodyY":-0.022,"bones":{},"morphs":{}},{"ox":0.126,"oy":-0.198,"oz":0.214,"rx":0.35,"ry":1.03,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.024,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.19,"oz":0.216,"rx":0.34,"ry":1.05,"rz":0.16,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.02,"bodyY":0.016,"bones":{},"morphs":{}},{"ox":0.138,"oy":-0.205,"oz":0.21,"rx":0.37,"ry":1.06,"rz":0.16,"rY":-0.01,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.022,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.142,"oy":-0.216,"oz":0.206,"rx":0.39,"ry":1.08,"rz":0.18,"rY":-0.02,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.028,"bodyY":-0.022,"bones":{},"morphs":{}},{"ox":0.134,"oy":-0.198,"oz":0.214,"rx":0.35,"ry":1.05,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.024,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.19,"oz":0.216,"rx":0.34,"ry":1.03,"rz":0.12,"rY":0.01,"rZ":-0.21,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.02,"bodyY":0.016,"bones":{},"morphs":{}}]},"Run":{"dur":0.64,"frames":[{"ox":0.104,"oy":-0.206,"oz":0.228,"rx":0.31,"ry":0.9,"rz":0.02,"rY":0.02,"rZ":-0.22,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.055,"bodyY":-0.012,"bones":{},"morphs":{}},{"ox":0.098,"oy":-0.226,"oz":0.218,"rx":0.36,"ry":0.86,"rz":-0.02,"rY":0.04,"rZ":-0.24,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.072,"bodyY":-0.038,"bones":{},"morphs":{}},{"ox":0.114,"oy":-0.192,"oz":0.232,"rx":0.27,"ry":0.93,"rz":0.06,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.06,"bodyY":0.01,"bones":{},"morphs":{}},{"ox":0.124,"oy":-0.174,"oz":0.238,"rx":0.24,"ry":0.96,"rz":0.09,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.048,"bodyY":0.032,"bones":{},"morphs":{}},{"ox":0.136,"oy":-0.206,"oz":0.228,"rx":0.31,"ry":0.98,"rz":0.1,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.055,"bodyY":-0.012,"bones":{},"morphs":{}},{"ox":0.142,"oy":-0.226,"oz":0.218,"rx":0.36,"ry":1.02,"rz":0.14,"rY":-0.04,"rZ":-0.16,"lY":0.21,"lZ":0.17,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.072,"bodyY":-0.038,"bones":{},"morphs":{}},{"ox":0.126,"oy":-0.192,"oz":0.232,"rx":0.27,"ry":0.95,"rz":0.06,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.06,"bodyY":0.01,"bones":{},"morphs":{}},{"ox":0.116,"oy":-0.174,"oz":0.238,"rx":0.24,"ry":0.92,"rz":0.03,"rY":0.02,"rZ":-0.22,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.048,"bodyY":0.032,"bones":{},"morphs":{}}]},"Sprint":{"dur":0.5,"frames":[{"ox":0.082,"oy":-0.192,"oz":0.236,"rx":0.26,"ry":0.78,"rz":-0.16,"rY":0.04,"rZ":-0.24,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.105,"bodyY":-0.018,"bones":{},"morphs":{}},{"ox":0.07,"oy":-0.22,"oz":0.222,"rx":0.33,"ry":0.72,"rz":-0.22,"rY":0.06,"rZ":-0.26,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":0.132,"bodyY":-0.054,"bones":{},"morphs":{}},{"ox":0.095,"oy":-0.175,"oz":0.242,"rx":0.22,"ry":0.82,"rz":-0.1,"rY":0.0,"rZ":-0.2,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.112,"bodyY":0.014,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.152,"oz":0.248,"rx":0.17,"ry":0.86,"rz":-0.05,"rY":-0.04,"rZ":-0.16,"lY":0.2,"lZ":0.16,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.09,"bodyY":0.048,"bones":{},"morphs":{}},{"ox":0.122,"oy":-0.192,"oz":0.236,"rx":0.26,"ry":0.9,"rz":-0.04,"rY":-0.04,"rZ":-0.16,"lY":0.2,"lZ":0.16,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.105,"bodyY":-0.018,"bones":{},"morphs":{}},{"ox":0.134,"oy":-0.22,"oz":0.222,"rx":0.33,"ry":0.96,"rz":0.02,"rY":-0.06,"rZ":-0.14,"lY":0.19,"lZ":0.15,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":0.132,"bodyY":-0.054,"bones":{},"morphs":{}},{"ox":0.109,"oy":-0.175,"oz":0.242,"rx":0.22,"ry":0.86,"rz":-0.1,"rY":0.0,"rZ":-0.2,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.112,"bodyY":0.014,"bones":{},"morphs":{}},{"ox":0.094,"oy":-0.152,"oz":0.248,"rx":0.17,"ry":0.82,"rz":-0.15,"rY":0.04,"rZ":-0.24,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.09,"bodyY":0.048,"bones":{},"morphs":{}}]},"Aim":{"dur":0.5,"frames":[{"ox":-0.02,"oy":-0.08,"oz":0.46,"rx":0,"ry":0,"rz":0,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"AimShoot":{"dur":0.15,"frames":[{"ox":-0.02,"oy":-0.064,"oz":0.402,"rx":-0.085,"ry":0.0,"rz":0.0,"rY":0.0,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":1.15,"rFing":0.82,"lFing":0.82,"bodyX":-0.024,"bodyY":-0.003,"bones":{},"morphs":{}},{"ox":-0.02,"oy":-0.074,"oz":0.436,"rx":-0.028,"ry":0.0,"rz":0.0,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.68,"rFing":0.77,"lFing":0.77,"bodyX":-0.008,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":-0.02,"oy":-0.082,"oz":0.464,"rx":0.01,"ry":0.0,"rz":0.0,"rY":0.0,"rZ":-0.198,"lY":0.24,"lZ":0.2,"rIdx":0.34,"rFing":0.75,"lFing":0.75,"bodyX":0.003,"bodyY":0.001,"bones":{},"morphs":{}},{"ox":-0.02,"oy":-0.08,"oz":0.46,"rx":0.0,"ry":0.0,"rz":0.0,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Shoot":{"dur":0.15,"frames":[{"ox":0.1,"oy":-0.158,"oz":0.268,"rx":-0.095,"ry":0.12,"rz":0.05,"rY":0.0,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":1.18,"rFing":0.82,"lFing":0.82,"bodyX":-0.028,"bodyY":-0.004,"bones":{},"morphs":{}},{"ox":0.108,"oy":-0.168,"oz":0.298,"rx":-0.035,"ry":0.12,"rz":0.04,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.72,"rFing":0.78,"lFing":0.78,"bodyX":-0.01,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.112,"oy":-0.178,"oz":0.334,"rx":0.012,"ry":0.12,"rz":0.035,"rY":0.0,"rZ":-0.195,"lY":0.24,"lZ":0.2,"rIdx":0.38,"rFing":0.75,"lFing":0.75,"bodyX":0.004,"bodyY":0.002,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.175,"oz":0.33,"rx":0.0,"ry":0.12,"rz":0.04,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Reload":{"dur":1.65,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.114,"oy":-0.228,"oz":0.236,"rx":-0.16,"ry":0.56,"rz":-0.32,"rY":0.0,"rZ":-0.2,"lY":0.2,"lZ":0.16,"rIdx":0.3,"rFing":0.76,"lFing":0.55,"bodyX":0.022,"bodyY":-0.004,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.24,"oz":0.242,"rx":-0.22,"ry":0.5,"rz":-0.38,"rY":0.0,"rZ":-0.2,"lY":-0.18,"lZ":0.08,"rIdx":0.3,"rFing":0.76,"lFing":0.25,"bodyX":0.032,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.246,"oz":0.24,"rx":-0.24,"ry":0.49,"rz":-0.4,"rY":0.0,"rZ":-0.2,"lY":-0.46,"lZ":0.04,"rIdx":0.3,"rFing":0.76,"lFing":0.92,"bodyX":0.038,"bodyY":-0.012,"bones":{},"morphs":{}},{"ox":0.112,"oy":-0.236,"oz":0.246,"rx":-0.2,"ry":0.5,"rz":-0.34,"rY":0.0,"rZ":-0.2,"lY":-0.32,"lZ":0.08,"rIdx":0.3,"rFing":0.76,"lFing":0.95,"bodyX":0.03,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.224,"oz":0.252,"rx":-0.17,"ry":0.49,"rz":-0.26,"rY":0.0,"rZ":-0.2,"lY":-0.08,"lZ":0.12,"rIdx":0.3,"rFing":0.76,"lFing":0.9,"bodyX":0.024,"bodyY":-0.004,"bones":{},"morphs":{}},{"ox":0.114,"oy":-0.206,"oz":0.258,"rx":-0.1,"ry":0.46,"rz":-0.16,"rY":0.0,"rZ":-0.2,"lY":0.12,"lZ":0.15,"rIdx":0.3,"rFing":0.78,"lFing":1.02,"bodyX":0.018,"bodyY":0.002,"bones":{},"morphs":{}},{"ox":0.112,"oy":-0.194,"oz":0.256,"rx":-0.04,"ry":0.42,"rz":0.18,"rY":0.0,"rZ":-0.2,"lY":0.26,"lZ":0.04,"rIdx":0.3,"rFing":0.8,"lFing":1.08,"bodyX":0.008,"bodyY":0.004,"bones":{},"morphs":{}},{"ox":0.116,"oy":-0.202,"oz":0.236,"rx":0.1,"ry":0.58,"rz":0.2,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":-0.12,"rIdx":0.3,"rFing":0.76,"lFing":0.88,"bodyX":0.004,"bodyY":0.002,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Crouch":{"dur":2.2,"frames":[{"ox":0.126,"oy":-0.248,"oz":0.222,"rx":0.39,"ry":1.03,"rz":0.13,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.052,"bodyY":-0.004,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.241,"oz":0.225,"rx":0.378,"ry":1.025,"rz":0.136,"rY":0.0,"rZ":-0.195,"lY":0.238,"lZ":0.198,"rIdx":0.29,"rFing":0.74,"lFing":0.74,"bodyX":0.06,"bodyY":0.003,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.235,"oz":0.227,"rx":0.37,"ry":1.03,"rz":0.14,"rY":-0.005,"rZ":-0.192,"lY":0.235,"lZ":0.195,"rIdx":0.29,"rFing":0.73,"lFing":0.73,"bodyX":0.066,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.239,"oz":0.225,"rx":0.378,"ry":1.035,"rz":0.135,"rY":0.0,"rZ":-0.196,"lY":0.238,"lZ":0.198,"rIdx":0.29,"rFing":0.74,"lFing":0.74,"bodyX":0.06,"bodyY":0.003,"bones":{},"morphs":{}},{"ox":0.124,"oy":-0.247,"oz":0.221,"rx":0.392,"ry":1.032,"rz":0.128,"rY":0.005,"rZ":-0.204,"lY":0.242,"lZ":0.202,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.05,"bodyY":-0.006,"bones":{},"morphs":{}},{"ox":0.125,"oy":-0.25,"oz":0.22,"rx":0.395,"ry":1.029,"rz":0.13,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.048,"bodyY":-0.007,"bones":{},"morphs":{}}]},"CrouchWalk":{"dur":0.9,"frames":[{"ox":0.12,"oy":-0.246,"oz":0.226,"rx":0.39,"ry":1.01,"rz":0.11,"rY":0.01,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.065,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.114,"oy":-0.258,"oz":0.222,"rx":0.42,"ry":0.98,"rz":0.09,"rY":0.02,"rZ":-0.21,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.075,"bodyY":-0.02,"bones":{},"morphs":{}},{"ox":0.126,"oy":-0.238,"oz":0.23,"rx":0.37,"ry":1.03,"rz":0.13,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.062,"bodyY":0.006,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.234,"oz":0.232,"rx":0.36,"ry":1.05,"rz":0.15,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.058,"bodyY":0.012,"bones":{},"morphs":{}},{"ox":0.138,"oy":-0.246,"oz":0.226,"rx":0.39,"ry":1.07,"rz":0.16,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.065,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.144,"oy":-0.258,"oz":0.222,"rx":0.42,"ry":1.1,"rz":0.18,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.075,"bodyY":-0.02,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.238,"oz":0.23,"rx":0.37,"ry":1.05,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.062,"bodyY":0.006,"bones":{},"morphs":{}},{"ox":0.126,"oy":-0.234,"oz":0.232,"rx":0.36,"ry":1.03,"rz":0.12,"rY":0.01,"rZ":-0.21,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.058,"bodyY":0.012,"bones":{},"morphs":{}}]},"CrouchShoot":{"dur":0.15,"frames":[{"ox":0.106,"oy":-0.202,"oz":0.282,"rx":-0.068,"ry":0.12,"rz":0.04,"rY":0.0,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":1.15,"rFing":0.82,"lFing":0.82,"bodyX":0.03,"bodyY":-0.004,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.21,"oz":0.312,"rx":-0.022,"ry":0.12,"rz":0.04,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.68,"rFing":0.77,"lFing":0.77,"bodyX":0.044,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.112,"oy":-0.216,"oz":0.336,"rx":0.008,"ry":0.12,"rz":0.038,"rY":0.0,"rZ":-0.198,"lY":0.24,"lZ":0.2,"rIdx":0.35,"rFing":0.75,"lFing":0.75,"bodyX":0.052,"bodyY":0.001,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.215,"oz":0.332,"rx":0.0,"ry":0.12,"rz":0.04,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.05,"bodyY":0.0,"bones":{},"morphs":{}}]},"Slide":{"dur":0.56,"frames":[{"ox":0.118,"oy":-0.22,"oz":0.226,"rx":0.3,"ry":0.9,"rz":0.04,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.08,"bodyY":-0.025,"bones":{},"morphs":{}},{"ox":0.118,"oy":-0.278,"oz":0.25,"rx":0.18,"ry":0.8,"rz":-0.06,"rY":0.02,"rZ":-0.22,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.82,"lFing":0.82,"bodyX":-0.16,"bodyY":-0.095,"bones":{},"morphs":{}},{"ox":0.124,"oy":-0.295,"oz":0.268,"rx":0.1,"ry":0.72,"rz":-0.12,"rY":0.04,"rZ":-0.23,"lY":0.26,"lZ":0.22,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":-0.24,"bodyY":-0.135,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.292,"oz":0.266,"rx":0.12,"ry":0.75,"rz":-0.1,"rY":0.03,"rZ":-0.22,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":-0.21,"bodyY":-0.125,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.26,"oz":0.238,"rx":0.26,"ry":0.9,"rz":0.02,"rY":0.01,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.77,"lFing":0.77,"bodyX":-0.06,"bodyY":-0.06,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.215,"oz":0.206,"rx":0.36,"ry":1.02,"rz":0.12,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.01,"bodyY":-0.008,"bones":{},"morphs":{}}]},"SlideShoot":{"dur":0.16,"frames":[{"ox":0.118,"oy":-0.278,"oz":0.246,"rx":-0.08,"ry":0.34,"rz":-0.02,"rY":0.02,"rZ":-0.22,"lY":0.25,"lZ":0.21,"rIdx":1.16,"rFing":0.82,"lFing":0.82,"bodyX":-0.24,"bodyY":-0.12,"bones":{},"morphs":{}},{"ox":0.122,"oy":-0.285,"oz":0.26,"rx":-0.025,"ry":0.36,"rz":-0.04,"rY":0.02,"rZ":-0.22,"lY":0.25,"lZ":0.21,"rIdx":0.65,"rFing":0.78,"lFing":0.78,"bodyX":-0.228,"bodyY":-0.122,"bones":{},"morphs":{}},{"ox":0.124,"oy":-0.292,"oz":0.268,"rx":0.008,"ry":0.38,"rz":-0.05,"rY":0.02,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":0.34,"rFing":0.76,"lFing":0.76,"bodyX":-0.218,"bodyY":-0.124,"bones":{},"morphs":{}},{"ox":0.124,"oy":-0.29,"oz":0.266,"rx":0.0,"ry":0.38,"rz":-0.05,"rY":0.02,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.76,"lFing":0.76,"bodyX":-0.22,"bodyY":-0.124,"bones":{},"morphs":{}}]},"Jump":{"dur":0.72,"frames":[{"ox":0.13,"oy":-0.232,"oz":0.204,"rx":0.42,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.06,"bodyY":-0.032,"bones":{},"morphs":{}},{"ox":0.12,"oy":-0.165,"oz":0.226,"rx":0.24,"ry":0.96,"rz":0.08,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":-0.045,"bodyY":0.035,"bones":{},"morphs":{}},{"ox":0.124,"oy":-0.145,"oz":0.232,"rx":0.22,"ry":0.98,"rz":0.06,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.76,"lFing":0.76,"bodyX":-0.025,"bodyY":0.052,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.155,"oz":0.228,"rx":0.28,"ry":1.0,"rz":0.09,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.005,"bodyY":0.042,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.188,"oz":0.216,"rx":0.36,"ry":1.03,"rz":0.12,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.03,"bodyY":0.012,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.215,"oz":0.205,"rx":0.4,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.76,"lFing":0.76,"bodyX":0.04,"bodyY":-0.012,"bones":{},"morphs":{}}]},"Land":{"dur":0.28,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.202,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.01,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.268,"oz":0.214,"rx":0.48,"ry":1.04,"rz":0.17,"rY":0.02,"rZ":-0.22,"lY":0.26,"lZ":0.22,"rIdx":0.3,"rFing":0.85,"lFing":0.85,"bodyX":0.095,"bodyY":-0.058,"bones":{},"morphs":{}},{"ox":0.131,"oy":-0.248,"oz":0.21,"rx":0.44,"ry":1.04,"rz":0.15,"rY":0.01,"rZ":-0.21,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":0.058,"bodyY":-0.03,"bones":{},"morphs":{}},{"ox":0.129,"oy":-0.202,"oz":0.2,"rx":0.36,"ry":1.04,"rz":0.13,"rY":0.0,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.74,"lFing":0.74,"bodyX":-0.006,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Switch":{"dur":0.44,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.145,"oy":-0.32,"oz":0.145,"rx":0.62,"ry":1.18,"rz":0.28,"rY":0.04,"rZ":-0.24,"lY":0.28,"lZ":0.24,"rIdx":0.3,"rFing":0.65,"lFing":0.6,"bodyX":0.03,"bodyY":-0.015,"bones":{},"morphs":{}},{"ox":0.15,"oy":-0.38,"oz":0.12,"rx":0.72,"ry":1.24,"rz":0.34,"rY":0.05,"rZ":-0.25,"lY":0.3,"lZ":0.25,"rIdx":0.3,"rFing":0.6,"lFing":0.55,"bodyX":0.04,"bodyY":-0.022,"bones":{},"morphs":{}},{"ox":0.12,"oy":-0.178,"oz":0.228,"rx":0.28,"ry":0.96,"rz":0.08,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":-0.018,"bodyY":0.014,"bones":{},"morphs":{}},{"ox":0.126,"oy":-0.202,"oz":0.206,"rx":0.35,"ry":1.02,"rz":0.12,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.76,"lFing":0.76,"bodyX":-0.004,"bodyY":0.004,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Hit":{"dur":0.26,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.178,"oy":-0.176,"oz":0.148,"rx":-0.12,"ry":1.24,"rz":0.36,"rY":0.08,"rZ":-0.28,"lY":0.28,"lZ":0.24,"rIdx":0.22,"rFing":0.58,"lFing":0.58,"bodyX":-0.13,"bodyY":-0.022,"bones":{},"morphs":{}},{"ox":0.165,"oy":-0.192,"oz":0.166,"rx":0.06,"ry":1.18,"rz":0.28,"rY":0.05,"rZ":-0.25,"lY":0.26,"lZ":0.22,"rIdx":0.25,"rFing":0.65,"lFing":0.65,"bodyX":-0.085,"bodyY":-0.012,"bones":{},"morphs":{}},{"ox":0.138,"oy":-0.214,"oz":0.194,"rx":0.34,"ry":1.06,"rz":0.16,"rY":0.01,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":0.29,"rFing":0.74,"lFing":0.74,"bodyX":-0.012,"bodyY":0.002,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Inspect":{"dur":2.4,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.085,"oy":-0.115,"oz":0.29,"rx":0.06,"ry":0.42,"rz":0.28,"rY":-0.04,"rZ":-0.18,"lY":0.2,"lZ":0.16,"rIdx":0.2,"rFing":0.7,"lFing":0.7,"bodyX":-0.025,"bodyY":0.01,"bones":{},"morphs":{}},{"ox":0.058,"oy":-0.078,"oz":0.32,"rx":-0.04,"ry":-0.22,"rz":0.56,"rY":-0.06,"rZ":-0.14,"lY":0.16,"lZ":0.1,"rIdx":0.18,"rFing":0.65,"lFing":0.65,"bodyX":-0.032,"bodyY":0.014,"bones":{},"morphs":{}},{"ox":0.062,"oy":-0.082,"oz":0.318,"rx":-0.02,"ry":-0.16,"rz":0.5,"rY":-0.05,"rZ":-0.15,"lY":0.18,"lZ":0.12,"rIdx":0.2,"rFing":0.68,"lFing":0.68,"bodyX":-0.028,"bodyY":0.012,"bones":{},"morphs":{}},{"ox":0.115,"oy":-0.105,"oz":0.3,"rx":0.04,"ry":0.52,"rz":-0.34,"rY":0.04,"rZ":-0.22,"lY":0.22,"lZ":0.18,"rIdx":0.22,"rFing":0.68,"lFing":0.68,"bodyX":-0.01,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.122,"oy":-0.112,"oz":0.295,"rx":0.08,"ry":0.6,"rz":-0.44,"rY":0.05,"rZ":-0.23,"lY":0.22,"lZ":0.18,"rIdx":0.22,"rFing":0.7,"lFing":0.7,"bodyX":-0.006,"bodyY":0.006,"bones":{},"morphs":{}},{"ox":0.138,"oy":-0.19,"oz":0.218,"rx":0.32,"ry":0.96,"rz":0.08,"rY":0.01,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.28,"rFing":0.74,"lFing":0.74,"bodyX":0.006,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Melee":{"dur":0.56,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.205,"oy":-0.155,"oz":0.095,"rx":0.1,"ry":1.38,"rz":0.42,"rY":0.06,"rZ":-0.26,"lY":0.26,"lZ":0.22,"rIdx":0.4,"rFing":0.92,"lFing":0.92,"bodyX":-0.12,"bodyY":-0.018,"bones":{},"morphs":{}},{"ox":0.015,"oy":-0.09,"oz":0.455,"rx":-0.28,"ry":-0.16,"rz":-0.52,"rY":-0.08,"rZ":-0.12,"lY":0.12,"lZ":0.06,"rIdx":0.45,"rFing":0.98,"lFing":0.98,"bodyX":0.175,"bodyY":0.022,"bones":{},"morphs":{}},{"ox":0.005,"oy":-0.082,"oz":0.478,"rx":-0.32,"ry":-0.22,"rz":-0.56,"rY":-0.09,"rZ":-0.1,"lY":0.1,"lZ":0.05,"rIdx":0.45,"rFing":0.98,"lFing":0.98,"bodyX":0.195,"bodyY":0.026,"bones":{},"morphs":{}},{"ox":0.09,"oy":-0.165,"oz":0.28,"rx":0.16,"ry":0.68,"rz":-0.08,"rY":-0.02,"rZ":-0.18,"lY":0.2,"lZ":0.16,"rIdx":0.35,"rFing":0.82,"lFing":0.82,"bodyX":0.055,"bodyY":0.006,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Victory":{"dur":1.4,"frames":[{"ox":0.12,"oy":-0.19,"oz":0.215,"rx":0.3,"ry":0.98,"rz":0.1,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.01,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.085,"oy":-0.065,"oz":0.285,"rx":-0.24,"ry":0.68,"rz":-0.1,"rY":-0.04,"rZ":-0.16,"lY":0.2,"lZ":0.16,"rIdx":0.28,"rFing":0.82,"lFing":0.82,"bodyX":-0.045,"bodyY":0.028,"bones":{},"morphs":{}},{"ox":0.105,"oy":-0.135,"oz":0.245,"rx":0.06,"ry":0.84,"rz":0.02,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":-0.015,"bodyY":0.01,"bones":{},"morphs":{}},{"ox":0.075,"oy":-0.05,"oz":0.295,"rx":-0.28,"ry":0.62,"rz":-0.14,"rY":-0.05,"rZ":-0.15,"lY":0.19,"lZ":0.15,"rIdx":0.26,"rFing":0.84,"lFing":0.84,"bodyX":-0.055,"bodyY":0.036,"bones":{},"morphs":{}},{"ox":0.108,"oy":-0.145,"oz":0.24,"rx":0.1,"ry":0.88,"rz":0.04,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.79,"lFing":0.79,"bodyX":-0.008,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.12,"oy":-0.19,"oz":0.215,"rx":0.3,"ry":0.98,"rz":0.1,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.01,"bodyY":0.0,"bones":{},"morphs":{}}]}};
+      const DEFAULT_ANIMS = {"Idle":{"dur":3.2,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.202,"oz":0.203,"rx":0.365,"ry":1.035,"rz":0.145,"rY":0.0,"rZ":-0.195,"lY":0.24,"lZ":0.2,"rIdx":0.29,"rFing":0.73,"lFing":0.73,"bodyX":0.01,"bodyY":0.006,"bones":{},"morphs":{}},{"ox":0.134,"oy":-0.194,"oz":0.206,"rx":0.355,"ry":1.04,"rz":0.15,"rY":-0.005,"rZ":-0.19,"lY":0.235,"lZ":0.195,"rIdx":0.28,"rFing":0.72,"lFing":0.72,"bodyX":0.018,"bodyY":0.011,"bones":{},"morphs":{}},{"ox":0.131,"oy":-0.198,"oz":0.204,"rx":0.365,"ry":1.045,"rz":0.142,"rY":0.0,"rZ":-0.195,"lY":0.24,"lZ":0.2,"rIdx":0.29,"rFing":0.74,"lFing":0.74,"bodyX":0.014,"bodyY":0.007,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.208,"oz":0.2,"rx":0.382,"ry":1.042,"rz":0.136,"rY":0.005,"rZ":-0.205,"lY":0.245,"lZ":0.205,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.002,"bodyY":-0.002,"bones":{},"morphs":{}},{"ox":0.129,"oy":-0.212,"oz":0.199,"rx":0.385,"ry":1.038,"rz":0.138,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":-0.002,"bodyY":-0.003,"bones":{},"morphs":{}}]},"Walk":{"dur":0.96,"frames":[{"ox":0.122,"oy":-0.205,"oz":0.21,"rx":0.37,"ry":1.02,"rz":0.12,"rY":0.01,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.022,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.118,"oy":-0.216,"oz":0.206,"rx":0.39,"ry":1.0,"rz":0.1,"rY":0.02,"rZ":-0.21,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.028,"bodyY":-0.022,"bones":{},"morphs":{}},{"ox":0.126,"oy":-0.198,"oz":0.214,"rx":0.35,"ry":1.03,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.024,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.19,"oz":0.216,"rx":0.34,"ry":1.05,"rz":0.16,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.02,"bodyY":0.016,"bones":{},"morphs":{}},{"ox":0.138,"oy":-0.205,"oz":0.21,"rx":0.37,"ry":1.06,"rz":0.16,"rY":-0.01,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.022,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.142,"oy":-0.216,"oz":0.206,"rx":0.39,"ry":1.08,"rz":0.18,"rY":-0.02,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.028,"bodyY":-0.022,"bones":{},"morphs":{}},{"ox":0.134,"oy":-0.198,"oz":0.214,"rx":0.35,"ry":1.05,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.024,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.19,"oz":0.216,"rx":0.34,"ry":1.03,"rz":0.12,"rY":0.01,"rZ":-0.21,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.02,"bodyY":0.016,"bones":{},"morphs":{}}]},"Run":{"dur":0.64,"frames":[{"ox":0.104,"oy":-0.206,"oz":0.228,"rx":0.31,"ry":0.9,"rz":0.02,"rY":0.02,"rZ":-0.22,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.055,"bodyY":-0.012,"bones":{},"morphs":{}},{"ox":0.098,"oy":-0.226,"oz":0.218,"rx":0.36,"ry":0.86,"rz":-0.02,"rY":0.04,"rZ":-0.24,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.072,"bodyY":-0.038,"bones":{},"morphs":{}},{"ox":0.114,"oy":-0.192,"oz":0.232,"rx":0.27,"ry":0.93,"rz":0.06,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.06,"bodyY":0.01,"bones":{},"morphs":{}},{"ox":0.124,"oy":-0.174,"oz":0.238,"rx":0.24,"ry":0.96,"rz":0.09,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.048,"bodyY":0.032,"bones":{},"morphs":{}},{"ox":0.136,"oy":-0.206,"oz":0.228,"rx":0.31,"ry":0.98,"rz":0.1,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.055,"bodyY":-0.012,"bones":{},"morphs":{}},{"ox":0.142,"oy":-0.226,"oz":0.218,"rx":0.36,"ry":1.02,"rz":0.14,"rY":-0.04,"rZ":-0.16,"lY":0.21,"lZ":0.17,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.072,"bodyY":-0.038,"bones":{},"morphs":{}},{"ox":0.126,"oy":-0.192,"oz":0.232,"rx":0.27,"ry":0.95,"rz":0.06,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.06,"bodyY":0.01,"bones":{},"morphs":{}},{"ox":0.116,"oy":-0.174,"oz":0.238,"rx":0.24,"ry":0.92,"rz":0.03,"rY":0.02,"rZ":-0.22,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.048,"bodyY":0.032,"bones":{},"morphs":{}}]},"Sprint":{"dur":0.5,"frames":[{"ox":0.082,"oy":-0.192,"oz":0.236,"rx":0.26,"ry":0.78,"rz":-0.16,"rY":0.04,"rZ":-0.24,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.105,"bodyY":-0.018,"bones":{},"morphs":{}},{"ox":0.07,"oy":-0.22,"oz":0.222,"rx":0.33,"ry":0.72,"rz":-0.22,"rY":0.06,"rZ":-0.26,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":0.132,"bodyY":-0.054,"bones":{},"morphs":{}},{"ox":0.095,"oy":-0.175,"oz":0.242,"rx":0.22,"ry":0.82,"rz":-0.1,"rY":0.0,"rZ":-0.2,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.112,"bodyY":0.014,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.152,"oz":0.248,"rx":0.17,"ry":0.86,"rz":-0.05,"rY":-0.04,"rZ":-0.16,"lY":0.2,"lZ":0.16,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.09,"bodyY":0.048,"bones":{},"morphs":{}},{"ox":0.122,"oy":-0.192,"oz":0.236,"rx":0.26,"ry":0.9,"rz":-0.04,"rY":-0.04,"rZ":-0.16,"lY":0.2,"lZ":0.16,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.105,"bodyY":-0.018,"bones":{},"morphs":{}},{"ox":0.134,"oy":-0.22,"oz":0.222,"rx":0.33,"ry":0.96,"rz":0.02,"rY":-0.06,"rZ":-0.14,"lY":0.19,"lZ":0.15,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":0.132,"bodyY":-0.054,"bones":{},"morphs":{}},{"ox":0.109,"oy":-0.175,"oz":0.242,"rx":0.22,"ry":0.86,"rz":-0.1,"rY":0.0,"rZ":-0.2,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.112,"bodyY":0.014,"bones":{},"morphs":{}},{"ox":0.094,"oy":-0.152,"oz":0.248,"rx":0.17,"ry":0.82,"rz":-0.15,"rY":0.04,"rZ":-0.24,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.09,"bodyY":0.048,"bones":{},"morphs":{}}]},"Aim":{"dur":0.5,"frames":[{"ox":-0.02,"oy":-0.08,"oz":0.46,"rx":0,"ry":0,"rz":0,"rY":0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0,"bodyY":0,"bones":{},"morphs":{}}]},"AimShoot":{"dur":0.15,"frames":[{"ox":-0.02,"oy":-0.064,"oz":0.402,"rx":-0.085,"ry":0.0,"rz":0.0,"rY":0.0,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":1.15,"rFing":0.82,"lFing":0.82,"bodyX":-0.024,"bodyY":-0.003,"bones":{},"morphs":{}},{"ox":-0.02,"oy":-0.074,"oz":0.436,"rx":-0.028,"ry":0.0,"rz":0.0,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.68,"rFing":0.77,"lFing":0.77,"bodyX":-0.008,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":-0.02,"oy":-0.082,"oz":0.464,"rx":0.01,"ry":0.0,"rz":0.0,"rY":0.0,"rZ":-0.198,"lY":0.24,"lZ":0.2,"rIdx":0.34,"rFing":0.75,"lFing":0.75,"bodyX":0.003,"bodyY":0.001,"bones":{},"morphs":{}},{"ox":-0.02,"oy":-0.08,"oz":0.46,"rx":0.0,"ry":0.0,"rz":0.0,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Shoot":{"dur":0.15,"frames":[{"ox":0.1,"oy":-0.158,"oz":0.268,"rx":-0.095,"ry":0.12,"rz":0.05,"rY":0.0,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":1.18,"rFing":0.82,"lFing":0.82,"bodyX":-0.028,"bodyY":-0.004,"bones":{},"morphs":{}},{"ox":0.108,"oy":-0.168,"oz":0.298,"rx":-0.035,"ry":0.12,"rz":0.04,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.72,"rFing":0.78,"lFing":0.78,"bodyX":-0.01,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.112,"oy":-0.178,"oz":0.334,"rx":0.012,"ry":0.12,"rz":0.035,"rY":0.0,"rZ":-0.195,"lY":0.24,"lZ":0.2,"rIdx":0.38,"rFing":0.75,"lFing":0.75,"bodyX":0.004,"bodyY":0.002,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.175,"oz":0.33,"rx":0.0,"ry":0.12,"rz":0.04,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Reload":{"dur":1.65,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.114,"oy":-0.228,"oz":0.236,"rx":-0.16,"ry":0.56,"rz":-0.32,"rY":0.0,"rZ":-0.2,"lY":0.2,"lZ":0.16,"rIdx":0.3,"rFing":0.76,"lFing":0.55,"bodyX":0.022,"bodyY":-0.004,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.24,"oz":0.242,"rx":-0.22,"ry":0.5,"rz":-0.38,"rY":0.0,"rZ":-0.2,"lY":-0.18,"lZ":0.08,"rIdx":0.3,"rFing":0.76,"lFing":0.25,"bodyX":0.032,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.246,"oz":0.24,"rx":-0.24,"ry":0.49,"rz":-0.4,"rY":0.0,"rZ":-0.2,"lY":-0.46,"lZ":0.04,"rIdx":0.3,"rFing":0.76,"lFing":0.92,"bodyX":0.038,"bodyY":-0.012,"bones":{},"morphs":{}},{"ox":0.112,"oy":-0.236,"oz":0.246,"rx":-0.2,"ry":0.5,"rz":-0.34,"rY":0.0,"rZ":-0.2,"lY":-0.32,"lZ":0.08,"rIdx":0.3,"rFing":0.76,"lFing":0.95,"bodyX":0.03,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.224,"oz":0.252,"rx":-0.17,"ry":0.49,"rz":-0.26,"rY":0.0,"rZ":-0.2,"lY":-0.08,"lZ":0.12,"rIdx":0.3,"rFing":0.76,"lFing":0.9,"bodyX":0.024,"bodyY":-0.004,"bones":{},"morphs":{}},{"ox":0.114,"oy":-0.206,"oz":0.258,"rx":-0.1,"ry":0.46,"rz":-0.16,"rY":0.0,"rZ":-0.2,"lY":0.12,"lZ":0.15,"rIdx":0.3,"rFing":0.78,"lFing":1.02,"bodyX":0.018,"bodyY":0.002,"bones":{},"morphs":{}},{"ox":0.112,"oy":-0.194,"oz":0.256,"rx":-0.04,"ry":0.42,"rz":0.18,"rY":0.0,"rZ":-0.2,"lY":0.26,"lZ":0.04,"rIdx":0.3,"rFing":0.8,"lFing":1.08,"bodyX":0.008,"bodyY":0.004,"bones":{},"morphs":{}},{"ox":0.116,"oy":-0.202,"oz":0.236,"rx":0.1,"ry":0.58,"rz":0.2,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":-0.12,"rIdx":0.3,"rFing":0.76,"lFing":0.88,"bodyX":0.004,"bodyY":0.002,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Crouch":{"dur":2.2,"frames":[{"ox":0.126,"oy":-0.248,"oz":0.222,"rx":0.39,"ry":1.03,"rz":0.13,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.052,"bodyY":-0.004,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.241,"oz":0.225,"rx":0.378,"ry":1.025,"rz":0.136,"rY":0.0,"rZ":-0.195,"lY":0.238,"lZ":0.198,"rIdx":0.29,"rFing":0.74,"lFing":0.74,"bodyX":0.06,"bodyY":0.003,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.235,"oz":0.227,"rx":0.37,"ry":1.03,"rz":0.14,"rY":-0.005,"rZ":-0.192,"lY":0.235,"lZ":0.195,"rIdx":0.29,"rFing":0.73,"lFing":0.73,"bodyX":0.066,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.239,"oz":0.225,"rx":0.378,"ry":1.035,"rz":0.135,"rY":0.0,"rZ":-0.196,"lY":0.238,"lZ":0.198,"rIdx":0.29,"rFing":0.74,"lFing":0.74,"bodyX":0.06,"bodyY":0.003,"bones":{},"morphs":{}},{"ox":0.124,"oy":-0.247,"oz":0.221,"rx":0.392,"ry":1.032,"rz":0.128,"rY":0.005,"rZ":-0.204,"lY":0.242,"lZ":0.202,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.05,"bodyY":-0.006,"bones":{},"morphs":{}},{"ox":0.125,"oy":-0.25,"oz":0.22,"rx":0.395,"ry":1.029,"rz":0.13,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.048,"bodyY":-0.007,"bones":{},"morphs":{}}]},"CrouchWalk":{"dur":0.9,"frames":[{"ox":0.12,"oy":-0.246,"oz":0.226,"rx":0.39,"ry":1.01,"rz":0.11,"rY":0.01,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.065,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.114,"oy":-0.258,"oz":0.222,"rx":0.42,"ry":0.98,"rz":0.09,"rY":0.02,"rZ":-0.21,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.075,"bodyY":-0.02,"bones":{},"morphs":{}},{"ox":0.126,"oy":-0.238,"oz":0.23,"rx":0.37,"ry":1.03,"rz":0.13,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.062,"bodyY":0.006,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.234,"oz":0.232,"rx":0.36,"ry":1.05,"rz":0.15,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.058,"bodyY":0.012,"bones":{},"morphs":{}},{"ox":0.138,"oy":-0.246,"oz":0.226,"rx":0.39,"ry":1.07,"rz":0.16,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.065,"bodyY":-0.008,"bones":{},"morphs":{}},{"ox":0.144,"oy":-0.258,"oz":0.222,"rx":0.42,"ry":1.1,"rz":0.18,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.075,"bodyY":-0.02,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.238,"oz":0.23,"rx":0.37,"ry":1.05,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.062,"bodyY":0.006,"bones":{},"morphs":{}},{"ox":0.126,"oy":-0.234,"oz":0.232,"rx":0.36,"ry":1.03,"rz":0.12,"rY":0.01,"rZ":-0.21,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.058,"bodyY":0.012,"bones":{},"morphs":{}}]},"CrouchShoot":{"dur":0.15,"frames":[{"ox":0.106,"oy":-0.202,"oz":0.282,"rx":-0.068,"ry":0.12,"rz":0.04,"rY":0.0,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":1.15,"rFing":0.82,"lFing":0.82,"bodyX":0.03,"bodyY":-0.004,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.21,"oz":0.312,"rx":-0.022,"ry":0.12,"rz":0.04,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.68,"rFing":0.77,"lFing":0.77,"bodyX":0.044,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.112,"oy":-0.216,"oz":0.336,"rx":0.008,"ry":0.12,"rz":0.038,"rY":0.0,"rZ":-0.198,"lY":0.24,"lZ":0.2,"rIdx":0.35,"rFing":0.75,"lFing":0.75,"bodyX":0.052,"bodyY":0.001,"bones":{},"morphs":{}},{"ox":0.11,"oy":-0.215,"oz":0.332,"rx":0.0,"ry":0.12,"rz":0.04,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.05,"bodyY":0.0,"bones":{},"morphs":{}}]},"Slide":{"dur":0.68,"frames":[{"ox":0.125,"oy":-0.22,"oz":0.226,"rx":0.3,"ry":0.9,"rz":0.04,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.06,"bodyY":-0.04,"bones":{},"morphs":{}},{"ox":0.15,"oy":-0.295,"oz":0.26,"rx":0.44,"ry":0.72,"rz":-0.04,"rY":0.02,"rZ":-0.22,"lY":-0.45,"lZ":-0.58,"rIdx":0.3,"rFing":0.8,"lFing":0.15,"bodyX":-0.18,"bodyY":-0.34,"bones":{},"morphs":{}},{"ox":0.16,"oy":-0.31,"oz":0.285,"rx":0.46,"ry":0.64,"rz":-0.06,"rY":0.04,"rZ":-0.22,"lY":-0.62,"lZ":-0.72,"rIdx":0.3,"rFing":0.8,"lFing":0.1,"bodyX":-0.26,"bodyY":-0.48,"bones":{},"morphs":{}},{"ox":0.16,"oy":-0.308,"oz":0.282,"rx":0.44,"ry":0.66,"rz":-0.06,"rY":0.03,"rZ":-0.22,"lY":-0.6,"lZ":-0.7,"rIdx":0.3,"rFing":0.8,"lFing":0.1,"bodyX":-0.24,"bodyY":-0.46,"bones":{},"morphs":{}},{"ox":0.145,"oy":-0.265,"oz":0.246,"rx":0.34,"ry":0.84,"rz":0.02,"rY":0.01,"rZ":-0.21,"lY":-0.15,"lZ":-0.22,"rIdx":0.3,"rFing":0.77,"lFing":0.55,"bodyX":-0.08,"bodyY":-0.18,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.212,"oz":0.204,"rx":0.36,"ry":1.02,"rz":0.12,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.01,"bodyY":-0.01,"bones":{},"morphs":{}}]},"SlideShoot":{"dur":0.18,"frames":[{"ox":0.155,"oy":-0.3,"oz":0.248,"rx":0.32,"ry":0.64,"rz":-0.04,"rY":0.04,"rZ":-0.22,"lY":-0.62,"lZ":-0.72,"rIdx":1.16,"rFing":0.84,"lFing":0.1,"bodyX":-0.29,"bodyY":-0.46,"bones":{},"morphs":{}},{"ox":0.158,"oy":-0.306,"oz":0.272,"rx":0.41,"ry":0.65,"rz":-0.05,"rY":0.04,"rZ":-0.22,"lY":-0.62,"lZ":-0.72,"rIdx":0.66,"rFing":0.8,"lFing":0.1,"bodyX":-0.26,"bodyY":-0.46,"bones":{},"morphs":{}},{"ox":0.16,"oy":-0.312,"oz":0.289,"rx":0.48,"ry":0.66,"rz":-0.06,"rY":0.03,"rZ":-0.21,"lY":-0.62,"lZ":-0.72,"rIdx":0.35,"rFing":0.78,"lFing":0.1,"bodyX":-0.24,"bodyY":-0.46,"bones":{},"morphs":{}},{"ox":0.16,"oy":-0.31,"oz":0.285,"rx":0.46,"ry":0.64,"rz":-0.06,"rY":0.03,"rZ":-0.21,"lY":-0.62,"lZ":-0.72,"rIdx":0.3,"rFing":0.78,"lFing":0.1,"bodyX":-0.26,"bodyY":-0.46,"bones":{},"morphs":{}}]},"Jump":{"dur":0.72,"frames":[{"ox":0.13,"oy":-0.232,"oz":0.204,"rx":0.42,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.06,"bodyY":-0.032,"bones":{},"morphs":{}},{"ox":0.12,"oy":-0.165,"oz":0.226,"rx":0.24,"ry":0.96,"rz":0.08,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":-0.045,"bodyY":0.035,"bones":{},"morphs":{}},{"ox":0.124,"oy":-0.145,"oz":0.232,"rx":0.22,"ry":0.98,"rz":0.06,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.76,"lFing":0.76,"bodyX":-0.025,"bodyY":0.052,"bones":{},"morphs":{}},{"ox":0.128,"oy":-0.155,"oz":0.228,"rx":0.28,"ry":1.0,"rz":0.09,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.005,"bodyY":0.042,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.188,"oz":0.216,"rx":0.36,"ry":1.03,"rz":0.12,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.03,"bodyY":0.012,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.215,"oz":0.205,"rx":0.4,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.76,"lFing":0.76,"bodyX":0.04,"bodyY":-0.012,"bones":{},"morphs":{}}]},"Land":{"dur":0.28,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.202,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.01,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.132,"oy":-0.268,"oz":0.214,"rx":0.48,"ry":1.04,"rz":0.17,"rY":0.02,"rZ":-0.22,"lY":0.26,"lZ":0.22,"rIdx":0.3,"rFing":0.85,"lFing":0.85,"bodyX":0.095,"bodyY":-0.058,"bones":{},"morphs":{}},{"ox":0.131,"oy":-0.248,"oz":0.21,"rx":0.44,"ry":1.04,"rz":0.15,"rY":0.01,"rZ":-0.21,"lY":0.25,"lZ":0.21,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":0.058,"bodyY":-0.03,"bones":{},"morphs":{}},{"ox":0.129,"oy":-0.202,"oz":0.2,"rx":0.36,"ry":1.04,"rz":0.13,"rY":0.0,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.74,"lFing":0.74,"bodyX":-0.006,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Switch":{"dur":0.44,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.145,"oy":-0.32,"oz":0.145,"rx":0.62,"ry":1.18,"rz":0.28,"rY":0.04,"rZ":-0.24,"lY":0.28,"lZ":0.24,"rIdx":0.3,"rFing":0.65,"lFing":0.6,"bodyX":0.03,"bodyY":-0.015,"bones":{},"morphs":{}},{"ox":0.15,"oy":-0.38,"oz":0.12,"rx":0.72,"ry":1.24,"rz":0.34,"rY":0.05,"rZ":-0.25,"lY":0.3,"lZ":0.25,"rIdx":0.3,"rFing":0.6,"lFing":0.55,"bodyX":0.04,"bodyY":-0.022,"bones":{},"morphs":{}},{"ox":0.12,"oy":-0.178,"oz":0.228,"rx":0.28,"ry":0.96,"rz":0.08,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":-0.018,"bodyY":0.014,"bones":{},"morphs":{}},{"ox":0.126,"oy":-0.202,"oz":0.206,"rx":0.35,"ry":1.02,"rz":0.12,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.76,"lFing":0.76,"bodyX":-0.004,"bodyY":0.004,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Hit":{"dur":0.26,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.178,"oy":-0.176,"oz":0.148,"rx":-0.12,"ry":1.24,"rz":0.36,"rY":0.08,"rZ":-0.28,"lY":0.28,"lZ":0.24,"rIdx":0.22,"rFing":0.58,"lFing":0.58,"bodyX":-0.13,"bodyY":-0.022,"bones":{},"morphs":{}},{"ox":0.165,"oy":-0.192,"oz":0.166,"rx":0.06,"ry":1.18,"rz":0.28,"rY":0.05,"rZ":-0.25,"lY":0.26,"lZ":0.22,"rIdx":0.25,"rFing":0.65,"lFing":0.65,"bodyX":-0.085,"bodyY":-0.012,"bones":{},"morphs":{}},{"ox":0.138,"oy":-0.214,"oz":0.194,"rx":0.34,"ry":1.06,"rz":0.16,"rY":0.01,"rZ":-0.21,"lY":0.24,"lZ":0.2,"rIdx":0.29,"rFing":0.74,"lFing":0.74,"bodyX":-0.012,"bodyY":0.002,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Inspect":{"dur":2.4,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.085,"oy":-0.115,"oz":0.29,"rx":0.06,"ry":0.42,"rz":0.28,"rY":-0.04,"rZ":-0.18,"lY":0.2,"lZ":0.16,"rIdx":0.2,"rFing":0.7,"lFing":0.7,"bodyX":-0.025,"bodyY":0.01,"bones":{},"morphs":{}},{"ox":0.058,"oy":-0.078,"oz":0.32,"rx":-0.04,"ry":-0.22,"rz":0.56,"rY":-0.06,"rZ":-0.14,"lY":0.16,"lZ":0.1,"rIdx":0.18,"rFing":0.65,"lFing":0.65,"bodyX":-0.032,"bodyY":0.014,"bones":{},"morphs":{}},{"ox":0.062,"oy":-0.082,"oz":0.318,"rx":-0.02,"ry":-0.16,"rz":0.5,"rY":-0.05,"rZ":-0.15,"lY":0.18,"lZ":0.12,"rIdx":0.2,"rFing":0.68,"lFing":0.68,"bodyX":-0.028,"bodyY":0.012,"bones":{},"morphs":{}},{"ox":0.115,"oy":-0.105,"oz":0.3,"rx":0.04,"ry":0.52,"rz":-0.34,"rY":0.04,"rZ":-0.22,"lY":0.22,"lZ":0.18,"rIdx":0.22,"rFing":0.68,"lFing":0.68,"bodyX":-0.01,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.122,"oy":-0.112,"oz":0.295,"rx":0.08,"ry":0.6,"rz":-0.44,"rY":0.05,"rZ":-0.23,"lY":0.22,"lZ":0.18,"rIdx":0.22,"rFing":0.7,"lFing":0.7,"bodyX":-0.006,"bodyY":0.006,"bones":{},"morphs":{}},{"ox":0.138,"oy":-0.19,"oz":0.218,"rx":0.32,"ry":0.96,"rz":0.08,"rY":0.01,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.28,"rFing":0.74,"lFing":0.74,"bodyX":0.006,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Melee":{"dur":0.56,"frames":[{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.205,"oy":-0.155,"oz":0.095,"rx":0.1,"ry":1.38,"rz":0.42,"rY":0.06,"rZ":-0.26,"lY":0.26,"lZ":0.22,"rIdx":0.4,"rFing":0.92,"lFing":0.92,"bodyX":-0.12,"bodyY":-0.018,"bones":{},"morphs":{}},{"ox":0.015,"oy":-0.09,"oz":0.455,"rx":-0.28,"ry":-0.16,"rz":-0.52,"rY":-0.08,"rZ":-0.12,"lY":0.12,"lZ":0.06,"rIdx":0.45,"rFing":0.98,"lFing":0.98,"bodyX":0.175,"bodyY":0.022,"bones":{},"morphs":{}},{"ox":0.005,"oy":-0.082,"oz":0.478,"rx":-0.32,"ry":-0.22,"rz":-0.56,"rY":-0.09,"rZ":-0.1,"lY":0.1,"lZ":0.05,"rIdx":0.45,"rFing":0.98,"lFing":0.98,"bodyX":0.195,"bodyY":0.026,"bones":{},"morphs":{}},{"ox":0.09,"oy":-0.165,"oz":0.28,"rx":0.16,"ry":0.68,"rz":-0.08,"rY":-0.02,"rZ":-0.18,"lY":0.2,"lZ":0.16,"rIdx":0.35,"rFing":0.82,"lFing":0.82,"bodyX":0.055,"bodyY":0.006,"bones":{},"morphs":{}},{"ox":0.13,"oy":-0.21,"oz":0.2,"rx":0.38,"ry":1.04,"rz":0.14,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.75,"lFing":0.75,"bodyX":0.0,"bodyY":0.0,"bones":{},"morphs":{}}]},"Victory":{"dur":1.4,"frames":[{"ox":0.12,"oy":-0.19,"oz":0.215,"rx":0.3,"ry":0.98,"rz":0.1,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.01,"bodyY":0.0,"bones":{},"morphs":{}},{"ox":0.085,"oy":-0.065,"oz":0.285,"rx":-0.24,"ry":0.68,"rz":-0.1,"rY":-0.04,"rZ":-0.16,"lY":0.2,"lZ":0.16,"rIdx":0.28,"rFing":0.82,"lFing":0.82,"bodyX":-0.045,"bodyY":0.028,"bones":{},"morphs":{}},{"ox":0.105,"oy":-0.135,"oz":0.245,"rx":0.06,"ry":0.84,"rz":0.02,"rY":-0.02,"rZ":-0.18,"lY":0.22,"lZ":0.18,"rIdx":0.3,"rFing":0.8,"lFing":0.8,"bodyX":-0.015,"bodyY":0.01,"bones":{},"morphs":{}},{"ox":0.075,"oy":-0.05,"oz":0.295,"rx":-0.28,"ry":0.62,"rz":-0.14,"rY":-0.05,"rZ":-0.15,"lY":0.19,"lZ":0.15,"rIdx":0.26,"rFing":0.84,"lFing":0.84,"bodyX":-0.055,"bodyY":0.036,"bones":{},"morphs":{}},{"ox":0.108,"oy":-0.145,"oz":0.24,"rx":0.1,"ry":0.88,"rz":0.04,"rY":-0.01,"rZ":-0.19,"lY":0.23,"lZ":0.19,"rIdx":0.3,"rFing":0.79,"lFing":0.79,"bodyX":-0.008,"bodyY":0.008,"bones":{},"morphs":{}},{"ox":0.12,"oy":-0.19,"oz":0.215,"rx":0.3,"ry":0.98,"rz":0.1,"rY":0.0,"rZ":-0.2,"lY":0.24,"lZ":0.2,"rIdx":0.3,"rFing":0.78,"lFing":0.78,"bodyX":0.01,"bodyY":0.0,"bones":{},"morphs":{}}]}};
 
       const cloneAllDefaults = () => {
         const out = {};
@@ -5797,6 +5820,18 @@
             POSE_NUM_KEYS.forEach(key => {
               out[key] = catmullRom(Number(f0[key]) || 0, Number(f1[key]) || 0, Number(f2[key]) || 0, Number(f3[key]) || 0, t);
             });
+            const bKeys = new Set([...Object.keys(f0.bones || {}), ...Object.keys(f1.bones || {}), ...Object.keys(f2.bones || {}), ...Object.keys(f3.bones || {})]);
+            bKeys.forEach(k => {
+              const a = (f0.bones && f0.bones[k]) || [0,0,0];
+              const b = (f1.bones && f1.bones[k]) || [0,0,0];
+              const c = (f2.bones && f2.bones[k]) || [0,0,0];
+              const d = (f3.bones && f3.bones[k]) || [0,0,0];
+              out.bones[k] = [catmullRom(a[0],b[0],c[0],d[0],t), catmullRom(a[1],b[1],c[1],d[1],t), catmullRom(a[2],b[2],c[2],d[2],t)];
+            });
+            const mKeys = new Set([...Object.keys(f0.morphs || {}), ...Object.keys(f1.morphs || {}), ...Object.keys(f2.morphs || {}), ...Object.keys(f3.morphs || {})]);
+            mKeys.forEach(k => {
+              out.morphs[k] = catmullRom((f0.morphs && f0.morphs[k]) || 0, (f1.morphs && f1.morphs[k]) || 0, (f2.morphs && f2.morphs[k]) || 0, (f3.morphs && f3.morphs[k]) || 0, t);
+            });
             return out;
           };
           if (stateKey === 'Slide' && typeof state !== 'undefined' && state.sliding) return sampleProg(1 - (state.slideEnd - _now) / 540);
@@ -5831,29 +5866,288 @@
 
       const _tmpE = new THREE.Euler();
       const _tmpQ = new THREE.Quaternion();
-      window._applyPoseStudioOverrides = function(ext, pc) {
-        if (!ext || !pc) return;
+      // === Full-Body Rig-Agnostic Procedural Human Bone Solver ===
+      function _normBoneName(n) {
+        return String(n || '')
+          .replace(/^.*:/, '')
+          .replace(/^(mixamorig|valvebiped|bip\d+|def[-_]|rig[-_])/i, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '');
+      }
+      function _getHumanRig(ext) {
+        if (ext.userData._humanRig && ext.userData._humanRig.built) return ext.userData._humanRig;
+        const rig = { built: true, slots: {}, normMap: {}, allNodes: [], lastT: 0, cur: {} };
+        const sideOf = (s) => {
+          if (/(^|[^a-z])(left|l)($|[^a-z]|arm|leg|hand|foot|thigh|shin|calf|knee|hip|shoulder|clavicle|toe|up|low)/i.test(s) || s.startsWith('l') && (s.includes('leg') || s.includes('foot') || s.includes('toe') || s.includes('thigh') || s.includes('calf') || s.includes('shin') || s.includes('shoulder') || s.includes('clavicle'))) return 'l';
+          if (/(^|[^a-z])(right|r)($|[^a-z]|arm|leg|hand|foot|thigh|shin|calf|knee|hip|shoulder|clavicle|toe|up|low)/i.test(s) || s.startsWith('r') && (s.includes('leg') || s.includes('foot') || s.includes('toe') || s.includes('thigh') || s.includes('calf') || s.includes('shin') || s.includes('shoulder') || s.includes('clavicle'))) return 'r';
+          if (s.endsWith('l')) return 'l';
+          if (s.endsWith('r')) return 'r';
+          return '';
+        };
+        const setSlot = (k, node) => { if (!rig.slots[k]) rig.slots[k] = node; };
+        ext.traverse((n) => {
+          if (!n.name) return;
+          const nn = _normBoneName(n.name);
+          if (!nn) return;
+          if (!rig.normMap[nn]) rig.normMap[nn] = n;
+          if (!n.isBone && !n.parent?.isBone && !/(hips|pelvis|spine|chest|torso|abdomen|neck|head|shoulder|clavicle|thigh|leg|calf|shin|foot|toe)/i.test(nn)) return;
+          rig.allNodes.push(n);
+          const s = sideOf(nn);
+          if (/^(hips|pelvis|cog|rootbone)$/.test(nn)) setSlot('hips', n);
+          else if (/^(spine|spine0|spine00|abdomen|waist|torso|lowerbody)$/.test(nn)) setSlot('spine', n);
+          else if (/^(spine1|spine01|spine2|spine02|chest|upperchest|upperbody|ribcage)$/.test(nn)) {
+            if (!rig.slots.chest) setSlot('chest', n);
+            else if (!rig.slots.spine) setSlot('spine', n);
+          }
+          else if (/neck/.test(nn)) setSlot('neck', n);
+          else if (/^head$/.test(nn) || (nn.includes('head') && !nn.includes('end') && !nn.includes('top'))) setSlot('head', n);
+          else if (/(shoulder|clavicle|collar)/.test(nn)) {
+            if (s === 'l') setSlot('lShoulder', n);
+            else if (s === 'r') setSlot('rShoulder', n);
+          }
+          else if (/(thigh|upperleg|upleg|hip)/.test(nn) && !/^hips$/.test(nn)) {
+            if (s === 'l') setSlot('lUpperLeg', n);
+            else if (s === 'r') setSlot('rUpperLeg', n);
+          }
+          else if (/(calf|shin|lowerleg|lowleg|knee)/.test(nn)) {
+            if (s === 'l') setSlot('lLowerLeg', n);
+            else if (s === 'r') setSlot('rLowerLeg', n);
+          }
+          else if (/(toebase|toe|ball)/.test(nn)) {
+            if (s === 'l') setSlot('lToe', n);
+            else if (s === 'r') setSlot('rToe', n);
+          }
+          else if (/(foot|ankle)/.test(nn) && !nn.includes('end')) {
+            if (s === 'l') setSlot('lFoot', n);
+            else if (s === 'r') setSlot('rFoot', n);
+          }
+        });
+        ext.userData._humanRig = rig;
+        return rig;
+      }
+
+      const HUMAN_SLOTS = ['hips','spine','chest','neck','head','lShoulder','rShoulder','lUpperLeg','rUpperLeg','lLowerLeg','rLowerLeg','lFoot','rFoot','lToe','rToe'];
+      function _computeHumanTargets(stateKey, tSec) {
+        const out = {};
+        const set = (k, x, y, z) => { out[k] = [x, y, z]; };
+        const st = stateKey || 'Idle';
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        // Verified biomechanical leg gait: -X swings thigh FORWARD, +X bends knee BACK, ankle rocks Heel->Flat->Toe
+        const legGait = (sinP, cosP, swingF, swingB, kneeSwing, kneeAbsorb, crouchAdd) => {
+          const hipX = (sinP >= 0 ? -swingF * sinP : -swingB * sinP) - (crouchAdd || 0);
+          const swingBend = Math.pow(Math.max(0, cosP), 1.25) * kneeSwing;
+          const absorbBend = Math.pow(Math.max(0, sinP), 1.5) * kneeAbsorb;
+          const kneeX = clamp(swingBend + absorbBend + (crouchAdd || 0) * 1.55, 0.04, 2.1);
+          const ankX = -0.35 * kneeX + (sinP < 0 ? 0.30 * (-sinP) : -0.16 * sinP);
+          return { hipX, kneeX, ankX };
+        };
+
+        if (st === 'Walk' || st === 'Run' || st === 'Sprint' || st === 'CrouchWalk') {
+          const isSp = st === 'Sprint', isRn = st === 'Run', isCW = st === 'CrouchWalk';
+          const freq = isSp ? 2.0 : (isRn ? 1.50 : (isCW ? 1.10 : 0.98));
+          const ph = tSec * freq * Math.PI * 2;
+          const s = Math.sin(ph), c = Math.cos(ph), c2 = Math.cos(ph * 2), s2 = Math.sin(ph * 2);
+          const sR = Math.sin(ph + Math.PI), cR = Math.cos(ph + Math.PI);
+          const amp = isSp ? 1.0 : (isRn ? 0.72 : (isCW ? 0.42 : 0.44));
+
+          // Hips twist with stride; Spine & Chest counter-twist like a real human!
+          set('hips',  (isSp ? 0.14 : (isCW ? 0.16 : (isRn ? 0.09 : 0.04))) + 0.03 * s2 * amp, 0.16 * s * amp, 0.065 * c * amp);
+          set('spine', (isSp ? 0.16 : (isCW ? 0.16 : (isRn ? 0.10 : 0.04))) + 0.03 * s2 * amp, -0.13 * s * amp, -0.04 * c * amp);
+          set('chest', (isSp ? 0.12 : (isCW ? 0.08 : (isRn ? 0.08 : 0.02))) + 0.025 * s2 * amp, -0.15 * s * amp, -0.04 * c * amp);
+          // Stabilize neck & head so eyes stay locked on target
+          set('neck',  (isSp ? -0.16 : (isCW ? -0.14 : (isRn ? -0.10 : -0.04))), 0.10 * s * amp, 0.02 * c * amp);
+          set('head',  (isSp ? -0.20 : (isCW ? -0.16 : (isRn ? -0.12 : -0.04))) + 0.03 * c2 * amp, 0.12 * s * amp, 0.02 * c * amp);
+          // Shoulders pump opposite to hips
+          set('lShoulder',  0.04 * s * amp, -0.06 * s * amp,  0.03 * c * amp);
+          set('rShoulder', -0.04 * s * amp,  0.06 * s * amp, -0.03 * c * amp);
+
+          // Additive biomechanical leg boost (respecting GLB base animation without over-bending knees)
+          const lS = legGait(s, c, isSp ? 0.42 : (isRn ? 0.30 : 0.18), isSp ? 0.30 : (isRn ? 0.22 : 0.14), isSp ? 0.72 : (isRn ? 0.52 : 0.28), 0.14, isCW ? 0.34 : 0);
+          const rS = legGait(sR, cR, isSp ? 0.42 : (isRn ? 0.30 : 0.18), isSp ? 0.30 : (isRn ? 0.22 : 0.14), isSp ? 0.72 : (isRn ? 0.52 : 0.28), 0.14, isCW ? 0.34 : 0);
+          set('lUpperLeg', lS.hipX, 0,  0.025 * c * amp);
+          set('rUpperLeg', rS.hipX, 0, -0.025 * c * amp);
+          set('lLowerLeg', lS.kneeX, 0, 0);
+          set('rLowerLeg', rS.kneeX, 0, 0);
+          set('lFoot', lS.ankX, 0, 0);
+          set('rFoot', rS.ankX, 0, 0);
+          set('lToe', -0.26 * Math.max(0, -s) * amp, 0, 0);
+          set('rToe', -0.26 * Math.max(0, -sR) * amp, 0, 0);
+        } else if (st === 'Slide' || st === 'SlideShoot') {
+          // Mathematically verified butt-slide: hips low on floor, lead left leg straight forward,
+          // right knee bent UP with foot planted flat, torso leaning back, eyes forward!
+          set('hips',  -0.36,  0.14, -0.10);
+          set('spine', -0.14, -0.10,  0.06);
+          set('chest', -0.08, -0.08,  0.04);
+          set('neck',   0.28,  0.06,  0.00);
+          set('head',   0.34,  0.06, -0.04);
+          set('lShoulder',  0.18, -0.10, -0.20); // Left shoulder drops back to plant hand on ground
+          set('rShoulder',  0.04,  0.06,  0.00);
+          set('lUpperLeg', -1.30, -0.08,  0.08);
+          set('lLowerLeg',  0.36,  0.00,  0.00);
+          set('lFoot',     -0.35,  0.00,  0.00);
+          set('rUpperLeg', -2.15,  0.00, -0.22);
+          set('rLowerLeg',  1.85,  0.00,  0.00);
+          set('rFoot',      0.55,  0.00,  0.00);
+        } else if (st === 'Jump') {
+          const arc = Math.sin((tSec * 2.6) % Math.PI);
+          set('hips',  0.04 - 0.12 * arc, 0, 0);
+          set('spine', 0.10 * (1 - arc * 0.4), 0, 0);
+          set('chest', 0.06, 0, 0);
+          set('head', -0.10, 0, 0);
+          set('lUpperLeg', -0.46 * arc - 0.10, 0,  0.05);
+          set('rUpperLeg', -0.28 * arc - 0.05, 0, -0.05);
+          set('lLowerLeg',  0.82 * arc + 0.14, 0, 0);
+          set('rLowerLeg',  0.66 * arc + 0.10, 0, 0);
+          set('lFoot', 0.28 * arc, 0, 0);
+          set('rFoot', 0.34 * arc, 0, 0);
+        } else if (st === 'Land') {
+          set('hips',  0.20, 0, 0);
+          set('spine', 0.22, 0, 0);
+          set('chest', 0.12, 0, 0);
+          set('neck', -0.18, 0, 0);
+          set('head', -0.20, 0, 0);
+          set('lUpperLeg', -0.48, 0,  0.05);
+          set('rUpperLeg', -0.48, 0, -0.05);
+          set('lLowerLeg',  0.88, 0, 0);
+          set('rLowerLeg',  0.88, 0, 0);
+          set('lFoot', -0.36, 0, 0);
+          set('rFoot', -0.36, 0, 0);
+        } else if (st === 'Crouch' || st === 'CrouchShoot') {
+          const br = Math.sin(tSec * 2.2);
+          set('hips',  0.18, -0.05, 0);
+          set('spine', 0.16 + 0.015 * br, 0.04, 0);
+          set('chest', 0.08 + 0.02 * br, 0.04, 0);
+          set('neck', -0.16, 0, 0);
+          set('head', -0.18 + 0.015 * br, 0.03 * Math.sin(tSec * 0.6), 0);
+          set('lUpperLeg', -0.58, 0,  0.07);
+          set('rUpperLeg', -0.50, 0, -0.07);
+          set('lLowerLeg',  1.05, 0, 0);
+          set('rLowerLeg',  0.98, 0, 0);
+          set('lFoot', -0.46, 0, 0);
+          set('rFoot', -0.48, 0, 0);
+        } else if (st === 'Reload') {
+          const ph = tSec * 3.8;
+          set('hips',  0.04, -0.05, 0);
+          set('spine', 0.07, -0.09, 0.03);
+          set('chest', 0.06, -0.13 + 0.04 * Math.sin(ph), 0.04);
+          set('neck',  0.16, -0.05, 0.02);
+          set('head',  0.24, -0.06, 0.05); // Look down at magazine well
+          set('lShoulder', 0.08, 0.06, -0.05);
+          set('lLowerLeg', 0.14, 0, 0);
+          set('rLowerLeg', 0.12, 0, 0);
+        } else if (st === 'Melee') {
+          const strike = Math.sin(tSec * 11.2);
+          set('hips',  0.08, -0.26 * strike, 0);
+          set('spine', 0.12, -0.34 * strike, 0.06 * strike);
+          set('chest', 0.10, -0.38 * strike, 0.08 * strike);
+          set('neck', -0.06,  0.20 * strike, 0);
+          set('head', -0.08,  0.24 * strike, 0);
+          set('rShoulder', 0.08 * strike, 0.12 * strike, 0);
+        } else if (st === 'Hit') {
+          set('hips', -0.12, 0.16, -0.05);
+          set('spine', -0.18, 0.18, -0.06);
+          set('chest', -0.20, 0.16, -0.06);
+          set('neck', -0.12, 0.08, 0.05);
+          set('head', -0.22, 0.12, 0.08);
+        } else if (st === 'Inspect') {
+          const r = Math.sin(tSec * 2.6);
+          set('spine', -0.02, 0.07 * r, 0);
+          set('chest', -0.04, 0.11 * r, 0.04 * r);
+          set('neck',   0.08, -0.09 * r, 0.06 * r);
+          set('head',   0.12, -0.14 * r, 0.09 * r); // Tracks weapon tilt
+        } else if (st === 'Victory') {
+          const ph = tSec * 4.5;
+          set('hips',  -0.05, 0.08 * Math.sin(ph * 0.5), 0.03 * Math.sin(ph));
+          set('spine', -0.09, 0.09 * Math.sin(ph * 0.5), 0);
+          set('chest', -0.11 + 0.05 * Math.sin(ph), 0, 0);
+          set('head',  -0.10 + 0.05 * Math.sin(ph), 0.05 * Math.sin(ph * 0.5), 0);
+          set('lShoulder', -0.05 * Math.sin(ph), 0, -0.04 * Math.max(0, Math.sin(ph)));
+          set('rShoulder', -0.06 * Math.sin(ph), 0,  0.05 * Math.max(0, Math.sin(ph)));
+        } else if (st === 'Aim' || st === 'AimShoot') {
+          const br = Math.sin(tSec * 1.4);
+          set('hips',  0.05, -0.10, 0);
+          set('spine', 0.06 + 0.008 * br, 0.05, 0);
+          set('chest', 0.04 + 0.01 * br, 0.05, 0);
+          set('neck', -0.05, -0.03, 0.03);
+          set('head', -0.05, -0.03, 0.07); // Cheek-weld tilt onto optic
+          set('lUpperLeg', -0.10, 0,  0.05);
+          set('rUpperLeg',  0.03, 0, -0.05);
+          set('lLowerLeg',  0.18, 0, 0);
+          set('rLowerLeg',  0.12, 0, 0);
+        } else {
+          // Idle: relaxed asymmetric human breathing & subtle head micro-scan
+          const br = Math.sin(tSec * 1.85);
+          const scan = Math.sin(tSec * 0.62);
+          set('hips',  0.015 + 0.006 * br, -0.05 + 0.015 * Math.sin(tSec * 0.45), 0.014 * scan);
+          set('spine', 0.02 + 0.018 * br, 0.025 + 0.01 * scan, -0.01 * scan);
+          set('chest', 0.02 + 0.026 * br, 0.025 + 0.012 * scan, 0);
+          set('neck', -0.015 * br, 0.03 * scan, 0.008 * Math.sin(tSec * 0.5));
+          set('head', -0.018 * br + 0.012 * Math.sin(tSec * 0.8), 0.055 * scan, 0.015 * Math.sin(tSec * 0.5));
+          set('lShoulder', -0.016 * br, 0,  0.012 * br);
+          set('rShoulder', -0.016 * br, 0, -0.012 * br);
+          set('lLowerLeg',  0.10, 0, 0);
+          set('rLowerLeg',  0.08, 0, 0);
+        }
+        return out;
+      }
+
+      window._applyPoseStudioOverrides = function(ext, pc, stateKey) {
+        if (!ext) return;
+        const rig = _getHumanRig(ext);
+        const now = performance.now();
+        const dt = rig.lastT ? Math.min(0.05, Math.max(0.001, (now - rig.lastT) / 1000)) : 0.016;
+        rig.lastT = now;
+        const tSec = now / 1000;
+        const _boneSpd = (stateKey === 'Shoot' || stateKey === 'AimShoot' || stateKey === 'CrouchShoot' || stateKey === 'SlideShoot' || stateKey === 'Hit' || stateKey === 'Melee') ? 20
+          : (stateKey === 'Slide' || stateKey === 'Jump' || stateKey === 'Land' || stateKey === 'Sprint' || stateKey === 'Aim' || stateKey === 'Switch') ? 14 : 9;
+        const kBlend = 1 - Math.exp(-_boneSpd * dt);
+
+        // 1. Procedural full-body human motion layered smoothly on every detected skeleton bone
+        const tgt = _computeHumanTargets(stateKey || 'Idle', tSec);
+        HUMAN_SLOTS.forEach(slot => {
+          const bone = rig.slots[slot];
+          if (!bone) return;
+          const tv = tgt[slot] || [0, 0, 0];
+          const cv = rig.cur[slot] || (rig.cur[slot] = [0, 0, 0]);
+          cv[0] += (tv[0] - cv[0]) * kBlend;
+          cv[1] += (tv[1] - cv[1]) * kBlend;
+          cv[2] += (tv[2] - cv[2]) * kBlend;
+          if (Math.abs(cv[0]) > 0.0005 || Math.abs(cv[1]) > 0.0005 || Math.abs(cv[2]) > 0.0005) {
+            _tmpE.set(cv[0], cv[1], cv[2], 'XYZ');
+            _tmpQ.setFromEuler(_tmpE);
+            bone.quaternion.multiply(_tmpQ);
+          }
+        });
+
+        // 2. Manual Pose Studio bone & morph overrides (with exact + normalized name matching)
+        if (!pc) return;
         const bMap = pc.bones;
         const hasBones = bMap && Object.keys(bMap).length > 0;
         const mMap = pc.morphs;
         const hasMorphs = mMap && Object.keys(mMap).length > 0;
         if (!hasBones && !hasMorphs) return;
-        ext.traverse((n) => {
-          if (hasBones && n.name && bMap[n.name]) {
-            const arr = bMap[n.name];
-            if (arr[0] || arr[1] || arr[2]) {
+        if (hasBones) {
+          for (const bName in bMap) {
+            const arr = bMap[bName];
+            if (!arr || (!arr[0] && !arr[1] && !arr[2])) continue;
+            const node = ext.getObjectByName(bName) || rig.normMap[_normBoneName(bName)];
+            if (node) {
               _tmpE.set(arr[0] || 0, arr[1] || 0, arr[2] || 0, 'XYZ');
               _tmpQ.setFromEuler(_tmpE);
-              n.quaternion.multiply(_tmpQ);
+              node.quaternion.multiply(_tmpQ);
             }
           }
-          if (hasMorphs && n.morphTargetDictionary && n.morphTargetInfluences) {
-            for (const mk in mMap) {
-              const idx = n.morphTargetDictionary[mk];
-              if (idx !== undefined) n.morphTargetInfluences[idx] = mMap[mk];
+        }
+        if (hasMorphs) {
+          ext.traverse((n) => {
+            if (n.morphTargetDictionary && n.morphTargetInfluences) {
+              for (const mk in mMap) {
+                const idx = n.morphTargetDictionary[mk];
+                if (idx !== undefined) n.morphTargetInfluences[idx] = mMap[mk];
+              }
             }
-          }
-        });
+          });
+        }
       };
 
       const WEAPON_SLIDERS = [
@@ -6081,7 +6375,7 @@
         const cv = document.getElementById('game-canvas');
         if (!cv) return;
         let drag = false, lx = 0, ly = 0, pinchDist = 0;
-        const canOrbit = () => studio.active && (typeof state === 'undefined' || !state.inMatch);
+        const canOrbit = () => (typeof state === 'undefined' || !state.inMatch);
 
         cv.addEventListener('mousedown', (e) => {
           if (!canOrbit()) return;
@@ -6276,5 +6570,839 @@
       });
     })();
   </script>
+
+  <!-- Free Fire Characters Modal -->
+  <div id="char-modal" style="display:none; position:fixed; inset:0; z-index:950; background:rgba(2,6,23,0.72); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:420px; background:linear-gradient(160deg,#0f172a,#1e293b); border:1.5px solid rgba(56,189,248,0.45); border-radius:18px; padding:16px; box-shadow:0 24px 60px rgba(0,0,0,0.65); direction:rtl;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-size:1.05rem; font-weight:900; color:#f8fafc;">👤 شخصيات Arena</div>
+        <button id="char-modal-close" type="button" style="background:rgba(255,255,255,0.1); border:none; color:#fff; width:30px; height:30px; border-radius:50%; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div id="char-modal-grid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+        <button type="button" class="ff-char-card" data-ff-char="Elf_Male" style="padding:12px 6px; border-radius:12px; border:2px solid #38bdf8; background:rgba(56,189,248,0.16); color:#fff; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <span style="font-size:1.7rem;">🧝‍♂️</span>
+          <span style="font-size:0.78rem; font-weight:800;">Elf Male</span>
+        </button>
+        <button type="button" class="ff-char-card" data-ff-char="Elf_Female" style="padding:12px 6px; border-radius:12px; border:2px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <span style="font-size:1.7rem;">🧝‍♀️</span>
+          <span style="font-size:0.78rem; font-weight:800;">Elf Female</span>
+        </button>
+        <button type="button" class="ff-char-card" data-ff-char="Orc_Male" style="padding:12px 6px; border-radius:12px; border:2px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <span style="font-size:1.7rem;">🧌</span>
+          <span style="font-size:0.78rem; font-weight:800;">Orc Male</span>
+        </button>
+      </div>
+      <div style="margin-top:12px; font-size:0.72rem; color:#94a3b8; text-align:center;">اسحب الشخصية في اللوبي لتدويرها 360° • يمكنك فتح الأسلحة من زر الأسلحة</div>
+    </div>
+  </div>
+
+  <!-- Clash Squad Round Buy Shop (auto-opens at round start & auto-hides when timer ends!) -->
+  <div id="cs-shop" style="display:none; position:fixed; inset:0; z-index:960; background:rgba(2,6,23,0.68); backdrop-filter:blur(5px); align-items:center; justify-content:center; padding:12px;">
+    <div style="width:100%; max-width:520px; background:linear-gradient(165deg,rgba(15,23,42,0.96),rgba(30,41,59,0.96)); border:2px solid #facc15; border-radius:18px; padding:14px; box-shadow:0 24px 60px rgba(0,0,0,0.75); direction:rtl;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div>
+          <div style="font-size:1.05rem; font-weight:900; color:#facc15;">🛒 متجر كلاش سكواد</div>
+          <div style="font-size:0.74rem; color:#cbd5e1;">اشترِ سلاحك قبل انتهاء الوقت: <b id="cs-timer" style="color:#38bdf8;">15ث</b></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="cs-cash" style="background:rgba(34,197,94,0.2); border:1px solid #22c55e; color:#86efac; font-weight:900; font-size:0.9rem; padding:4px 10px; border-radius:10px;">$500</span>
+          <button id="cs-close" type="button" style="background:rgba(255,255,255,0.12); border:none; color:#fff; padding:5px 10px; border-radius:8px; font-weight:800; cursor:pointer; font-size:0.75rem;">إغلاق</button>
+        </div>
+      </div>
+      <div id="cs-items" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px;"></div>
+    </div>
+  </div>
+  <button id="cs-reopen-btn" type="button" style="display:none; position:fixed; top:66px; left:50%; transform:translateX(-50%); z-index:900; background:linear-gradient(135deg,#facc15,#f59e0b); color:#0f172a; border:none; border-radius:999px; padding:6px 14px; font-size:0.78rem; font-weight:900; box-shadow:0 6px 18px rgba(0,0,0,0.45); cursor:pointer;">🛒 المتجر (<span id="cs-reopen-t">15</span>ث)</button>
+
+  <!-- Clash Squad Round Scoreboard (Best of 7 / First to 4) -->
+  <div id="cs-scoreboard" style="display:none; position:fixed; top:10px; left:50%; transform:translateX(-50%); z-index:200; background:rgba(15,23,42,0.88); border:1.5px solid rgba(250,204,21,0.65); border-radius:999px; padding:5px 16px; color:#fff; font-weight:900; font-size:0.84rem; gap:10px; align-items:center; box-shadow:0 6px 20px rgba(0,0,0,0.45); pointer-events:none; direction:rtl;">
+    <span style="color:#38bdf8;">أنت <b id="cs-you-w">0</b></span>
+    <span style="color:#facc15; font-size:0.74rem;" id="cs-round-lbl">الجولة 1</span>
+    <span style="color:#f87171;"><b id="cs-ene-w">0</b> الخصوم</span>
+  </div>
+  <!-- Round Result Banner -->
+  <div id="cs-round-banner" style="display:none; position:fixed; inset:0; z-index:940; align-items:center; justify-content:center; pointer-events:none; direction:rtl;">
+    <div id="cs-round-banner-box" style="padding:18px 34px; border-radius:18px; background:rgba(15,23,42,0.92); border:2px solid #22c55e; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.7);">
+      <div id="cs-round-banner-title" style="font-size:1.6rem; font-weight:900; color:#4ade80;">فزت بالجولة!</div>
+      <div id="cs-round-banner-sub" style="font-size:0.88rem; color:#e2e8f0; margin-top:4px; font-weight:700;">الجولة التالية تبدأ...</div>
+    </div>
+  </div>
+
+  <!-- Medkit & Backpack HUD (In-Match) -->
+
+  <!-- Free Fire Top-Right Weapon Bar (SVG Silhouettes, NOT text-only!) -->
+  <div id="ff-weapon-bar" style="display:none; position:fixed; top:10px; right:10px; z-index:265; flex-direction:column; gap:5px; align-items:flex-end; direction:ltr;">
+    <button type="button" class="ff-wp-slot" data-wp-idx="0" aria-label="Rifle" style="width:118px; height:42px; border-radius:9px; border:1.5px solid rgba(255,255,255,0.35); background:rgba(15,23,42,0.72); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 8px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+      <svg viewBox="0 0 80 28" width="68" height="22" fill="currentColor" style="pointer-events:none;">
+        <path d="M4 11h14l3-3h26l2 2h18v3h10v2H67v2H50l-3 2h-7l-2 7h-5l1-7h-6l-2 6h-5l1-6h-6l-2 4H6v-6l-2-1z"/>
+      </svg>
+      <span class="ff-wp-ammo" style="font-size:0.74rem;font-weight:900;color:#fde047;">30</span>
+    </button>
+    <div style="display:flex; gap:5px;">
+      <button type="button" class="ff-wp-slot" data-wp-idx="1" aria-label="Shotgun" style="width:80px; height:36px; border-radius:9px; border:1.5px solid rgba(255,255,255,0.28); background:rgba(15,23,42,0.68); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 6px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.35);">
+        <svg viewBox="0 0 80 26" width="50" height="18" fill="currentColor" style="pointer-events:none;">
+          <path d="M4 11h18l3-2h49v4H50l-2 3H30l-2-2h-5l-4 7h-6l2-6-11-1z"/>
+        </svg>
+        <span class="ff-wp-ammo" style="font-size:0.68rem;font-weight:900;color:#fb923c;">8</span>
+      </button>
+      <button type="button" class="ff-wp-slot" data-wp-idx="2" aria-label="Pistol" style="width:72px; height:36px; border-radius:9px; border:1.5px solid rgba(255,255,255,0.28); background:rgba(15,23,42,0.68); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 6px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.35);">
+        <svg viewBox="0 0 56 30" width="38" height="20" fill="currentColor" style="pointer-events:none;">
+          <path d="M10 6h36v6h-5l-2 2H26l-2 12h-7l2-11h-6V12h-3z"/>
+        </svg>
+        <span class="ff-wp-ammo" style="font-size:0.68rem;font-weight:900;color:#fef08a;">12</span>
+      </button>
+    </div>
+  </div>
+  <div id="cs-med-bar" style="display:none; position:fixed; left:12px; top:48%; z-index:260; gap:6px; flex-direction:column; align-items:flex-start; direction:rtl;">
+    <button id="cs-use-med-btn" type="button" style="background:rgba(15,23,42,0.88); border:1.5px solid #22c55e; color:#86efac; border-radius:12px; padding:7px 11px; font-weight:900; font-size:0.78rem; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,0.4);">➕ إسعاف (<span id="cs-med-count">2</span>)</button>
+    <button id="cs-bag-btn" type="button" style="background:rgba(15,23,42,0.88); border:1.5px solid #facc15; color:#fde047; border-radius:12px; padding:7px 10px; font-weight:900; font-size:0.78rem; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,0.4);">🎒</button>
+  </div>
+  <!-- 3-Second Healing Channel Progress Bar -->
+  <div id="cs-heal-prog" style="display:none; position:fixed; bottom:168px; left:50%; transform:translateX(-50%); z-index:250; width:210px; background:rgba(15,23,42,0.92); border:1.5px solid #22c55e; border-radius:12px; padding:7px 10px; text-align:center; direction:rtl; pointer-events:none; box-shadow:0 8px 24px rgba(0,0,0,0.5);">
+    <div style="font-size:0.74rem; font-weight:900; color:#86efac; margin-bottom:4px;" id="cs-heal-txt">جاري العلاج... 3.0ث</div>
+    <div style="width:100%; height:7px; background:rgba(255,255,255,0.12); border-radius:999px; overflow:hidden;">
+      <div id="cs-heal-fill" style="width:0%; height:100%; background:linear-gradient(90deg,#22c55e,#4ade80);"></div>
+    </div>
+  </div>
+  <!-- Backpack Modal (Use or Drop Medkit for Friends!) -->
+  <div id="bag-modal" style="display:none; position:fixed; inset:0; z-index:970; background:rgba(2,6,23,0.65); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:14px;">
+    <div style="width:100%; max-width:340px; background:linear-gradient(160deg,#0f172a,#1e293b); border:1.5px solid #facc15; border-radius:16px; padding:14px; direction:rtl; box-shadow:0 20px 50px rgba(0,0,0,0.7);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:0.98rem; font-weight:900; color:#fde047;">🎒 الحقيبة</div>
+        <button id="bag-close" type="button" style="background:rgba(255,255,255,0.12); border:none; color:#fff; width:28px; height:28px; border-radius:50%; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div style="background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.4); border-radius:12px; padding:10px; display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <span style="font-size:0.86rem; font-weight:800; color:#fff;">➕ عدة إسعاف (+60 صحة)</span>
+        <b id="bag-med-count" style="color:#86efac; font-size:0.95rem;">2</b>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button id="bag-use-med" type="button" style="padding:9px; border-radius:10px; border:none; background:#22c55e; color:#052e16; font-weight:900; font-size:0.8rem; cursor:pointer;">استخدام (3ث)</button>
+        <button id="bag-drop-med" type="button" style="padding:9px; border-radius:10px; border:none; background:#facc15; color:#0f172a; font-weight:900; font-size:0.8rem; cursor:pointer;">إلقاء للأصدقاء</button>
+      </div>
+      <div style="margin-top:8px; font-size:0.68rem; color:#94a3b8; text-align:center;">اختصار: [H] علاج • [B] الحقيبة • عند إلقائها يلتقطها صديقك تلقائياً</div>
+    </div>
+  </div>
+  <div id="cs-hud-cash" style="display:none; position:fixed; top:112px; right:12px; z-index:260; background:rgba(15,23,42,0.82); border:1px solid rgba(34,197,94,0.55); color:#86efac; font-weight:900; font-size:0.84rem; padding:4px 10px; border-radius:10px; pointer-events:none;">$500</div>
+
 </body>
+
+<script>
+(function(){
+  // === Free Fire Characters Modal ===
+  const charBtn = document.getElementById('lobby-chars-btn');
+  const charModal = document.getElementById('char-modal');
+  const charClose = document.getElementById('char-modal-close');
+  const ffCards = Array.from(document.querySelectorAll('.ff-char-card'));
+  function refreshCharCards(activeChar){
+    ffCards.forEach(c => {
+      const on = c.dataset.ffChar === activeChar;
+      c.style.borderColor = on ? '#38bdf8' : 'rgba(255,255,255,0.16)';
+      c.style.background = on ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)';
+    });
+  }
+  if (charBtn && charModal) {
+    charBtn.onclick = () => {
+      const cur = localStorage.getItem('void_arena_char') || 'Elf_Male';
+      refreshCharCards(cur);
+      charModal.style.display = 'flex';
+    };
+  }
+  if (charClose && charModal) charClose.onclick = () => { charModal.style.display = 'none'; };
+  if (charModal) charModal.addEventListener('click', (e) => { if (e.target === charModal) charModal.style.display = 'none'; });
+  ffCards.forEach(card => {
+    card.onclick = () => {
+      const ch = card.dataset.ffChar;
+      const orig = document.querySelector('#char-picker .char-btn[data-char="' + ch + '"]');
+      if (orig) orig.click();
+      refreshCharCards(ch);
+      charModal.style.display = 'none';
+    };
+  });
+
+  // === Clash Squad Economy & Buy Phase Shop ===
+  const CS_BUY_SECONDS = 15;
+  const CS_CATALOG = [
+    { key: 'pistol',  name: 'مسدس تكتيكي', icon: '🔫', price: 400,  type: 'weapon', idx: 2 },
+    { key: 'shotgun', name: 'شوتقن',       icon: '💥', price: 1000, type: 'weapon', idx: 1 },
+    { key: 'rifle',   name: 'رشاش هجومي',  icon: '⚡', price: 1200, type: 'weapon', idx: 0 },
+    { key: 'vest',    name: 'درع +50 صحة', icon: '🛡️', price: 400,  type: 'heal',   amount: 50 },
+    { key: 'medkit',  name: 'عدة إسعاف (+1 للحقيبة)', icon: '➕', price: 300, type: 'heal', amount: 60 }
+  ];
+  const shopEl = document.getElementById('cs-shop');
+  const itemsEl = document.getElementById('cs-items');
+  const cashEl = document.getElementById('cs-cash');
+  const hudCashEl = document.getElementById('cs-hud-cash');
+  const timerEl = document.getElementById('cs-timer');
+  const reopenBtn = document.getElementById('cs-reopen-btn');
+  const reopenT = document.getElementById('cs-reopen-t');
+  const closeBtn = document.getElementById('cs-close');
+
+  let buyTimerId = null;
+
+  function setHeroWeaponVisible(vis){
+    try {
+      if (typeof lobbyHero !== 'undefined' && lobbyHero && lobbyHero.root && lobbyHero.root.userData && lobbyHero.root.userData.weaponMount) {
+        lobbyHero.root.userData.weaponMount.visible = vis;
+      }
+      if (typeof fpWeaponGroup !== 'undefined' && fpWeaponGroup) fpWeaponGroup.visible = false;
+    } catch (e) {}
+  }
+
+  function updateCashUI(){
+    const cash = (typeof state !== 'undefined' && typeof state.csCash === 'number') ? state.csCash : 0;
+    if (cashEl) cashEl.textContent = '$' + cash;
+    if (hudCashEl) {
+      hudCashEl.textContent = '$' + cash;
+      hudCashEl.style.display = (typeof state !== 'undefined' && state.inMatch) ? 'block' : 'none';
+    }
+  }
+
+  function renderShop(){
+    if (!itemsEl || typeof state === 'undefined') return;
+    itemsEl.innerHTML = '';
+    const cash = state.csCash || 0;
+    const owned = state.ownedWeapons || [false, false, false];
+    CS_CATALOG.forEach(item => {
+      const isOwned = item.type === 'weapon' && owned[item.idx];
+      const canBuy = !isOwned && cash >= item.price;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = 'padding:10px 8px; border-radius:12px; border:1.5px solid ' +
+        (isOwned ? '#38bdf8' : (canBuy ? 'rgba(250,204,21,0.7)' : 'rgba(148,163,184,0.22)')) +
+        '; background:' + (isOwned ? 'rgba(56,189,248,0.16)' : (canBuy ? 'rgba(250,204,21,0.10)' : 'rgba(15,23,42,0.55)')) +
+        '; color:#fff; cursor:' + ((canBuy || isOwned) ? 'pointer' : 'not-allowed') + '; display:flex; flex-direction:column; align-items:center; gap:3px; opacity:' + (canBuy || isOwned ? '1' : '0.52') + ';';
+      btn.innerHTML = '<span style="font-size:1.35rem;">' + item.icon + '</span>' +
+        '<span style="font-size:0.78rem;font-weight:800;">' + item.name + '</span>' +
+        '<span style="font-size:0.74rem;font-weight:900;color:' + (isOwned ? '#7dd3fc' : '#86efac') + ';">' + (isOwned ? 'مملوك (تجهيز)' : '$' + item.price) + '</span>';
+      btn.onclick = () => {
+        if (item.type === 'weapon') {
+          if (isOwned) {
+            state.weaponIdx = item.idx; state.hasWeapon = true;
+            if (typeof equipWeapon === 'function') equipWeapon(lobbyHero, item.idx);
+            setHeroWeaponVisible(true);
+            if (typeof updateHudCounters === 'function') updateHudCounters();
+            return;
+          }
+          if (state.csCash < item.price) return;
+          state.csCash -= item.price;
+          state.ownedWeapons[item.idx] = true;
+          state.weaponIdx = item.idx;
+          state.hasWeapon = true;
+          state.ammo[item.idx] = (typeof getEffectiveWeaponStats === 'function') ? getEffectiveWeaponStats(item.idx).mag : 30;
+          if (typeof equipWeapon === 'function') equipWeapon(lobbyHero, item.idx);
+          setHeroWeaponVisible(true);
+          if (typeof updateHudCounters === 'function') updateHudCounters();
+        } else if (item.type === 'heal') {
+          if (state.csCash < item.price) return;
+          state.csCash -= item.price;
+          if (item.key === 'medkit') {
+            state.medkits = Math.min(9, (state.medkits || 0) + 1);
+          } else {
+            const cap = (typeof MAX_HP !== 'undefined' ? MAX_HP : 100) + 50;
+            state.hp = Math.min(cap, (state.hp || 100) + item.amount);
+          }
+          if (typeof window._csUpdateMedUI === 'function') window._csUpdateMedUI();
+          if (typeof updateHudCounters === 'function') updateHudCounters();
+        }
+        updateCashUI();
+        renderShop();
+      };
+      itemsEl.appendChild(btn);
+    });
+  }
+
+  function closeBuyShop(finalClose){
+    if (shopEl) shopEl.style.display = 'none';
+    if (finalClose) {
+      if (reopenBtn) reopenBtn.style.display = 'none';
+      if (typeof state !== 'undefined') state.buyPhase = false;
+      if (buyTimerId) { clearInterval(buyTimerId); buyTimerId = null; }
+    } else if (typeof state !== 'undefined' && state.buyPhase && reopenBtn) {
+      reopenBtn.style.display = 'inline-block';
+    }
+  }
+
+  if (closeBtn) closeBtn.onclick = () => closeBuyShop(false);
+  if (reopenBtn) reopenBtn.onclick = () => {
+    if (typeof state !== 'undefined' && state.buyPhase && shopEl) {
+      reopenBtn.style.display = 'none';
+      renderShop();
+      shopEl.style.display = 'flex';
+    }
+  };
+
+  const CS_WINS_NEEDED = 4;
+  const sbEl = document.getElementById('cs-scoreboard');
+  const youWEl = document.getElementById('cs-you-w');
+  const eneWEl = document.getElementById('cs-ene-w');
+  const roundLblEl = document.getElementById('cs-round-lbl');
+  const bannerEl = document.getElementById('cs-round-banner');
+  const bannerBox = document.getElementById('cs-round-banner-box');
+  const bannerTitle = document.getElementById('cs-round-banner-title');
+  const bannerSub = document.getElementById('cs-round-banner-sub');
+
+  function updateScoreboardUI(){
+    if (typeof state === 'undefined') return;
+    if (youWEl) youWEl.textContent = String(state.csYouWins || 0);
+    if (eneWEl) eneWEl.textContent = String(state.csEnemyWins || 0);
+    if (roundLblEl) roundLblEl.textContent = 'الجولة ' + (state.csRound || 1);
+    if (sbEl) sbEl.style.display = state.inMatch ? 'flex' : 'none';
+  }
+
+  function showRoundBanner(title, sub, borderCol, titleCol){
+    if (!bannerEl) return;
+    if (bannerTitle) { bannerTitle.textContent = title; bannerTitle.style.color = titleCol; }
+    if (bannerSub) bannerSub.textContent = sub;
+    if (bannerBox) bannerBox.style.borderColor = borderCol;
+    bannerEl.style.display = 'flex';
+  }
+
+  function resetEntitiesForRound(){
+    state.hp = MAX_HP; state.alive = true; state.reloading = false;
+    state.ammo = WEAPONS.map((_, i) => getEffectiveWeaponStats(i).mag);
+    if (typeof randomSpawn === 'function') state.pos.copy(randomSpawn());
+    state.vel.set(0, 0, 0);
+    state.remotes.forEach(r => {
+      r.hp = MAX_HP; r.alive = true; r.animState = 'Idle';
+      if (typeof randomSpawn === 'function') {
+        const sp = randomSpawn();
+        r.targetPos.copy(sp); r.avatar.root.position.copy(sp);
+      }
+      if (r.avatar && r.avatar.label) r.avatar.label.update(r.name, r.hp, r.color);
+    });
+    state.bots.forEach(b => { b.respawnAt = 0; b.lastFire = 0; });
+    if (typeof updateHudCounters === 'function') updateHudCounters();
+  }
+
+  window._csStartRound = function(isFirstMatch, fromNet, netMsg){
+    if (typeof state === 'undefined') return;
+    state.csRoundsEnabled = true;
+    state.csTransitioning = false;
+    if (bannerEl) bannerEl.style.display = 'none';
+    if (isFirstMatch) {
+      state.csCash = 500;
+      state.csRound = 1;
+      state.csYouWins = 0;
+      state.csEnemyWins = 0;
+      state.lastRoundKills = 0;
+    } else {
+      state.csRound = (netMsg && netMsg.round) ? netMsg.round : ((state.csRound || 1) + 1);
+      if (netMsg && typeof netMsg.eneWins === 'number') {
+        state.csYouWins = netMsg.eneWins;
+        state.csEnemyWins = netMsg.youWins;
+      }
+      const newKills = Math.max(0, (state.kills || 0) - (state.lastRoundKills || 0));
+      state.lastRoundKills = state.kills || 0;
+      const roundBonus = state.lastRoundWon ? 1500 : 1100;
+      state.csCash = Math.min(9999, (state.csCash || 0) + roundBonus + newKills * 200);
+    }
+    resetEntitiesForRound();
+    // Free Fire Clash Squad rule: keep weapons if you survived the previous round!
+    if (isFirstMatch || !state.lastRoundSurvived) {
+      state.ownedWeapons = [false, false, false];
+      state.hasWeapon = false;
+      setHeroWeaponVisible(false);
+    } else {
+      // Survived: keep all owned weapons & current equipped weapon!
+      if (!state.ownedWeapons) state.ownedWeapons = [false, false, false];
+      state.hasWeapon = state.ownedWeapons.some(Boolean);
+      setHeroWeaponVisible(state.hasWeapon);
+    }
+    // Give 2 medkits in backpack at match start (or refill up to at least 2 each round)
+    if (isFirstMatch) state.medkits = 2;
+    else state.medkits = Math.max(state.medkits || 0, 2);
+    if (typeof window._csCancelHeal === 'function') window._csCancelHeal();
+    state.buyPhase = true;
+    state.buyEndsAt = performance.now() + CS_BUY_SECONDS * 1000;
+    state.roundEndTime = performance.now() + ROUND_DURATION * 1000;
+    updateCashUI();
+    updateScoreboardUI();
+    renderShop();
+    if (shopEl) shopEl.style.display = 'flex';
+    if (reopenBtn) reopenBtn.style.display = 'none';
+    // Broadcast round start to all online peers from Host
+    if (!state.soloMode && state.isHost && !fromNet && typeof sendNet === 'function') {
+      sendNet({ type: 'cs_round_start', first: !!isFirstMatch, round: state.csRound, youWins: state.csYouWins, eneWins: state.csEnemyWins });
+    }
+
+    if (buyTimerId) clearInterval(buyTimerId);
+    buyTimerId = setInterval(() => {
+      if (!state.inMatch || state.roundOver || state.csTransitioning) { closeBuyShop(true); return; }
+      const rem = Math.max(0, Math.ceil((state.buyEndsAt - performance.now()) / 1000));
+      if (timerEl) timerEl.textContent = rem + 'ث';
+      if (reopenT) reopenT.textContent = String(rem);
+      if (!state.hasWeapon) setHeroWeaponVisible(false);
+      updateCashUI();
+      if (rem <= 0) closeBuyShop(true);
+    }, 200);
+  };
+
+  window._csEndCurrentRound = function(youWon, fromNet, netMsg){
+    if (typeof state === 'undefined' || state.csTransitioning || state.roundOver) return;
+    // In Online mode, only the Host decides & broadcasts round wins to avoid desync!
+    if (!state.soloMode && !state.isHost && !fromNet) return;
+    state.csTransitioning = true;
+    state.lastRoundWon = !!youWon;
+    state.lastRoundSurvived = !!(state.alive && state.hp > 0);
+    closeBuyShop(true);
+    if (fromNet && netMsg && typeof netMsg.eneWins === 'number') {
+      state.csYouWins = netMsg.eneWins;
+      state.csEnemyWins = netMsg.youWins;
+    } else {
+      if (youWon) state.csYouWins = (state.csYouWins || 0) + 1;
+      else state.csEnemyWins = (state.csEnemyWins || 0) + 1;
+    }
+    updateScoreboardUI();
+    if (!state.soloMode && state.isHost && !fromNet && typeof sendNet === 'function') {
+      sendNet({ type: 'cs_round_end', hostWon: !!youWon, youWins: state.csYouWins, eneWins: state.csEnemyWins });
+    }
+
+    const matchDone = (state.csYouWins >= CS_WINS_NEEDED) || (state.csEnemyWins >= CS_WINS_NEEDED);
+    if (matchDone) {
+      const wonMatch = state.csYouWins >= CS_WINS_NEEDED;
+      showRoundBanner(
+        wonMatch ? '🏆 فزت بالمباراة!' : '💔 خسرت المباراة',
+        'النتيجة: ' + state.csYouWins + ' - ' + state.csEnemyWins,
+        wonMatch ? '#facc15' : '#ef4444',
+        wonMatch ? '#fde047' : '#f87171'
+      );
+      setTimeout(() => {
+        if (bannerEl) bannerEl.style.display = 'none';
+        state.csTransitioning = false;
+        if (typeof endRound === 'function') endRound();
+      }, 2400);
+    } else {
+      showRoundBanner(
+        youWon ? '✅ فزت بالجولة!' : '❌ خسرت الجولة!',
+        'الجولة ' + ((state.csRound || 1) + 1) + ' • مكافأة: ' + (youWon ? '$1500' : '$1100'),
+        youWon ? '#22c55e' : '#ef4444',
+        youWon ? '#4ade80' : '#f87171'
+      );
+      if (state.soloMode || state.isHost) {
+        setTimeout(() => {
+          if (state.inMatch && !state.roundOver) window._csStartRound(false);
+        }, 2200);
+      }
+    }
+  };
+
+  // Monitor round elimination & keep UI synced
+  setInterval(() => {
+    if (typeof state === 'undefined') return;
+    if (!state.inMatch) {
+      if (shopEl && shopEl.style.display !== 'none') shopEl.style.display = 'none';
+      if (reopenBtn && reopenBtn.style.display !== 'none') reopenBtn.style.display = 'none';
+      if (hudCashEl && hudCashEl.style.display !== 'none') hudCashEl.style.display = 'none';
+      if (sbEl && sbEl.style.display !== 'none') sbEl.style.display = 'none';
+      if (bannerEl && bannerEl.style.display !== 'none') bannerEl.style.display = 'none';
+    } else {
+      if (!state.hasWeapon) setHeroWeaponVisible(false);
+      updateScoreboardUI();
+      // Check if all enemies eliminated -> You win the round!
+      if (state.csRoundsEnabled && !state.buyPhase && !state.roundOver && !state.csTransitioning && state.alive && state.remotes.size > 0) {
+        let aliveEnemies = 0;
+        state.remotes.forEach(r => { if (r.alive) aliveEnemies++; });
+        if (aliveEnemies === 0) window._csEndCurrentRound(true);
+      }
+    }
+  }, 250);
+})();
+</script>
+
+
+<script>
+(function(){
+  const medBar = document.getElementById('cs-med-bar');
+  const useMedBtn = document.getElementById('cs-use-med-btn');
+  const medCountEl = document.getElementById('cs-med-count');
+  const bagBtn = document.getElementById('cs-bag-btn');
+  const bagModal = document.getElementById('bag-modal');
+  const bagClose = document.getElementById('bag-close');
+  const bagMedCount = document.getElementById('bag-med-count');
+  const bagUseBtn = document.getElementById('bag-use-med');
+  const bagDropBtn = document.getElementById('bag-drop-med');
+  const healProgEl = document.getElementById('cs-heal-prog');
+  const healTxtEl = document.getElementById('cs-heal-txt');
+  const healFillEl = document.getElementById('cs-heal-fill');
+
+  const HEAL_DURATION_MS = 3000;
+  const HEAL_AMOUNT = 60;
+  let healEndAt = 0;
+  let healing = false;
+  let healTimer = null;
+  const droppedMeds = new Map(); // id -> { mesh, x, y, z, owner, droppedAt }
+
+  function updateMedUI(){
+    const n = (typeof state !== 'undefined' && typeof state.medkits === 'number') ? state.medkits : 0;
+    if (medCountEl) medCountEl.textContent = String(n);
+    if (bagMedCount) bagMedCount.textContent = String(n);
+    if (medBar) medBar.style.display = (document.body.classList.contains('hud-editing') || (typeof state !== 'undefined' && state.inMatch && state.alive)) ? 'flex' : 'none';
+  }
+  window._csUpdateMedUI = updateMedUI;
+
+  function cancelHeal(){
+    healing = false;
+    healEndAt = 0;
+    if (healTimer) { clearInterval(healTimer); healTimer = null; }
+    if (healProgEl) healProgEl.style.display = 'none';
+  }
+  window._csCancelHeal = cancelHeal;
+
+  function startHeal(){
+    if (typeof state === 'undefined' || !state.inMatch || !state.alive || state.roundOver) return;
+    if (healing) { cancelHeal(); return; }
+    if ((state.medkits || 0) <= 0) return;
+    const cap = (typeof MAX_HP !== 'undefined' ? MAX_HP : 100);
+    if ((state.hp || 0) >= cap) return;
+    if (bagModal) bagModal.style.display = 'none';
+    healing = true;
+    healEndAt = performance.now() + HEAL_DURATION_MS;
+    if (healProgEl) healProgEl.style.display = 'block';
+    healTimer = setInterval(() => {
+      if (!state.inMatch || !state.alive || state.roundOver) { cancelHeal(); return; }
+      const remMs = Math.max(0, healEndAt - performance.now());
+      const pct = Math.min(100, ((HEAL_DURATION_MS - remMs) / HEAL_DURATION_MS) * 100);
+      if (healTxtEl) healTxtEl.textContent = 'جاري العلاج... ' + (remMs / 1000).toFixed(1) + 'ث';
+      if (healFillEl) healFillEl.style.width = pct + '%';
+      if (remMs <= 0) {
+        cancelHeal();
+        if ((state.medkits || 0) > 0 && state.alive) {
+          state.medkits--;
+          state.hp = Math.min(cap, (state.hp || 0) + HEAL_AMOUNT);
+          if (typeof updateHudCounters === 'function') updateHudCounters();
+          updateMedUI();
+        }
+      }
+    }, 50);
+  }
+
+  function makeMedMesh(){
+    const g = new THREE.Group();
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 0.28, 0.36),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4, emissive: 0x16a34a, emissiveIntensity: 0.25 })
+    );
+    const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.06), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+    bar1.position.y = 0.145;
+    const bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.22), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+    bar2.position.y = 0.145;
+    g.add(box, bar1, bar2);
+    return g;
+  }
+
+  window._csSpawnDroppedMed = function(id, x, y, z, owner, fromNet){
+    if (droppedMeds.has(id) || typeof scene === 'undefined') return;
+    const mesh = makeMedMesh();
+    mesh.position.set(x, Math.max(0.18, y), z);
+    scene.add(mesh);
+    droppedMeds.set(id, { mesh, x, y: mesh.position.y, z, owner: owner || '', droppedAt: performance.now() });
+    if (!fromNet && typeof state !== 'undefined' && !state.soloMode && typeof sendNet === 'function') {
+      sendNet({ type: 'med_drop', id, x, y: mesh.position.y, z, owner: state.myId });
+    }
+  };
+
+  window._csRemoveDroppedMed = function(id, fromNet){
+    const rec = droppedMeds.get(id);
+    if (!rec) return;
+    if (typeof scene !== 'undefined' && rec.mesh) scene.remove(rec.mesh);
+    droppedMeds.delete(id);
+    if (!fromNet && typeof state !== 'undefined' && !state.soloMode && typeof sendNet === 'function') {
+      sendNet({ type: 'med_pick', id });
+    }
+  };
+
+  function dropMedForFriends(){
+    if (typeof state === 'undefined' || !state.inMatch || !state.alive || (state.medkits || 0) <= 0) return;
+    state.medkits--;
+    updateMedUI();
+    if (bagModal) bagModal.style.display = 'none';
+    const yaw = state.yaw || 0;
+    const dx = -Math.sin(yaw) * 1.45;
+    const dz = -Math.cos(yaw) * 1.45;
+    const id = 'med_' + (state.myId || 'p') + '_' + Date.now();
+    window._csSpawnDroppedMed(id, state.pos.x + dx, 0.2, state.pos.z + dz, state.myId || 'me', false);
+  }
+
+  if (useMedBtn) useMedBtn.onclick = startHeal;
+  if (bagBtn) bagBtn.onclick = () => { if (bagModal) { updateMedUI(); bagModal.style.display = 'flex'; } };
+  if (bagClose) bagClose.onclick = () => { if (bagModal) bagModal.style.display = 'none'; };
+  if (bagModal) bagModal.addEventListener('click', (e) => { if (e.target === bagModal) bagModal.style.display = 'none'; });
+  if (bagUseBtn) bagUseBtn.onclick = startHeal;
+  if (bagDropBtn) bagDropBtn.onclick = dropMedForFriends;
+
+  window.addEventListener('keydown', (e) => {
+    if (typeof state === 'undefined' || !state.inMatch || state.settingsOpen) return;
+    if (e.code === 'KeyH') startHeal();
+    if (e.code === 'KeyB' && bagModal) {
+      updateMedUI();
+      bagModal.style.display = (bagModal.style.display === 'flex') ? 'none' : 'flex';
+    }
+  });
+
+  // Animate dropped medkits + auto-pickup when walking over them (1s grace so dropper doesn't instantly re-pick)
+  setInterval(() => {
+    if (typeof state === 'undefined') return;
+    updateMedUI();
+    if (!state.inMatch) {
+      cancelHeal();
+      if (bagModal && bagModal.style.display !== 'none') bagModal.style.display = 'none';
+      droppedMeds.forEach((rec, id) => window._csRemoveDroppedMed(id, true));
+      return;
+    }
+    const now = performance.now();
+    droppedMeds.forEach((rec, id) => {
+      rec.mesh.rotation.y += 0.04;
+      rec.mesh.position.y = rec.y + Math.sin(now * 0.005) * 0.05;
+      if (state.alive) {
+        const isOwn = rec.owner === (state.myId || 'me');
+        if (isOwn && now - rec.droppedAt < 1800) return;
+        const d = Math.hypot(state.pos.x - rec.x, state.pos.z - rec.z);
+        if (d < 2.2) {
+          state.medkits = Math.min(9, (state.medkits || 0) + 1);
+          window._csRemoveDroppedMed(id, false);
+          updateMedUI();
+        }
+      }
+    });
+  }, 60);
+})();
+</script>
+
+
+  <!-- Pro HUD Layout Editor Bar (Working Drag + Per-Button Size + Opacity + Real Reset) -->
+  <div id="hud-pro-bar" style="display:none; position:fixed; top:10px; left:50%; transform:translateX(-50%); z-index:999; background:rgba(15,23,42,0.96); border:1.5px solid #facc15; border-radius:14px; padding:8px 12px; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; direction:rtl; box-shadow:0 12px 32px rgba(0,0,0,0.65); max-width:96vw;">
+    <span style="font-size:0.75rem;font-weight:900;color:#fde047;" id="hp-sel-lbl">اسحب أي زر لتعديله</span>
+    <label style="font-size:0.7rem;color:#cbd5e1;display:flex;align-items:center;gap:4px;">حجم
+      <input id="hp-scale" type="range" min="0.65" max="1.55" step="0.05" value="1" style="width:74px;accent-color:#38bdf8;">
+    </label>
+    <label style="font-size:0.7rem;color:#cbd5e1;display:flex;align-items:center;gap:4px;">شفافية
+      <input id="hp-alpha" type="range" min="0.30" max="1" step="0.05" value="0.90" style="width:68px;accent-color:#facc15;">
+    </label>
+    <button id="hp-save" type="button" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:5px 10px;font-weight:900;font-size:0.74rem;cursor:pointer;">حفظ</button>
+    <button id="hp-reset" type="button" style="background:#f97316;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-weight:900;font-size:0.74rem;cursor:pointer;">افتراضي</button>
+    <button id="hp-cancel" type="button" style="background:rgba(255,255,255,0.14);color:#fff;border:none;border-radius:8px;padding:5px 10px;font-weight:900;font-size:0.74rem;cursor:pointer;">إلغاء</button>
+  </div>
+<script>
+(function(){
+  const PRO_KEY = 'void_arena_hud_pro_v2';
+  const IDS = ['move-joystick', 't-fire-left', 't-fire', 't-jump', 't-crouch', 't-scope', 't-reload', 'cs-med-bar', 'ff-weapon-bar'];
+  const NAMES = {
+    'move-joystick': 'عصا الحركة', 't-fire-left': 'إطلاق يسار', 't-fire': 'إطلاق رئيسي',
+    't-jump': 'قفز', 't-crouch': 'انحناء/تزحلق', 't-scope': 'منظار', 't-reload': 'تلقيم', 'cs-med-bar': 'الإسعاف/الحقيبة', 'ff-weapon-bar': 'الأسلحة (أعلى اليمين)'
+  };
+  const bar = document.getElementById('hud-pro-bar');
+  const selLbl = document.getElementById('hp-sel-lbl');
+  const scIn = document.getElementById('hp-scale');
+  const alIn = document.getElementById('hp-alpha');
+  const saveBtn = document.getElementById('hp-save');
+  const resetBtn = document.getElementById('hp-reset');
+  const cancelBtn = document.getElementById('hp-cancel');
+
+  let cfg = {};
+  try { cfg = JSON.parse(localStorage.getItem(PRO_KEY) || '{}') || {}; } catch(e) { cfg = {}; }
+  let selectedId = null;
+  let backupCfg = {};
+  let editing = false;
+
+  function applyCfg(){
+    IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const c = cfg[id];
+      if (c && typeof c.x === 'number' && typeof c.y === 'number') {
+        el.style.position = 'fixed';
+        el.style.left = Math.max(0, Math.min(92, c.x)) + '%';
+        el.style.top = Math.max(0, Math.min(92, c.y)) + '%';
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+      } else {
+        el.style.position = '';
+        el.style.left = '';
+        el.style.top = '';
+        el.style.right = '';
+        el.style.bottom = '';
+      }
+      const s = (c && typeof c.s === 'number') ? c.s : 1;
+      el.style.transform = (s !== 1) ? ('scale(' + s + ')') : '';
+      el.style.transformOrigin = 'center center';
+      if (c && typeof c.a === 'number') el.style.opacity = String(c.a);
+      else el.style.opacity = '';
+    });
+  }
+
+  function selectBtn(id){
+    selectedId = id;
+    IDS.forEach(k => {
+      const el = document.getElementById(k);
+      if (el) el.classList.toggle('hud-selected', k === id);
+    });
+    if (selLbl) selLbl.textContent = NAMES[id] || id;
+    const c = cfg[id] || {};
+    if (scIn) scIn.value = String(typeof c.s === 'number' ? c.s : 1);
+    if (alIn) alIn.value = String(typeof c.a === 'number' ? c.a : 0.9);
+  }
+
+  function openProEditor(){
+    editing = true;
+    backupCfg = JSON.parse(JSON.stringify(cfg));
+    const st = document.getElementById('settings-screen');
+    if (st) st.classList.add('hidden');
+    document.body.classList.add('hud-editing');
+    const tc = document.getElementById('touch-controls');
+    if (tc) { tc.style.display = 'block'; tc.style.visibility = 'visible'; }
+    const mb = document.getElementById('cs-med-bar');
+    if (mb) mb.style.display = 'flex'; const wbEd = document.getElementById('ff-weapon-bar'); if (wbEd) wbEd.style.display = 'flex';
+    IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hud-draggable');
+      if (id === 't-fire-left' && typeof prefs !== 'undefined' && prefs.showLeftFire === false) return;
+      el.style.visibility = 'visible';
+      if (id !== 'cs-med-bar' && id !== 'ff-weapon-bar') el.style.display = 'flex';
+    });
+    if (bar) bar.style.display = 'flex';
+    selectBtn('t-fire');
+  }
+
+  function closeProEditor(restore){
+    editing = false;
+    if (restore) { cfg = JSON.parse(JSON.stringify(backupCfg)); }
+    document.body.classList.remove('hud-editing');
+    IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.classList.remove('hud-draggable', 'hud-selected'); el.style.visibility = ''; }
+    });
+    const tc = document.getElementById('touch-controls');
+    if (tc && typeof state !== 'undefined' && !state.inMatch) tc.style.display = '';
+    if (bar) bar.style.display = 'none';
+    applyCfg();
+    if (typeof updateTouchLayout === 'function') updateTouchLayout();
+  }
+
+  // Override open-hud-editor-btn cleanly so the broken legacy editor never fires!
+  const oldOpen = document.getElementById('open-hud-editor-btn');
+  if (oldOpen) {
+    const fresh = oldOpen.cloneNode(true);
+    oldOpen.parentNode.replaceChild(fresh, oldOpen);
+    fresh.addEventListener('click', openProEditor);
+  }
+
+  // Unified pointer drag (works flawlessly on mobile touch + desktop mouse!)
+  IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let dragging = false, offX = 0, offY = 0;
+    el.addEventListener('pointerdown', (e) => {
+      if (!editing) return;
+      e.preventDefault(); e.stopPropagation();
+      dragging = true;
+      selectBtn(id);
+      const r = el.getBoundingClientRect();
+      offX = e.clientX - r.left;
+      offY = e.clientY - r.top;
+      if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch(_){} }
+    }, true);
+    el.addEventListener('pointermove', (e) => {
+      if (!editing || !dragging) return;
+      e.preventDefault(); e.stopPropagation();
+      const nx = Math.max(0, Math.min(window.innerWidth - 40, e.clientX - offX));
+      const ny = Math.max(0, Math.min(window.innerHeight - 40, e.clientY - offY));
+      const xp = (nx / window.innerWidth) * 100;
+      const yp = (ny / window.innerHeight) * 100;
+      cfg[id] = Object.assign({}, cfg[id] || {}, { x: xp, y: yp });
+      el.style.position = 'fixed';
+      el.style.left = xp + '%';
+      el.style.top = yp + '%';
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+    }, true);
+    const stop = (e) => { if (!dragging) return; dragging = false; if (editing) { e.preventDefault(); e.stopPropagation(); } };
+    el.addEventListener('pointerup', stop, true);
+    el.addEventListener('pointercancel', stop, true);
+  });
+
+  if (scIn) scIn.addEventListener('input', () => {
+    if (!selectedId) return;
+    const s = Number(scIn.value);
+    cfg[selectedId] = Object.assign({}, cfg[selectedId] || {}, { s });
+    const el = document.getElementById(selectedId);
+    if (el) { el.style.transform = 'scale(' + s + ')'; el.style.transformOrigin = 'center center'; }
+  });
+  if (alIn) alIn.addEventListener('input', () => {
+    if (!selectedId) return;
+    const a = Number(alIn.value);
+    cfg[selectedId] = Object.assign({}, cfg[selectedId] || {}, { a });
+    const el = document.getElementById(selectedId);
+    if (el) el.style.opacity = String(a);
+  });
+  if (saveBtn) saveBtn.onclick = () => {
+    try { localStorage.setItem(PRO_KEY, JSON.stringify(cfg)); } catch(e){}
+    closeProEditor(false);
+    if (typeof showToast === 'function') showToast('تم حفظ أماكن وحجم الأزرار!');
+  };
+  if (resetBtn) resetBtn.onclick = () => {
+    cfg = {};
+    try { localStorage.removeItem(PRO_KEY); } catch(e){}
+    applyCfg();
+    if (scIn) scIn.value = '1';
+    if (alIn) alIn.value = '0.9';
+    if (typeof showToast === 'function') showToast('تمت إعادة الأزرار للوضع الافتراضي!');
+  };
+  if (cancelBtn) cancelBtn.onclick = () => closeProEditor(true);
+
+  applyCfg();
+})();
+</script>
+
+
+<script>
+(function(){
+  const bar = document.getElementById('ff-weapon-bar');
+  const slots = Array.from(document.querySelectorAll('.ff-wp-slot'));
+  if (!bar || !slots.length) return;
+
+  slots.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (document.body.classList.contains('hud-editing')) return;
+      if (typeof state === 'undefined' || !state.inMatch || !state.alive) return;
+      const idx = Number(btn.dataset.wpIdx);
+      const owned = state.ownedWeapons ? !!state.ownedWeapons[idx] : true;
+      if (!owned) {
+        if (typeof showToast === 'function') showToast('اشترِ السلاح أولاً من متجر الجولة!');
+        return;
+      }
+      state.weaponIdx = idx;
+      state.hasWeapon = true;
+      if (typeof equipWeapon === 'function' && typeof lobbyHero !== 'undefined') equipWeapon(lobbyHero, idx);
+      if (typeof lobbyHero !== 'undefined' && lobbyHero && lobbyHero.root && lobbyHero.root.userData && lobbyHero.root.userData.weaponMount) {
+        lobbyHero.root.userData.weaponMount.visible = true;
+      }
+      if (typeof updateHudCounters === 'function') updateHudCounters();
+      syncBar();
+    });
+  });
+
+  function syncBar(){
+    const editing = document.body.classList.contains('hud-editing');
+    const inM = (typeof state !== 'undefined' && state.inMatch);
+    bar.style.display = (editing || inM) ? 'flex' : 'none';
+    if (!inM && !editing) return;
+    slots.forEach(btn => {
+      const idx = Number(btn.dataset.wpIdx);
+      const ammoEl = btn.querySelector('.ff-wp-ammo');
+      const owned = (typeof state !== 'undefined' && state.ownedWeapons) ? !!state.ownedWeapons[idx] : true;
+      const active = (typeof state !== 'undefined' && state.hasWeapon !== false && state.weaponIdx === idx);
+      btn.style.borderColor = active ? '#facc15' : (owned ? 'rgba(255,255,255,0.42)' : 'rgba(148,163,184,0.18)');
+      btn.style.background = active ? 'rgba(245,158,11,0.34)' : (owned ? 'rgba(15,23,42,0.78)' : 'rgba(2,6,23,0.45)');
+      btn.style.opacity = (owned || editing) ? '1' : '0.45';
+      btn.style.boxShadow = active ? '0 0 12px rgba(250,204,21,0.45)' : '0 4px 12px rgba(0,0,0,0.35)';
+      if (ammoEl && typeof state !== 'undefined' && state.ammo) {
+        ammoEl.textContent = owned ? String(state.ammo[idx] ?? 0) : '🔒';
+      }
+    });
+  }
+  setInterval(syncBar, 120);
+})();
+</script>
+
 </html>
